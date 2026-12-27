@@ -1,14 +1,50 @@
+#define .NpcID:Boo_00               00
+#import Clubba.mpat
+
+
+@	$Script_Main
+{
+    0:  Set   *GB_WorldLocation  .Location:TubbasManor
+   10:  Call  SetSpriteShading  ( .Shading:dgb_06 )
+   20:  Call  SetCamPerspective ( .Cam:Default 00000003  25`  16`  4096` )
+   40:  Call  SetCamBGColor     ( .Cam:Default  0`  0`  0` )
+   5C:  Call  SetCamLeadPlayer  ( .Cam:Default .False )
+   70:  Call  SetCamEnabled     ( .Cam:Default .True )
+		If  *GB_StoryProgress  <  .Story:Ch3_TubbaChasedMarioInFoyer
+			Call  MakeNpcs  ( .True $NpcGroupList_80240B44 )
+		EndIf
+   98:  ExecWait  $Script_MakeEntities
+   A4:  If  *GF_DGB05_BoardedFloor  ==  .False
+   B4:  	Call  EnableGroup   ( ~Model:g52 .False )
+   C8:  Else
+   D0:  	Call  EnableGroup   ( ~Model:g53 .False )
+   E4:  EndIf
+   EC:  Bind  $Script_ExitSingleDoor_802403C0 .Trigger:WallPressA ~Collider:deilittw 00000001 00000000
+  108:  Exec  $Script_80240320
+  114:  Exec  $Script_EnterSingleDoor_80240474
+  120:  Return
+  128:  End
+}
+
+
+@	$Script_Init_802408FC
+{
+   34:  Call  BindNpcInteract   ( .Npc:Self $Script_Interact_8024086C )
+   48:  Return
+   50:  End
+}
+
 @	$Script_80240320
 {
     0:  Switch  *GB_StoryProgress
     C:  	Case  <  .Story:Ch3_TubbaWokeUp % FFFFFFE3
    18:  		Call  SetMusicTrack ( 00000000 .Song:TubbasManor 00000000 00000008 )
+				Call  802D5FA4  ( 00000005 )
    34:  	Case  <  .Story:Ch3_DefeatedTubbaBlubba % FFFFFFF0
    40:  		Call  SetMusicTrack ( 00000000 .Song:TubbaEscape 00000000 00000008 )
    5C:  	Default
-   64:  		Call  SetMusicTrack ( 00000000 .Song:TubbasManor 00000000 00000008 )
+   64:  		Call  SetMusicTrack ( 00000000 .Song:TubbasManor 1 00000008 )
    80:  EndSwitch
-		Call  802D5FA4  ( 00000005 )
    88:  Return
    90:  End
 }
@@ -32,12 +68,54 @@
    AC:  EndSwitch
    B4:  Wait  15`
    C0:  Call  DisablePlayerInput    ( .False )
-		Exec  $AutoSave
+		Call  SetNpcPos ( 1`  -523`  50`  -122` )
    D0:  Return
    D8:  End
 }
 
-@	$Script_ExitSingleDoor_802403C0
+
+@	$Npc_Clubba {
+00000001 $NpcSettings_80241C3C_dgb_02 ~Vec3f:NPC_Clubba
+00002400 $Script_Init_Clubba 00000000 00000000 0000010E 
+~Items:5:SuperShroom:A ~HP:Standard:3 ~FP:Standard:2 ~CoinBonus:2:3
+~Movement:NPC_Clubba
+~AnimationTable:NPC_Clubba % .Sprite:WorldClubba
+00000002 00000000 $ExtraAnimationList_80241B6C_dgb_02 00000000 % no tattle string
+% Npc_Clubba[1F0]
+00000002 $NpcSettings_80241DDC_dgb_02 ~Vec3f:NPC_Clubba_HitBox
+00802D00 00000000 00000000 00000000 00000000 
+~NoDrops
+~Movement:NPC_Clubba_HitBox
+~AnimationTable:NPC_Clubba_HitBox 
+00000000 00000000 $ExtraAnimationList_80241B94_dgb_02 00000000 % no tattle string
+}
+
+
+@	$AISettings_80241B9C_dgb_02 {
+    3.0 % move speed
+    240` % move time
+     0` % wait time
+   805.0 % alert radius
+   65.0
+    5`
+   14.5 % chase speed
+   180`
+    0`
+  810.0 % chase radius
+   90.0
+    3`
+}
+
+#new:Script $Script_Init_Clubba
 {
-   [98]  Wait  70`
+   10:  Call  SetNpcPos ( .Npc:Self  -1000`  -1000`  0` )
+   48:  Return
+   50:  End
+}
+
+@	$NpcGroupList_80240B44
+{
+	00000001 $NpcGroup_80240954 00000000
+	00000002 $Npc_Clubba 0F0E0004
+	00000000 00000000 00000000
 }

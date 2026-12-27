@@ -1,3 +1,5 @@
+#define .Npc:Wario			        50
+
 
 #import AutoSave.mpat
 
@@ -9,7 +11,6 @@
    40:  Call  SetCamBGColor     ( .Cam:Default  0`  0`  0` )
    5C:  Call  SetCamLeadPlayer  ( .Cam:Default .False )
    70:  Call  SetCamEnabled     ( .Cam:Default .True )
-   84:  Call  MakeNpcs  ( .False $NpcGroupList_802420A8 )
    98:  ExecWait  $Script_MakeEntities
    A4:  Exec  $Script_80241630
    B0:  Exec  $Script_8024170C
@@ -19,10 +20,12 @@
    E4:  Exec  EnterWalk
    F0:  Wait  1`
 		Exec  $AutoSave
+		Call $ClearFlagCarryOverworldMusicToBattle()	%Do this just in case
 		If  *GF_NOK13_VisitedWithKooper == .False
 		If  *GB_StoryProgress  == .Story:Ch1_KooperJoinedParty
 			Set   *GF_NOK13_VisitedWithKooper .True
 			Exec  $Script_PartnerBlurb
+			Call  MakeNpcs  ( .False $NpcGroupList_802420A8 )
 		EndIf
 		EndIf
    FC:  Return
@@ -74,4 +77,92 @@
 			EndSwitch
 			Return
 			End
+}
+
+
+
+@	$NpcGroupList_802420A8
+{
+	00000001 $NpcGroup_Wario 00000000
+	00000000 00000000 00000000
+}
+
+
+#new:NpcGroup	$NpcGroup_Wario
+{
+	.Npc:Wario $NpcSettingsWario ~Vec3f:Wario
+	00400D0D $Script_Init_Wario 00000000 00000000 0000010E
+	~NoDrops
+	~Movement:Wario
+	~AnimationTable:Wario
+	00000000 00000000 00000000 001A0172 % WARIO!
+}
+
+#new:Script  $Script_Init_Wario
+{
+	Call  SetNpcScale   ( .Npc:Wario *Fixed[1.5] *Fixed[1.5] *Fixed[1.5] )
+	Call  BindNpcInteract   ( .Npc:Self $Script_Interact_Wario )
+	Return
+	End
+}
+
+
+#new:Script  $Script_Interact_Wario
+{
+		Call  SpeakToPlayer ( .Npc:Self 00E6040E 00E6040C 00000000 $WarioTalk )
+		Return
+		End
+}
+
+#new:NpcSettings $NpcSettingsWario
+{
+	00000000 00230018 00000000 00000000 $Script_NpcAI_MoveWario 00000000 00000000 00000000
+	00000000 00000000 00630010
+}
+
+#new:Script $Script_NpcAI_MoveWario {
+    0:  Call  DoBasicAI ( $AIWario )
+   10:  Return
+   18:  End
+}
+
+
+#new:AISettings $AIWario {
+    3.0 % move speed
+    60` % move time
+    30` % wait time
+    0.0 % alert radius
+    0.0
+    -1`
+    0.0 % chase speed
+    0`
+    0`
+    0.0 % chase radius
+    0.0
+    1`
+}
+
+#string $WarioTalk
+{
+[Style Right]
+[CustomVoice soundIDs=0x2B,0x2C][Volume percent=65]
+Ohhhhh yessssss![BR]
+[Pause 5]Hey, you, you dirty garlic![BR]
+[Pause 5]Wario here![BR]
+[Wait][Next]
+Oh my goodness.[BR]
+[PrintRising]I'm-a trying to search for the best[BR]
+treasure of all time![/fx][BR]
+[Wait][Next]
+It is the ultimate cooking ingredient[BR]
+known as the [SaveColor][Color:0D]Black Garlic[RestoreColor]![BR]
+[Pause 5][Shake]Waaahahaha![/fx][BR]
+[Wait][Next]
+I'm-a gonna get it and then I'll[BR]
+make it rich by selling this rare[BR]
+specimen of a garlic.[BR]
+[Wait][Next]
+[Shake]Bfffffpt![/fx] Clear out, losers.[BR]
+[Pause 5][PrintRising]I will get my mitts on it![/fx][BR]
+[Wait][End]
 }

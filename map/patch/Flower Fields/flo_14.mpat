@@ -93,6 +93,20 @@
 }
 
 
+@	$Script_802423F0
+{
+    0:  Switch  *GB_StoryProgress
+				Case  <  .Story:Ch6_GotCrystalBerry 
+					Call  SetMusicTrack ( 00000000 .Song:FlowerFieldsCloudy 00000001 00000008 )	%Version without drums early on
+    C:  	Case  <  .Story:Ch6_DestroyedPuffPuffMachine % 35
+   18:  		Call  SetMusicTrack ( 00000000 .Song:FlowerFieldsCloudy 00000000 00000008 )
+   34:  	Default
+   3C:  		Call  SetMusicTrack ( 00000000 .Song:FlowerFieldsSunny 00000000 00000008 )
+   58:  EndSwitch
+   60:  Return
+   68:  End
+}
+
 
 @	$???_80244788
 {
@@ -121,15 +135,22 @@
 			Return
 		Else 
 		EndIf
+		If  *GF_FLO14_GaveBerryToBubblePlant == .True
+			Goto SkipXboxCheck
+		EndIf
    D0:  Call  FindItem  ( .Item:Xbox *Var0 )
    E4:  If  *Var0  !=  FFFFFFFF
    F4:  	Set   *Var0  $???_80244788
   104:  	Set   *Var1  00000000
   114:  	ExecWait  $Script_80244738
-  120:  	If  *Var0  ==  FFFFFFFF
-  130:  		Call  SpeakToPlayer ( .Npc:Self FFFFFFFF FFFFFFFF 00000000 00110064 ) % You don't have a Bubble Berry? Not even one? That' ...
-  150:  	Else
+			Switch *Var0
+				CaseOR == FFFFFFFF
+				CaseOR == 00000000
+  130:  			Call  SpeakToPlayer ( .Npc:Self FFFFFFFF FFFFFFFF 00000000 00110064 ) % You don't have a Bubble Berry? Not even one? That' ...
+				EndCaseGroup
+  150:  		Case == .Item:Xbox
   158:  		Call  SpeakToPlayer ( .Npc:Self FFFFFFFF FFFFFFFF 00000000 00110061 ) % Oh, awesome! Good going! OK! Get a load of this!
+				Label  SkipXboxCheck
   178:  		Set   *AreaFlag[024]  .True
   188:  		Call  SetNpcFlagBits    ( .Npc:Self 00000100 .True )
   1A0:  		Call  PlayerMoveTo  (  555`  110`  20` )
@@ -151,9 +172,10 @@
   2B4:  		EndIf
   2BC:  		Call  ResetCam      ( .Cam:Default *Fixed[4.0] )
   2D0:  		Call  SpeakToPlayer ( .Npc:Self FFFFFFFF FFFFFFFF 00000005 00110063 ) % There! Isn't it great?!
+					
   2F0:  		Set   *GF_FLO14_GaveBerryToBubblePlant  .True
   300:  		Bind  $Script_8024352C .Trigger:FloorPressA ~Collider:o154 00000001 00000000
-  31C:  	EndIf
+  31C:  	EndSwitch
 		Else
 			Call  SpeakToPlayer ( .Npc:Self FFFFFFFF FFFFFFFF 00000000 00110064 ) % You don't have a Bubble Berry? Not even one? That' ...
   324:  EndIf

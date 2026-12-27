@@ -377,6 +377,8 @@
   158:  		Set   *Var0  0006002A
   168:  	Case  <  .Story:Ch7_StarSpritDeparted % 59
   174:  		Set   *Var0  0006002B
+  184:  	Case  <  .Story:PostGame
+  190:  		Set   *Var0  0006002C
   184:  	Case  <  .Story:Epilogue % 60
   190:  		Set   *Var0  0006002C
   1A0:  EndSwitch
@@ -386,9 +388,49 @@
 }
 
 
-%Toad_04
+%Toad_04, also known as the drug vendor for a little while
 @	$Script_Interact_80249F2C
 {
+
+		If  *GB_StoryProgress  >  .Story:Ch4_GaveCakeToGourmetGuy
+			If  *DynasTCompleted == .False
+				If  *DynasTRelayed == .True
+					Call FindItem  ( .Item:StrangeLeaf *VarE ) 
+					If  *VarE == FFFFFFFF
+						Set *DynasTCompleted .True
+						Call  SpeakToPlayer ( .Npc:Self 00830804 00830801 00000000 000600EC )
+						Call  ShowGotItem       ( .Item:WeedBrownie .True 00000000 )
+						Call  AddItem   ( .Item:WeedBrownie 0 )
+						ExecWait $ProblemSolved
+					Else
+						Call  SpeakToPlayer ( .Npc:Self 00830804 00830801 00000000 000600EB )
+					EndIf
+					Return
+				EndIf
+				If  *DynasTAsked == .False
+					Call  SpeakToPlayer ( .Npc:Self 00830804 00830801 00000000 000600E6 )
+					Call  SpeakToPlayer ( .Npc:Self 00830804 00830801 00000000 000600E7 )	
+					Set  *DynasTAsked .True
+				EndIf
+				Call  $Function_CountItems
+				If  *Var0 == .False
+					Call  SpeakToPlayer ( .Npc:Self 00830804 00830801 00000000 000600E8 )
+				Else
+						Call  SpeakToPlayer ( .Npc:Self 00830804 00830801 00000000 000600EA )	
+						Wait  5`
+						Call  PlaySound     ( 00000166 )
+						Loop  16`
+							Call  AddItem   ( .Item:StrangeLeaf 0 )
+							Wait  1`
+						EndLoop
+						Wait  5`
+						Set  *DynasTRelayed .True
+						Call  SpeakToPlayer ( .Npc:Self 00830804 00830801 00000000 000600E9 )	
+				EndIf
+				Return
+			EndIf
+		EndIf		
+		
     0:  Switch  *GB_StoryProgress
     C:  	Case  <  .Story:Ch2_StarSpritDeparted % FFFFFFCB
    18:  		If  *GF_MAC03_BombedRock  ==  .False
@@ -418,15 +460,46 @@
   158:  		Set   *Var0  00060037
   168:  	Case  <  .Story:Ch7_StarSpritDeparted % 59
   174:  		Set   *Var0  00060038
-  184:  	Case  <  .Story:Epilogue % 60
+  184:  	Case  <  .Story:PostGame
   190:  		Set   *Var0  00060039
+  184:  	Case  <  .Story:Epilogue % 60
+  190:  		Set   *Var0  000600E0	%Post-game dialogue
   1A0:  EndSwitch
   1A8:  Call  SpeakToPlayer ( .Npc:Self 00830804 00830801 00000000 *Var0 ) % variable string ID
   1C8:  Return
   1D0:  End
 }
 
+%We're giving him a quest some time during Chapter 4
+@	$Script_Init_8024A104
+{
+    0:  Call  BindNpcInteract   ( .Npc:Self $Script_Interact_80249F2C )
+		If  *GB_StoryProgress  >  .Story:Ch4_GaveCakeToGourmetGuy
+			If  *DynasTCompleted == .False
+				Exec $DynasTProblem
+			EndIf
+		EndIf
+   14:  Return
+   1C:  End
+}
 
+#new:Script  $DynasTProblem
+{
+		Loop
+			Call  ShowEmote ( .NpcID:Toad_04 .Emote:Frustration  1`  60` .True  0`  0`  0`  0` )
+			Wait  60`
+			If  *DynasTCompleted == .True
+				BreakLoop
+			EndIf
+		EndLoop
+		Return
+		End
+}
+
+
+
+
+%Toad Kids
 %Let's axe all of the repeated dialogue and have it update every chapter instead
 @	$Script_Interact_8024A128
 {
@@ -501,7 +574,11 @@
   2D4:  		Set   *Var0  000600A2
   2E4:  		Set   *Var1  000600A3
   2F4:  		Set   *Var2  000600A4
-  304:  	Case  <  .Story:Epilogue % 60
+  304:  	Case  <  .Story:PostGame
+  310:  		Set   *Var0  000600A5
+  320:  		Set   *Var1  000600A6
+  330:  		Set   *Var2  000600A7
+  304:  	Case  <  .Story:Epilogue % Post-game dialogue below
   310:  		Set   *Var0  000600A5
   320:  		Set   *Var1  000600A6
   330:  		Set   *Var2  000600A7
@@ -518,6 +595,9 @@
 
 #import SwapToGoombarius.mpat
 #import AutoSave.mpat
+#import CountItems.mpat
+
+%Muskular cutscene
 
 @	$Script_80246D94
 {
@@ -885,7 +965,7 @@
 
 
 %Add Gold Credit in the Warehouse.
-%The secret TTYD pipe behind the shop is now replaced with a Star Piece panel.
+%Add secret panel near TTYD pipe
 
 @	$Script_MakeEntities
 {
@@ -935,7 +1015,7 @@
 	.Item:Egg             6` 002400A7
 	.Item:ThunderRage    20` 002400A8 % Lightning that strikes all enemies. Attack Power:  ...
 	.Item:KoopaTea        9` 002400A9 
-	.Item:VoltShroom     25` 002400AA % Electrifies Mario briefly and damages enemies who  ...
+	.Item:SlimyShroom    18` 0023018C % Electrifies Mario briefly and damages enemies who  ...
 	.Item:SuperShroom    15` 002400AB % A truly super Mushroom. Restores 10 HP.
 	.Item:GoldBar       100` 002400AC
 	.Item:GoldBarX3     300` 002400AD
@@ -946,9 +1026,9 @@
 {
 	.Item:CakeMix        12` 002400A6
 	.Item:Egg             7` 002400A7
-	.Item:ThunderRage    21` 002400A8 % Lightning that strikes all enemies. Attack Power:  ...
+	.Item:ThunderRage    22` 002400A8 % Lightning that strikes all enemies. Attack Power:  ...
 	.Item:KoopaTea       10` 002400A9 
-	.Item:VoltShroom     27` 002400AA % Electrifies Mario briefly and damages enemies who  ...
+	.Item:SlimyShroom    20` 0023018C % Electrifies Mario briefly and damages enemies who  ...
 	.Item:SuperShroom    17` 002400AB % A truly super Mushroom. Restores 10 HP.
 	.Item:GoldBar       100` 002400AC
 	.Item:GoldBarX3     300` 002400AD
@@ -959,9 +1039,9 @@
 {
 	.Item:CakeMix        15` 002400A6
 	.Item:Egg             9` 002400A7
-	.Item:ThunderRage    24` 002400A8 % Lightning that strikes all enemies. Attack Power:  ...
+	.Item:ThunderRage    25` 002400A8 % Lightning that strikes all enemies. Attack Power:  ...
 	.Item:KoopaTea       11` 002400A9 
-	.Item:VoltShroom     29` 002400AA % Electrifies Mario briefly and damages enemies who  ...
+	.Item:SlimyShroom    23` 0023018C % Electrifies Mario briefly and damages enemies who  ...
 	.Item:SuperShroom    19` 002400AB % A truly super Mushroom. Restores 10 HP.
 	.Item:GoldBar       101` 002400AC
 	.Item:GoldBarX3     302` 002400AD
@@ -972,9 +1052,9 @@
 {
 	.Item:CakeMix        16` 002400A6
 	.Item:Egg            10` 002400A7
-	.Item:ThunderRage    25` 002400A8 % Lightning that strikes all enemies. Attack Power:  ...
+	.Item:ThunderRage    28` 002400A8 % Lightning that strikes all enemies. Attack Power:  ...
 	.Item:KoopaTea       12` 002400A9 
-	.Item:VoltShroom     30` 002400AA % Electrifies Mario briefly and damages enemies who  ...
+	.Item:SlimyShroom    24` 0023018C % Electrifies Mario briefly and damages enemies who  ...
 	.Item:SuperShroom    20` 002400AB % A truly super Mushroom. Restores 10 HP.
 	.Item:GoldBar       101` 002400AC
 	.Item:GoldBarX3     302` 002400AD
@@ -985,9 +1065,9 @@
 {
 	.Item:CakeMix        18` 002400A6
 	.Item:Egg            11` 002400A7
-	.Item:ThunderRage    27` 002400A8 % Lightning that strikes all enemies. Attack Power:  ...
+	.Item:ThunderRage    30` 002400A8 % Lightning that strikes all enemies. Attack Power:  ...
 	.Item:KoopaTea       13` 002400A9 
-	.Item:VoltShroom     32` 002400AA % Electrifies Mario briefly and damages enemies who  ...
+	.Item:SlimyShroom    26` 0023018C % Electrifies Mario briefly and damages enemies who  ...
 	.Item:SuperShroom    22` 002400AB % A truly super Mushroom. Restores 10 HP.
 	.Item:GoldBar       101` 002400AC
 	.Item:GoldBarX3     302` 002400AD
@@ -998,9 +1078,9 @@
 {
 	.Item:CakeMix        20` 002400A6
 	.Item:Egg            12` 002400A7
-	.Item:ThunderRage    28` 002400A8 % Lightning that strikes all enemies. Attack Power:  ...
+	.Item:ThunderRage    32` 002400A8 % Lightning that strikes all enemies. Attack Power:  ...
 	.Item:KoopaTea       14` 002400A9 
-	.Item:VoltShroom     35` 002400AA % Electrifies Mario briefly and damages enemies who  ...
+	.Item:SlimyShroom    29` 0023018C % Electrifies Mario briefly and damages enemies who  ...
 	.Item:SuperShroom    25` 002400AB % A truly super Mushroom. Restores 10 HP.
 	.Item:GoldBar       102` 002400AC
 	.Item:GoldBarX3     304` 002400AD
@@ -1011,9 +1091,9 @@
 {
 	.Item:CakeMix        22` 002400A6
 	.Item:Egg            14` 002400A7
-	.Item:ThunderRage    30` 002400A8 % Lightning that strikes all enemies. Attack Power:  ...
+	.Item:ThunderRage    35` 002400A8 % Lightning that strikes all enemies. Attack Power:  ...
 	.Item:KoopaTea       15` 002400A9 
-	.Item:VoltShroom     37` 002400AA % Electrifies Mario briefly and damages enemies who  ...
+	.Item:SlimyShroom    32` 0023018C % Electrifies Mario briefly and damages enemies who  ...
 	.Item:SuperShroom    27` 002400AB % A truly super Mushroom. Restores 10 HP.
 	.Item:GoldBar       102` 002400AC
 	.Item:GoldBarX3     304` 002400AD
@@ -1024,9 +1104,9 @@
 {
 	.Item:CakeMix        24` 002400A6
 	.Item:Egg            16` 002400A7
-	.Item:ThunderRage    32` 002400A8 % Lightning that strikes all enemies. Attack Power:  ...
+	.Item:ThunderRage    40` 002400A8 % Lightning that strikes all enemies. Attack Power:  ...
 	.Item:KoopaTea       16` 002400A9 
-	.Item:VoltShroom     40` 002400AA % Electrifies Mario briefly and damages enemies who  ...
+	.Item:SlimyShroom    36` 0023018C % Electrifies Mario briefly and damages enemies who  ...
 	.Item:SuperShroom    30` 002400AB % A truly super Mushroom. Restores 10 HP.
 	.Item:GoldBar       102` 002400AC
 	.Item:GoldBarX3     305` 002400AD
@@ -1036,22 +1116,26 @@
 
 @	$Script_80243D9C
 {
-		Switch *GB_StoryProgress
-			Case  <  .Story:Ch2_StarSpritDeparted
+		Call    $ReadAddress ( 8010F290 2 *Var1 2BC .False ) %Read play time of file
+		Div  *Var1  60`		%Divide the frame counter
+		Div  *Var1  60`		%Now we divide into minutes
+		Div  *Var1  60`		%And then into hours
+		Switch *Var1
+			Case  <  10`	 %After Chapter 1
 				Call  MakeShop      ( $ShopItemPositions_80243D68 $ShopInventory_80243C6C $ShopPriceList_80243CC0 00010000 )
-			Case  <  .Story:Ch3_StarSpiritRescued
+			Case  <  15` %After Chapter 2
 				Call  MakeShop      ( $ShopItemPositions_80243D68 $ShopInventory_Ch3 $ShopPriceList_80243CC0 00010000 )
-			Case  <  .Story:Ch4_StarSpritDeparted
+			Case  <  20` %After Chapter 3
 				Call  MakeShop      ( $ShopItemPositions_80243D68 $ShopInventory_Ch4 $ShopPriceList_80243CC0 00010000 )
-			Case  <  .Story:Ch5_StarSpritDeparted
+			Case  <  25` %After Chapter 4
 				Call  MakeShop      ( $ShopItemPositions_80243D68 $ShopInventory_Ch5 $ShopPriceList_80243CC0 00010000 )
-			Case  <  .Story:Ch6_StarSpiritRescued
+			Case  <  30` %After Chapter 5
 				Call  MakeShop      ( $ShopItemPositions_80243D68 $ShopInventory_Ch6 $ShopPriceList_80243CC0 00010000 )
-			Case  <  .Story:Ch7_StarSpritDeparted
+			Case  <  35` %After Chapter 6
 				Call  MakeShop      ( $ShopItemPositions_80243D68 $ShopInventory_Ch7 $ShopPriceList_80243CC0 00010000 )
-			Case  <  .Story:PostGame
+			Case  <  40` %After Chapter 7
 				Call  MakeShop      ( $ShopItemPositions_80243D68 $ShopInventory_Ch8 $ShopPriceList_80243CC0 00010000 )
-			Case  >= .Story:PostGame
+			Case  >  40` %After Chapter 8
 				Call  MakeShop      ( $ShopItemPositions_80243D68 $ShopInventory_PostGame $ShopPriceList_80243CC0 00010000 )
 		EndSwitch
    1C:  Call  MakeShopOwner ( $ShopOwnerNPC_80243D80 )

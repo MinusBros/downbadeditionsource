@@ -248,6 +248,49 @@
 }
 
 
+@	$Script_80238B7C
+{
+    0:  Call  802694A4  ( 00000001 )
+   10:  Call  SetBattleFlagBits ( 00004000 .False )
+   24:  Call  GetMenuSelection  ( *Var0 *Var1 *Var2 )
+   3C:  Switch  *Var0
+   48:  	Case  ==  00000008
+   54:  		Call  LoadStarPowerScript ( )
+   60:  		ExecWait  *Var0
+   6C:  		Return
+   74:  EndSwitch
+   7C:  Call  GetMenuSelection  ( *Var0 *Var1 *Var2 )
+   94:  Switch  *Var2
+   A0:  	Case  ==  00000089
+   AC:  		Call  80269EAC  ( 00000006 )
+   BC:  		Set   *VarF  00000002
+   CC:  		Set   *VarE  00000001
+   DC:  		ExecWait  $Script_80239384
+   E8:  	Case  ==  0000008A
+   F4:  		Call  80269EAC  ( 00000006 )
+  104:  		Set   *VarF  00000003
+  114:  		Set   *VarE  00000002
+  124:  		ExecWait  $Script_80239384
+  130:  	Case  ==  0000008B
+  13C:  		Call  80269EAC  ( 00000006 )
+  14C:  		Set   *VarF  00000005
+  15C:  		Set   *VarE  00000003
+  16C:  		ExecWait  $Script_80239384
+  178:  	Case  ==  0000008C
+  184:  		Call  80269EAC  ( 00000007 )
+  194:  		ExecWait  $Script_80239E7C
+  1A0:  	Case  ==  0000008D
+  1AC:  		Call  80269EAC  ( 00000008 )
+  1BC:  		ExecWait  $Script_8023AA38
+  1C8:  	Case  ==  0000008E
+  1D4:  		Call  80269EAC  ( 00000009 )
+  1E4:  		ExecWait  $StoneShellCommand
+  1F0:  EndSwitch
+  1F8:  Return
+  200:  End
+}
+
+
 @	$Script_80238E38
 {
    [C8]  Call  JumpToGoal    ( .Actor:Partner  10` .False .True .False )
@@ -556,8 +599,17 @@
 
 @	$Script_80239E7C
 {
-    0:  Call  LoadActionCommand ( .ActionCommand:Smash )
-   10:  Call  802A9000 ( )
+		%Check if the L button is held down. If yes, activate Flame Shell
+		ChildThread
+	   A4:  Loop 20`
+				Wait  1`
+	   B0:  	Call  CheckButtonDown   ( ~Flags:Buttons:00000020 *Var9 )
+	   C4:  	If  *Var9  ==  .True
+	   D4:  		Set   *KooperUseFireShellInstead .True
+	   E4:  		BreakLoop
+	   EC:  	EndIf
+	  100:  EndLoop
+		EndChildThread	
    1C:  Call  GetActorLevel     ( .Actor:Partner *Var0 )
    30:  Switch  *Var0
    3C:  	Case  ==  00000000
@@ -565,15 +617,14 @@
    58:  		Set   *VarF  00000002
    68:  	Case  ==  00000001
    74:  		Set   *VarE  00000002
-   84:  		Set   *VarF  00000003
+   84:  		Set   *VarF  00000004
    94:  	Case  ==  00000002
    A0:  		Set   *VarE  00000003
-   B0:  		Set   *VarF  00000005
-   C0:  EndSwitch
+   B0:  		Set   *VarF  00000006
+   C0:  EndSwitch	
    C8:  Call  InitTargetIterator ( )
    D4:  Call  GetActorPos   ( .Actor:Player *Var0 *Var1 *Var2 )
-   F0:  Add   *Var0  0000001E
-		Call  PlaySoundAtActor  ( .Actor:Partner 0000035D )
+   F0:  Add   *Var0  0000001E	
   100:  Call  SetActorSpeed ( .Actor:Partner *Fixed[12.0] )
   114:  Call  SetAnimation  ( .Actor:Partner FFFFFFFF 000A0006 )
   12C:  Call  SetGoalPos    ( .Actor:Partner *Var0 *Var1 *Var2 )
@@ -581,7 +632,21 @@
   160:  Call  SetAnimation  ( .Actor:Partner FFFFFFFF 000A0004 )
   178:  Call  SetAnimation  ( .Actor:Partner FFFFFFFF 000A000E )
   190:  Call  PlaySoundAtActor  ( .Actor:Partner 00000000 )
-  1A4:  Wait  10`
+		Call  LoadActionCommand ( .ActionCommand:FireShell )
+		Call  802A9000 ( )
+		Call  SetupMashMeter    ( 00000005 00000023 0000003C 00000050 00000063 00000064 )
+  1A4:  Wait  15`
+		If  *KooperUseFireShellInstead == .True
+			Set  *KooperUseFireShellInstead .False
+			Call  80269EAC  ( 00000009 )
+			ExecWait  $Script_8023B660		%Fire Shell script
+			Return
+		EndIf
+  160:  Set   *VarD  0000004B
+  170:  Set   *VarC  *VarD
+  180:  Add   *VarC  FFFFFFFD
+  190:  Call  802A9178      ( 00000000 *VarC 00000003 )
+		Call  PlaySoundAtActor  ( .Actor:Partner 0000035D )
   3FD:  Call  GetActorPos   ( .Actor:Partner *Var0 *Var1 *Var2 )
 		Thread
 			Loop  16`
@@ -590,16 +655,7 @@
 			EndLoop
 		EndThread
   1B0:  Call  SetAnimation  ( .Actor:Partner FFFFFFFF 000A000A )
-  1C8:  Loop  0000001E
-  1D4:  	Wait  1`
-  1E0:  	Call  CheckButtonDown   ( ~Flags:Buttons:40000 *Var0 )
-  1F4:  	If  *Var0  !=  .False
-  204:  		BreakLoop
-  20C:  	EndIf
-  214:  EndLoop
   21C:  Call  UseBattleCamPreset    ( 0000003B )
-  22C:  Call  802A9258  ( 00000000 0000002F 00000003 )
-  244:  Call  SetActionResult   ( 00000000 )
   254:  Call  SetAnimation      ( .Actor:Partner FFFFFFFF 000A000A )
   26C:  Call  PlaySoundAtActor  ( .Actor:Partner 0000200C )
   280:  Set   *Var9  00000000
@@ -629,17 +685,6 @@
   4C0:  			Call  PlayEffect    ( ~FX:SmokeImpact:Small *Var4 *Var5 *Var6 00000020 00000004 00000000 0000000A 00000000 00000000 00000000 00000000 00000000 )
   504:  	EndSwitch
   50C:  	Add   *Var9  00000001
-  51C:  	Call  GetActionResult   ( *Var0 )
-  52C:  	If  *Var0  !=  00000000
-  53C:  		If  *Var1  !=  00000001
-  54C:  			Call  SetAnimation  ( .Actor:Partner FFFFFFFF 000A000A )
-  564:  			Set   *Var1  00000001
-  574:  		EndIf
-  57C:  	EndIf
-  584:  	Call  CheckButtonDown   ( ~Flags:Buttons:40000 *Var0 )
-  598:  	If  *Var0  ==  .False
-  5A8:  		BreakLoop
-  5B0:  	EndIf
   5B8:  EndLoop
   5C0:  Label  0
   5CC:  Wait  1`
@@ -661,6 +706,7 @@
   6CC:  Add   *Var9  00000001
   6DC:  Call  GetActionSuccess  ( *Var0 )
   6EC:  If  *Var0  ==  00000000
+			Set  *VarA  8`
   6FC:  	Goto  0
   708:  EndIf
 		Call  StopSound ( 0000035D )
@@ -668,8 +714,7 @@
   728:  Call  PlaySoundAtActor  ( .Actor:Partner 0000200B )
   73C:  Call  UseBattleCamPreset    ( 00000003 )
   74C:  Call  MoveBattleCamOver (  15` )
-  75C:  Set   *VarB  00000104
-  76C:  DivF  *VarB  *VarA
+		Set  *VarA  16`
   77C:  Thread
   784:  	Call  AddActorDecoration    ( .Actor:Self 00000000 00000001 .Decoration:GreySmokeTrail )
   7A0:  	Call  GetActorPos   ( .Actor:Partner *Var0 *Var1 *Var2 )
@@ -697,7 +742,7 @@
   940:  If  *Flag[00]  ==  .False
   950:  	Call  GetActionCommandResult    ( *Var0 )
   960:  	Switch  *Var0
-  96C:  		Case  >  00000000
+  96C:  		Case  >  00000063
   978:  			Call  UseBattleCamPreset    ( 00000004 )
   988:  		Default
   990:  			Call  UseBattleCamPreset    ( 00000033 )
@@ -706,7 +751,7 @@
   9B0:  Set   *Flag[00]  .True
   9C0:  Call  GetActionCommandResult    ( *Var0 )
   9D0:  Switch  *Var0
-  9DC:  	Case  >  00000000
+  9DC:  	Case  >  00000063
   9E8:  		Call  PartnerDamageEnemy    ( *Var0 ~Flags:DamageType:NoOtherDamagePopups|Ice 0000009F 00000000 *VarF 00000070 )
   A0C:  	Default
   A14:  		Call  PartnerDamageEnemy    ( *Var0 ~Flags:DamageType:NoOtherDamagePopups|Ice 0000009F 00000000 *VarE 00000030 )
@@ -744,7 +789,7 @@
 }
 
 
-
+%Kooper return to home
 @	$Script_80239084
 {
    [9C]  Call  JumpToGoal    ( .Actor:Partner  6` .False .True .False )
@@ -753,27 +798,510 @@
   [164]  Call  JumpToGoal    ( .Actor:Partner  2` .False .False .True )
   [19C] Wait  0`
   [1B8]  Call  SetActorSpeed ( .Actor:Partner *Fixed[17.0] )
- [1058]  Wait  5`
- [108C]  Call  SetActorSpeed ( .Actor:Partner *Fixed[12.0] )
 }
 
 
 %Fire Shell can now shrink
-
 @	$Script_8023B660
 {
-   [78]  Call  SetActorSpeed ( .Actor:Partner *Fixed[16.0] )
-  [11C]  Wait  5`
-  [C20]  	Wait  10`
-  [CA4]  	Call  SetActorSpeed ( .Actor:Partner *Fixed[20.0] )
-  [EB4]  		Call  PartnerDamageEnemy    ( *Var0 ~Flags:DamageType:NoOtherDamagePopups|Fire 0000009F 00080330 *VarF 00000070 )
-  [EE0]  		Call  PartnerDamageEnemy    ( *Var0 ~Flags:DamageType:NoOtherDamagePopups|Fire 0000009F 00080330 *VarF 00000030 )
- [1028]  Wait  5`
- [1058]  Wait  5`
- [108C]  Call  SetActorSpeed ( .Actor:Partner *Fixed[12.0] )
+   40:  Call  InitTargetIterator ( )
+   4C:  Call  GetActorPos   ( .Actor:Player *Var0 *Var1 *Var2 )
+   68:  Add   *Var0  0000001E
+   78:  Call  SetActorSpeed ( .Actor:Partner *Fixed[17.0] )
+   A4:  Call  SetGoalPos    ( .Actor:Partner *Var0 *Var1 *Var2 )
+   C0:  Call  RunToGoal     ( .Actor:Partner  0` .False )
+  108:  Call  PlaySoundAtActor  ( .Actor:Partner 00000000 )
+  11C:  Wait  8`
+  140:  Call  UseBattleCamPreset    ( 0000003B )
+  150:  Call  MoveBattleCamOver (  75` )
+  160:  Set   *VarD  0000004B
+  170:  Set   *VarC  *VarD
+  180:  Add   *VarC  FFFFFFFD
+  190:  Call  802A9178      ( 00000000 *VarC 00000003 )
+  1A8:  Call  SetActorVar   ( .Actor:Self 00000001 00000000 )
+  1C0:  Set   *VarA  *Fixed[8.0]
+  1D0:  Call  SetAnimation  ( .Actor:Partner FFFFFFFF 000A000A )
+  1E8:  Call  PlaySoundAtActor  ( .Actor:Partner .Sound:KooperShellSpinup )
+  1FC:  Call  PlaySoundAtActor  ( .Actor:Partner .Sound:RoaringFire )
+  210:  Call  AddActorDecoration    ( .Actor:Self 00000000 00000000 .Decoration:RedFlames )
+  22C:  Wait  1`
+  238:  Call  ModifyActorDecoration ( .Actor:Partner FFFFFFFF 00000000 0000000A 0000000A 000000FF 00000000 )
+  260:  Call  SetActorVar   ( .Actor:Self 00000001 00000001 )
+  278:  Call  8026EA7C      ( 00000100 FFFFFFFF 0000000F )
+  290:  Call  8026EBF8      ( 00000100 FFFFFFFF 00000000 00000000 00000001 0000000A 000003E8 0000000A 00000000 00000000 )
+  2C4:  Call  8026ED20      ( 00000100 00000000 00000001 )
+  2DC:  Set   *Var6  00000000
+  2EC:  Set   *Var7  00000000
+  2FC:  Set   *Var8  0000001E
+  30C:  Set   *Var9  0000001E
+  31C:  Loop  *VarD
+  328:  	Wait  1`
+  334:  	Call  GetActionResult   ( *Var0 )
+  344:  	Switch  *Var0
+  350:  		Case  >=  00000050
+  35C:  			Call  SetAnimation  ( .Actor:Partner FFFFFFFF 000A000D )
+  374:  			Set   *Var9  00000050
+  384:  			Set   *Var7  00000008
+  394:  			If  *Var6  !=  *Var7
+  3A4:  				Call  8026EA7C  ( 00000100 FFFFFFFF 0000000F )
+  3BC:  				Call  8026EBF8  ( 00000100 FFFFFFFF *Var6 *Var7 00000001 0000000A 000003E8 0000000A 00000000 00000000 )
+  3F0:  				Set   *Var6  *Var7
+  400:  			EndIf
+  408:  		Case  >=  0000003C
+  414:  			Call  SetAnimation  ( .Actor:Partner FFFFFFFF 000A000C )
+  42C:  			Set   *Var9  0000003C
+  43C:  			Set   *Var7  00000007
+  44C:  			If  *Var6  !=  *Var7
+  45C:  				Call  8026EA7C  ( 00000100 FFFFFFFF 0000000F )
+  474:  				Call  8026EBF8  ( 00000100 FFFFFFFF *Var6 *Var7 00000001 0000000A 000003E8 0000000A 00000000 00000000 )
+  4A8:  				Set   *Var6  *Var7
+  4B8:  			EndIf
+  4C0:  		Case  >=  00000028
+  4CC:  			Call  SetAnimation  ( .Actor:Partner FFFFFFFF 000A000B )
+  4E4:  			Set   *Var9  00000028
+  4F4:  			Set   *Var7  00000006
+  504:  			If  *Var6  !=  *Var7
+  514:  				Call  8026EA7C  ( 00000100 FFFFFFFF 0000000F )
+  52C:  				Call  8026EBF8  ( 00000100 FFFFFFFF *Var6 *Var7 00000001 0000000A 000003E8 0000000A 00000000 00000000 )
+  560:  				Set   *Var6  *Var7
+  570:  			EndIf
+  578:  		Case  >=  00000014
+  584:  			Call  SetAnimation  ( .Actor:Partner FFFFFFFF 000A000A )
+  59C:  			Set   *Var9  00000023
+  5AC:  			Set   *Var7  00000005
+  5BC:  			If  *Var6  !=  *Var7
+  5CC:  				Call  8026EA7C  ( 00000100 FFFFFFFF 0000000F )
+  5E4:  				Call  8026EBF8  ( 00000100 FFFFFFFF *Var6 *Var7 00000001 0000000A 000003E8 0000000A 00000000 00000000 )
+  618:  				Set   *Var6  *Var7
+  628:  			EndIf
+  630:  		Default
+  638:  			Call  SetAnimation  ( .Actor:Partner FFFFFFFF 000A000A )
+  650:  			Set   *Var9  0000001E
+  660:  			Set   *Var7  00000000
+  670:  			If  *Var6  !=  *Var7
+  680:  				Call  8026EA7C  ( 00000100 FFFFFFFF 0000000F )
+  698:  				Call  8026EBF8  ( 00000100 FFFFFFFF *Var6 *Var7 00000001 0000000A 000003E8 0000000A 00000000 00000000 )
+  6CC:  				Set   *Var6  *Var7
+  6DC:  			EndIf
+  6E4:  	EndSwitch
+  6EC:  	If  *Var8  <  *Var9
+  6FC:  		Add   *Var8  00000001
+  70C:  	EndIf
+  714:  	If  *Var8  >  *Var9
+  724:  		Sub   *Var8  00000001
+  734:  	EndIf
+  73C:  	Call  ModifyActorDecoration ( .Actor:Partner FFFFFFFF 00000000 *Var8 *Var8 000000FF 00000000 )
+  764:  	Switch  *VarD
+  770:  		Case  ==  0000000A
+  77C:  			Call  GetActorPos   ( .Actor:Partner *Var3 *Var4 *Var5 )
+  798:  			Call  PlayEffect    ( ~FX:SmokeImpact:Small *Var3 *Var4 *Var5 00000020 00000004 00000000 0000000A 00000000 00000000 00000000 00000000 00000000 )
+  7DC:  		Case  ==  00000014
+  7E8:  			Call  GetActorPos   ( .Actor:Partner *Var3 *Var4 *Var5 )
+  804:  			Call  PlayEffect    ( ~FX:SmokeImpact:Small *Var3 *Var4 *Var5 00000020 00000004 00000000 0000000A 00000000 00000000 00000000 00000000 00000000 )
+  848:  		Case  ==  00000028
+  854:  			Call  GetActorPos   ( .Actor:Partner *Var3 *Var4 *Var5 )
+  870:  			Call  PlayEffect    ( ~FX:SmokeImpact:Small *Var3 *Var4 *Var5 00000020 00000004 00000000 0000000A 00000000 00000000 00000000 00000000 00000000 )
+  8B4:  		Case  ==  0000003C
+  8C0:  			Call  GetActorPos   ( .Actor:Partner *Var3 *Var4 *Var5 )
+  8DC:  			Call  PlayEffect    ( ~FX:SmokeImpact:Small *Var3 *Var4 *Var5 00000020 00000004 00000000 0000000A 00000000 00000000 00000000 00000000 00000000 )
+  920:  	EndSwitch
+  928:  EndLoop
+  930:  Call  PlaySoundAtActor  ( .Actor:Partner .Sound:FireShellLaunch )
+  944:  Call  $Function_802383C0 ( )
+  950:  Switch  *VarE
+  95C:  	CaseOR  ==  00000000
+  968:  	CaseOR  ==  00000001
+  974:  		Call  UseBattleCamPreset    ( 00000003 )
+  984:  		Call  MoveBattleCamOver     (  50` )
+  994:  		SetF  *VarA  *Fixed[10.0]
+  9A4:  	EndCaseGroup
+  9AC:  	CaseOR  ==  00000002
+  9B8:  	CaseOR  ==  00000003
+  9C4:  		Call  UseBattleCamPreset    ( 00000003 )
+  9D4:  		Call  MoveBattleCamOver     (  30` )
+  9E4:  		SetF  *VarA  *Fixed[10.0]
+  9F4:  	EndCaseGroup
+  9FC:  	Case  ==  00000004
+  A08:  		Call  UseBattleCamPreset    ( 00000003 )
+  A18:  		Call  MoveBattleCamOver     (  15` )
+  A28:  		SetF  *VarA  *Fixed[16.0]
+  A38:  EndSwitch
+  A40:  Set   *VarB  0000015E
+  A50:  DivF  *VarB  *VarA
+  A60:  Thread
+  A68:  	Call  AddActorDecoration    ( .Actor:Partner FFFFFFFF 00000001 .Decoration:FireSmokeTrail )
+  A84:  	Wait  1`
+  A90:  	Switch  *VarE
+  A9C:  		CaseOR  ==  00000000
+  AA8:  		CaseOR  ==  00000001
+  AB4:  			Call  ModifyActorDecoration ( .Actor:Partner FFFFFFFF 00000001 00000032 00000000 00000000 00000000 )
+  ADC:  		EndCaseGroup
+  AE4:  		CaseOR  ==  00000002
+  AF0:  		CaseOR  ==  00000003
+  AFC:  			Call  ModifyActorDecoration ( .Actor:Partner FFFFFFFF 00000001 00000064 00000000 00000000 00000000 )
+  B24:  		EndCaseGroup
+  B2C:  		Case  ==  00000004
+  B38:  			Call  ModifyActorDecoration ( .Actor:Partner FFFFFFFF 00000001 0000012C 00000000 00000000 00000000 )
+  B60:  	EndSwitch
+  B68:  	Call  EnableActorBlur       ( .Actor:Partner 00000001 )
+  B7C:  	Call  GetActorPos   ( .Actor:Partner *Var0 *Var1 *Var2 )
+  B98:  	Add   *Var0  0000015E
+  BA8:  	Call  SetGoalPos    ( .Actor:Partner *Var0 *Var1 *Var2 )
+  BC4:  	Call  SetActorSpeed ( .Actor:Partner *VarA )
+  BD8:  	Call  SetActorSounds        ( .Actor:Partner .ActorSound:Walk 00000000 00000000 )
+  BF4:  	Call  RunToGoal     ( .Actor:Partner  0` )
+  C08:  	Call  RemoveActorDecoration ( .Actor:Self 00000000 00000001 )
+  C20:  	Wait  20`
+  C2C:  	Call  RemoveActorDecoration ( .Actor:Self 00000000 00000000 )
+  C44:  	Call  8026ED20      ( 00000100 00000000 00000000 )
+  C5C:  	Call  SetActorPos   ( .Actor:Partner  -200`  0`  0` )
+  C78:  	Call  SetGoalToHome ( .Actor:Partner )
+  C88:  	Call  AddGoalPos    ( .Actor:Partner  40`  0`  0` )
+  CA4:  	Call  SetActorSpeed ( .Actor:Partner *Fixed[17.0] )
+  CB8:  	Call  FlyToGoal     ( .Actor:Partner  0`  0` .Easing:QuarticOut )
+  CD4:  	Call  EnableActorBlur       ( .Actor:Partner 00000000 )
+  CE8:  	Call  SetActorVar   ( .Actor:Self 00000000 00000001 )
+  D00:  EndThread
+  D08:  Call  SetActorVar   ( .Actor:Self 00000000 00000000 )
+  D20:  Set   *Flag[00]  .False
+  D30:  Label  A
+  D3C:  Wait  1`
+  D48:  Call  SetGoalToTarget   ( .Actor:Partner )
+  D58:  Call  GetGoalPos    ( .Actor:Partner *Var0 *Var1 *Var2 )
+  D74:  Call  GetActorPos   ( .Actor:Partner *Var3 *Var4 *Var5 )
+  D90:  If  *Var0  >  *Var3
+  DA0:  	Goto  A
+  DAC:  EndIf
+  DB4:  Call  PartnerTestEnemy  ( *Var0 ~Flags:DamageType:0 00000014 00000000  2` 00000010 )
+  DD8:  If  *Var0  ==  .HitResult:Miss % 6
+  DE8:  	Goto  C
+  DF4:  EndIf
+  DFC:  If  *Flag[00]  ==  .False
+  E0C:  	Call  GetActionCommandResult    ( *Var0 )
+  E1C:  	Switch  *Var0
+  E28:  		Case  >  00000063
+  E34:  			Call  UseBattleCamPreset    ( 00000004 )
+  E44:  		Default
+  E4C:  			Call  UseBattleCamPreset    ( 00000033 )
+  E5C:  	EndSwitch
+  E64:  EndIf
+  E6C:  Set   *Flag[00]  .True
+  E7C:  Call  GetActionResult   ( *Var0 )
+  E8C:  Call  GetActionCommandResult    ( *Var0 )
+   1C:  Call  GetActorLevel     ( .Actor:Partner *Var7 )
+   30:  Switch  *Var7
+   3C:  	Case  ==  00000000
+   58:  		Sub   *VarF  00000004
+   68:  	Case  ==  00000001
+   84:  		Sub   *VarF  00000003
+			Case  ==  00000002
+				Sub   *VarF  00000001
+   C0:  EndSwitch
+  E9C:  Switch  *Var0
+  EA8:  	Case  >  00000063
+  EB4:  		Call  PartnerDamageEnemy    ( *Var0 ~Flags:DamageType:NoOtherDamagePopups|Fire 0000009F 00080330 *VarF 00000070 )
+  ED8:  	Default
+  EE0:  		Call  PartnerDamageEnemy    ( *Var0 ~Flags:DamageType:NoOtherDamagePopups|Fire 0000009F 00080330 *VarF 00000030 )
+  F04:  EndSwitch
+  F0C:  Call  PlaySoundAtActor  ( .Actor:Partner 00000000 )
+  F20:  Label  C
+  F2C:  Call  ChooseNextTarget  ( .Iter:Next *Var0 )
+  F40:  If  *Var0  !=  FFFFFFFF
+  F50:  	Goto  A
+  F5C:  EndIf
+  F64:  If  *Flag[00]  ==  .False
+  F74:  	Call  GetActionCommandResult    ( *Var0 )
+  F84:  	Switch  *Var0
+  F90:  		Case  >  00000063
+  F9C:  			Call  UseBattleCamPreset    ( 00000004 )
+  FAC:  		Default
+  FB4:  			Call  UseBattleCamPreset    ( 00000033 )
+  FC4:  	EndSwitch
+  FCC:  EndIf
+  FD4:  Label  B
+  FE0:  Call  GetActorVar   ( .Actor:Self 00000000 *Var0 )
+  FF8:  If  *Var0  ==  00000000
+ 1008:  	Wait  1`
+ 1014:  	Goto  B
+ 1020:  EndIf
+ 1028:  Wait  5`
+ 1034:  Call  80280818 ( )
+ 1040:  Call  SetAnimation  ( .Actor:Partner FFFFFFFF 000A000F )
+ 1058:  Wait  5`
+ 1064:  Call  SetAnimation  ( .Actor:Partner FFFFFFFF 000A0004 )
+ 107C:  Call  SetGoalToHome ( .Actor:Partner )
+ 108C:  Call  SetActorSpeed ( .Actor:Partner *Fixed[18.0] )
+ 10A0:  Call  SetAnimation  ( .Actor:Partner FFFFFFFF 000A0006 )
+ 10B8:  Call  RunToGoal     ( .Actor:Partner  0` )
+ 10E4:  Return
+ 10EC:  End
+}
+
+#new:Script  $StoneShellCommand
+{
+    0:  Call  GetActorPos       ( .Actor:Partner *Var0 *Var1 *Var2 )
+   1C:  Add   *Var0  35`
+   8C:  Call  UseBattleCamPreset    ( 0000000A )
+   9C:  Call  BattleCamTargetActor  ( .Actor:Self )
+   AC:  Call  SetBattleCamOffsetZ   (  17` )
+   BC:  Call  SetBattleCamZoom  (  300` )
+   CC:  Call  MoveBattleCamOver (  10` )
+   74:  Call  SetAnimation      ( .Actor:Partner FFFFFFFF 000A000A )
+   8C:  Call  SetGoalToTarget   ( .Actor:Partner )
+   9C:  Call  SetActorSpeed     ( .Actor:Partner *Fixed[25.0] )
+   B0:  Call  SetActorSounds    ( .Actor:Partner .ActorSound:Walk 00000000 00000000 )
+   CC:  Call  RunToGoal ( .Actor:Partner 00000000 )		
+		Call  SetActorYaw   ( .Actor:Partner  180` )
+		Call  SetAnimation      ( .Actor:Partner FFFFFFFF 000A001A )
+    0:  Call  LoadActionCommand ( .ActionCommand:BodySlam )
+   10:  Call  802A9000 ( )
+   1C:  Call  SetupMashMeter    ( 00000001 00000064 00000000 00000000 00000000 00000000 )
+   40:  Wait  10`
+   94:  Set   *Flag[02]  .False
+   A4:  Loop  0000003C
+   B0:  	Call  CheckButtonDown   ( ~Flags:Buttons:A *Var0 )
+   C4:  	If  *Var0  !=  .False
+   D4:  		Set   *Flag[02]  .True
+   E4:  		BreakLoop
+   EC:  	EndIf
+   F4:  	Wait  1`
+  100:  EndLoop
+  108:  Call  MoveBattleCamOver (  65` )
+  118:  If  *Flag[02]  ==  .True
+  128:  	Call  802A91B8  ( 00000000 0000005C 00000003 00000000 )
+  144:  	Set   *Flag[00]  .False
+  164:  	Loop  00000023
+  170:  		Call  CheckButtonDown   ( ~Flags:Buttons:A *Var0 )
+  184:  		If  *Var0  ==  .False
+  194:  			Set   *Flag[00]  .True
+  1A4:  			BreakLoop
+  1AC:  		EndIf
+  1B4:  		Wait  1`
+  1C0:  	EndLoop
+  1C8:  	If  *Flag[00]  ==  .True
+  1E4:  		Goto  A
+  1F0:  	EndIf
+  1F8:  	Set   *Flag[00]  .False
+  218:  	Loop  0000001E
+  224:  		Call  CheckButtonDown   ( ~Flags:Buttons:A *Var0 )
+  238:  		If  *Var0  ==  .False
+  248:  			Set   *Flag[00]  .True
+  258:  			BreakLoop
+  260:  		EndIf
+  268:  		Wait  1`
+  274:  	EndLoop
+  27C:  	If  *Flag[00]  ==  .True
+  298:  		Goto  A
+  2A4:  	EndIf
+  2AC:  	If  *Flag[00]  ==  .False
+  2CC:  		Loop  0000001E
+  2D8:  			Call  CheckButtonDown   ( ~Flags:Buttons:A *Var0 )
+  2EC:  			If  *Var0  ==  .False
+  2FC:  				Set   *Flag[00]  .True
+  30C:  				BreakLoop
+  314:  			EndIf
+  31C:  			Wait  1`
+  328:  		EndLoop
+  330:  		If  *Flag[00]  ==  .True
+  34C:  			Goto  A
+  358:  		EndIf
+  360:  	EndIf
+  368:  Else
+  370:  	Set   *Flag[00]  .False
+  390:  	Loop  00000023
+  39C:  		Call  CheckButtonDown   ( ~Flags:Buttons:A *Var0 )
+  3B0:  		If  *Var0  !=  .False
+  3C0:  			If  *Flag[02]  ==  .False
+  3D0:  				Call  802A91B8  ( 00000000 0000005C 00000003 00000000 )
+  3EC:  				Set   *Flag[02]  .True
+  3FC:  			EndIf
+  404:  		EndIf
+  40C:  		If  *Flag[02]  ==  .True
+  41C:  			If  *Var0  ==  .False
+  42C:  				Set   *Flag[00]  .True
+  43C:  				BreakLoop
+  444:  			EndIf
+  44C:  		EndIf
+  454:  		Wait  1`
+  460:  	EndLoop
+  468:  	If  *Flag[00]  ==  .True
+  484:  		Goto  A
+  490:  	EndIf
+  498:  	Set   *Flag[00]  .False
+  4B8:  	Loop  0000001E
+  4C4:  		Call  CheckButtonDown   ( ~Flags:Buttons:A *Var0 )
+  4D8:  		If  *Var0  !=  .False
+  4E8:  			If  *Flag[02]  ==  .False
+  4F8:  				Call  802A91B8  ( 00000000 0000005C 00000003 00000000 )
+  514:  				Set   *Flag[02]  .True
+  524:  			EndIf
+  52C:  		EndIf
+  534:  		If  *Flag[02]  ==  .True
+  544:  			If  *Var0  ==  .False
+  554:  				Set   *Flag[00]  .True
+  564:  				BreakLoop
+  56C:  			EndIf
+  574:  		EndIf
+  57C:  		Wait  1`
+  588:  	EndLoop
+  590:  	If  *Flag[00]  ==  .True
+  5AC:  		Goto  A
+  5B8:  	EndIf
+  5C0:  	If  *Flag[00]  ==  .False
+  5E0:  		Loop  0000001E
+  5EC:  			Call  CheckButtonDown   ( ~Flags:Buttons:A *Var0 )
+  600:  			If  *Var0  ==  .False
+  610:  				Set   *Flag[00]  .True
+  620:  				BreakLoop
+  628:  			EndIf
+  630:  			Wait  1`
+  63C:  		EndLoop
+  644:  		If  *Flag[00]  ==  .True
+  660:  			Goto  A
+  66C:  		EndIf
+  674:  	EndIf
+  67C:  EndIf
+  684:  Label  A
+  6AC:  Wait  2`
+  6B8:  Call  CloseActionCommandInfo ( )
+   D4:  Thread
+   DC:  	Wait  15`
+   E8:  	Call  GetActorPos       ( .Actor:Partner *Var0 *Var1 *Var2 )
+  104:  	Add   *Var1  0000000F
+  114:  	Add   *Var2  FFFFFFFB
+  124:  	Call  PlaySoundAtActor  ( .Actor:Partner .Sound:GoombarioGathering )
+			Call  PlaySoundAtActor  ( .Actor:Partner .Sound:GatherEnergy )
+  138:  	Call  PlayEffect        ( 00000052 00000009 *Var0 *Var1 *Var2 *Fixed[2.0] 00000014 00000000 00000000 00000000 00000000 00000000 00000000 00000000 )
+  17C:  EndThread
+  184:  Wait  30`
+		If  *StoneShellUsed == .True
+			Goto StoneFail
+		EndIf
+		Call  GetActionCommandResult    ( *Var0 )
+		If  *Var0  >  00000000
+			Call  CreateNpc ( 00000064 000A0909 )
+			Call  GetActorPos   ( .Actor:Player *Var0 *Var1 *Var2 )
+			Add  *Var1 64`
+			Call  SetNpcPos ( 00000064  *Var0 *Var1 *Var2 )
+			Wait  5`
+			Call  PlaySoundAtActor  ( .Actor:Partner 301 )
+			Sub   *Var1  32`
+			Call  NpcFlyTo  ( 00000064 *Var0 *Var1 *Var2  5`  0` .Easing:CosInOut )
+			Wait  2`
+			Call  SetTargetActor    ( .Actor:Self .Actor:Player )
+			Call  SetGoalToTarget   ( .Actor:Self )
+			Set  *StoneShellUsed .True
+			Call  EnemyDamageTarget ( .Actor:Self *Var0 ~Flags:DamageType:NoContact|StatusAlwaysHits|Unblockable 00000000 001001FE 00000000 00000020 )  %This inflicts Stone on Mario
+			Call  DeleteNpc ( 00000064 )
+		Else
+			Label  StoneFail
+			Call  $KooperLightning ( )
+			Thread
+				Call  StartRumble       ( 0000000A )
+				Call  ShakeCam  ( .Cam:Battle 00000000  5` *Fixed[2.0] )
+			EndThread
+			Wait  5`
+			Call  SetGoalToTarget   ( .Actor:Self )
+	  9AC:  Call  EnemyDamageTarget ( .Actor:Self *VarF ~Flags:DamageType:NoContact|Electric|Unblockable 00000000 00000000 5` 00000020 )
+			Call	 $FreeTurn ( )
+		EndIf
+		Wait  10`
+  B98:  Call  SetAnimation  ( .Actor:Partner FFFFFFFF 000A0004 )
+  BB0:  Call  SetGoalToHome ( .Actor:Partner )
+  BC0:  Call  SetActorSpeed ( .Actor:Partner *Fixed[7.0] )
+  BD4:  Call  SetAnimation  ( .Actor:Partner FFFFFFFF 000A0006 )
+  BEC:  Call  RunToGoal     ( .Actor:Partner  0` )
+		Return
+		End
 }
 
 
 
 
-
+#new:Function $KooperLightning
+{
+    0:  ADDIU     SP, SP, FFC0
+    4:  SW        RA, 24 (SP)
+    8:  SW        S2, 20 (SP)
+    C:  SW        S1, 1C (SP)
+   10:  SW        S0, 18 (SP)
+   14:  SDC1      F24, 38 (SP)
+   18:  SDC1      F22, 30 (SP)
+   1C:  SDC1      F20, 28 (SP)
+   20:  JAL       ~Func:get_actor
+   24:  LW        A0, 148 (A0)
+   28:  JAL       ~Func:get_actor
+   2C:  LH        A0, 428 (V0)
+   30:  COPY      S0, V0
+   34:  BEQ       S0, R0, .o128
+   38:  LI        V0, 2
+   3C:  JAL       ~Func:sfx_play_sound
+   40:  LI        A0, 366
+   44:  LI        V1, CCCCCCCD
+   4C:  LBU       A0, 191 (S0)
+   50:  LBU       V0, 190 (S0)
+   54:  MULTU     A0, V1
+   58:  LWC1      F0, 188 (S0)
+   5C:  SRL       V1, V0, 2
+   60:  ADDU      V0, V0, V1
+   64:  MTC1      V0, F6
+   68:  NOP
+   6C:  CVT.S.W   F6, F6
+   70:  MUL.S     F6, F6, F0
+   74:  NOP
+   78:  ADDIU     V0, A0, FFFE
+   7C:  MTC1      V0, F4
+   80:  NOP
+   84:  CVT.S.W   F4, F4
+   88:  MUL.S     F4, F4, F0
+   8C:  NOP
+   90:  LWC1      F2, 148 (S0)
+   94:  LWC1      F22, 144 (S0)
+   98:  LWC1      F24, 14C (S0)
+   9C:  MFHI      T0
+   A0:  SRL       V0, T0, 3
+   A4:  ANDI      V0, V0, FF
+   A8:  MTC1      V0, F0
+   AC:  NOP
+   B0:  CVT.S.W   F0, F0
+   B4:  TRUNC.W.S F8, F6
+   B8:  MFC1      S1, F8
+   BC:  TRUNC.W.S F8, F4
+   C0:  MFC1      S2, F8
+   C4:  LW        V0, 0 (S0)
+   C8:  ANDI      V0, V0, 8000
+   CC:  BEQ       V0, R0, .oE8
+   D0:  ADD.S     F20, F2, F0
+   D4:  SRL       V0, A0, 1
+   D8:  MTC1      V0, F0
+   DC:  NOP
+   E0:  CVT.S.W   F0, F0
+   E4:  SUB.S     F20, F20, F0
+        .oE8
+   E8:  JAL       ~Func:rand_int
+   EC:  LI        A0, 2
+   F0:  ADDIU     A0, V0, 3
+   F4:  MFC1      A1, F22
+   F8:  MFC1      A2, F20
+   FC:  MFC1      A3, F24
+  100:  MTC1      S1, F0
+  104:  NOP
+  108:  CVT.S.W   F0, F0
+  10C:  SWC1      F0, 10 (SP)
+  110:  MTC1      S2, F0
+  114:  NOP
+  118:  CVT.S.W   F0, F0
+  11C:  JAL       ~Func:playFX_36
+  120:  SWC1      F0, 14 (SP)
+  124:  LI        V0, 2
+        .o128
+  128:  LW        RA, 24 (SP)
+  12C:  LW        S2, 20 (SP)
+  130:  LW        S1, 1C (SP)
+  134:  LW        S0, 18 (SP)
+  138:  LDC1      F24, 38 (SP)
+  13C:  LDC1      F22, 30 (SP)
+  140:  LDC1      F20, 28 (SP)
+  144:  JR        RA
+  148:  ADDIU     SP, SP, 40
+}

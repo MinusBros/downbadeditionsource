@@ -5,12 +5,61 @@
 #define .NpcID:GourmetGuy_04        04
 #define .NpcID:GourmetGuy_05        05
 
+
+@	$Script_Main
+{
+    0:  Set   *GB_WorldLocation  .Location:PeachsCastle
+   10:  Call  SetSpriteShading  ( .Shading:None )
+   20:  Call  SetCamPerspective ( .Cam:Default 00000003  25`  16`  4096` )
+   40:  Call  SetCamBGColor     ( .Cam:Default  0`  0`  0` )
+   5C:  Call  SetCamEnabled     ( .Cam:Default .True )
+		Switch  *GB_StoryProgress
+			CaseOR == .Story:Ch4_BeganPeachMission
+			CaseOR == .Story:PostGame
+				Call  MakeNpcs  ( .False $NpcGroupList_80241EF0 )
+			EndCaseGroup
+		EndSwitch
+   9C:  Exec  $Script_802409E0[50]
+   A8:  Call  SetTexPanner  ( ~Model:o56 00000000 )
+   BC:  Thread
+   C4:  	Set   *Var0  00000000
+   D4:  	Set   *Var1  00000000
+   E4:  	Set   *Var2  00000000
+   F4:  	Set   *Var3  00000028
+  104:  	Set   *Var4  00000384
+  114:  	Set   *Var5  00000001
+  124:  	Set   *Var6  00000001
+  134:  	Set   *Var7  00000001
+  144:  	Set   *Var8  00000001
+  154:  	Set   *Var9  00000000
+  164:  	Set   *VarA  00000000
+  174:  	Set   *VarB  00000000
+  184:  	Set   *VarC  00000000
+  194:  	Exec  $Script_UpdateTexturePan_802408C0
+  1A0:  EndThread
+  1A8:  Call  SetModelCustomGfx ( ~Model:o56 00000000 FFFFFFFF )
+  1C0:  Call  SetCustomGfx      ( 00000000 $DisplayList_80240960 00000000 )
+  1D8:  Exec  $Script_80240870
+  1E4:  Call  UseDoorSounds     ( .DoorSounds:Basic )
+  1F4:  Exec  $Script_EnterSingleDoor_80240C3C
+  200:  Wait  1`
+  20C:  Return
+  214:  End
+}
+
 %Changed the music to be funny and
-%made one of the cutscenes a bit faster.
+%made some of the cutscenes a bit faster.
 
 @	$Script_80240870
 {
-   [10]  	Call  SetMusicTrack ( 0 .Song:ShyGuyToybox 1 8 )	%Big Dick Randy
+		Switch  *GB_StoryProgress
+			CaseOR == .Story:Ch4_BeganPeachMission
+			CaseOR == .Story:PostGame
+				Call  SetMusicTrack ( 0 .Song:ShyGuyToybox 1 8 )	%Big Dick Randy
+			EndCaseGroup
+		EndSwitch
+   34:  Return
+   3C:  End
 }
 
 
@@ -225,6 +274,147 @@
    [1C]  Call  PlaySound ( 00000000 )
    [2C]  Call  GotoMapSpecial    ( "kkj_15" 00000002 00000000 )
 }
+
+%Gourmet Guy shows up in the post-game
+
+@	$Script_Init_80241148
+{
+    0:  Call  EnableGroup   ( ~Model:g12 .False )
+   14:  Call  ModifyColliderFlags   ( 00000000 ~Collider:g15 7FFFFE00 )
+   2C:  Call  SetNpcPos     ( .Npc:Self  120`  0`  -20` )
+   48:  Call  SetNpcYaw     ( .Npc:Self  270` )
+   5C:  If  *AreaFlag[011]  ==  .False
+   6C:  	Call  BindNpcInteract   ( .Npc:Self $Script_Interact_802410E8 )
+   80:  Else
+   88:  	Call  BindNpcInteract   ( .Npc:Self $Script_Interact_80241118 )
+   9C:  EndIf
+		If  *GB_StoryProgress  ==  .Story:Ch4_BeganPeachMission
+			Call  BindNpcIdle       ( .Npc:Self $Script_Idle_802410C0 )
+		EndIf
+   B8:  Call  SetNpcAnimation   ( .NpcID:GourmetGuy_04 00C10009 )
+   CC:  Call  SetNpcFlagBits    ( .NpcID:GourmetGuy_04 00000002 .True )
+   E4:  Call  EnableNpcShadow   ( .NpcID:GourmetGuy_04 .False )
+   F8:  Call  SetNpcPos ( .NpcID:GourmetGuy_04  60`  40`  -15` )
+  114:  Call  SetNpcYaw ( .NpcID:GourmetGuy_04  270` )
+  128:  Call  SetNpcAnimation   ( .NpcID:GourmetGuy_05 00C1000A )
+  13C:  Call  SetNpcFlagBits    ( .NpcID:GourmetGuy_05 00000002 .True )
+  154:  Call  EnableNpcShadow   ( .NpcID:GourmetGuy_05 .False )
+  168:  Call  SetNpcPos ( .NpcID:GourmetGuy_05  125`  40`  -15` )
+  184:  Call  SetNpcYaw ( .NpcID:GourmetGuy_05  270` )
+  198:  Return
+  1A0:  End
+}
+
+
+
+
+@	$Script_Interact_802410E8
+{
+		If  *GB_StoryProgress  ==  .Story:Ch4_BeganPeachMission
+			Call  SpeakToPlayer ( .NpcID:GourmetGuy_03 00C10004 00C10001 00000000 001400A1 ) % Oh... I can't wait...
+		Else
+			If  *FartSalcoPostGameYapping == .False
+				Set  *FartSalcoPostGameYapping .True
+				Call  SpeakToPlayer ( .NpcID:GourmetGuy_03 00C10004 00C10001 00000000 $FartSalcoPostGame )
+			Else
+				Call  SpeakToPlayer ( .NpcID:GourmetGuy_03 00C10004 00C10001 00000000 001400A1 )
+			EndIf
+		EndIf
+   20:  Return
+   28:  End
+}
+
+
+
+@	$NpcGroup_80241350
+{
+	.NpcID:WorldKammy_00 $NpcSettings_80241068 ~Vec3f:NPC_WorldKammy_00 % 0 -500 0
+	00000D0D 00000000 00000000 00000000 0000010E
+	~NoDrops
+	~Movement:NPC_WorldKammy_00
+	~AnimationTable:NPC_WorldKammy_00 % .Sprite:WorldKammy
+	00000000 00000000 $ExtraAnimationList_80241324 00000000 % no tattle string
+	%
+	% $NpcGroup_80241350[1F0]
+	.NpcID:WorldKoopatrol_01 $NpcSettings_80241094 ~Vec3f:NPC_WorldKoopatrol_01 % 0 -500 0
+	00000F0D 00000000 00000000 00000000 00000000
+	~NoDrops
+	~Movement:NPC_WorldKoopatrol_01
+	~AnimationTable:NPC_WorldKoopatrol_01 % .Sprite:WorldKoopatrol
+	00000000 00000000 $ExtraAnimationList_80241338 00000000 % no tattle string
+	%
+	% $NpcGroup_80241350[3E0]
+	.NpcID:WorldKoopatrol_02 $NpcSettings_80241094 ~Vec3f:NPC_WorldKoopatrol_02 % 0 -500 0
+	00000F0D 00000000 00000000 00000000 00000000
+	~NoDrops
+	~Movement:NPC_WorldKoopatrol_02
+	~AnimationTable:NPC_WorldKoopatrol_02 % .Sprite:WorldKoopatrol
+	00000000 00000000 $ExtraAnimationList_80241338 00000000 % no tattle string
+	%
+	% $NpcGroup_80241350[5D0]
+	.NpcID:GourmetGuy_03 $NpcSettings_80241010 ~Vec3f:NPC_GourmetGuy_03 % -250 10 85
+	00000D0D $Script_Init_80241148 00000000 00000000 0000005A
+	~NoDrops
+	~Movement:NPC_GourmetGuy_03
+	~AnimationTable:NPC_GourmetGuy_03 % .Sprite:GourmetGuy
+	00000000 00000000 $ExtraAnimationList_802412F0 001A00B7 % no tattle string
+	%
+	% $NpcGroup_80241350[7C0]
+	.NpcID:GourmetGuy_04 $NpcSettings_8024103C ~Vec3f:NPC_GourmetGuy_04 % -250 10 85
+	00000F0D 00000000 00000000 00000000 0000005A
+	~NoDrops
+	~Movement:NPC_GourmetGuy_04
+	~AnimationTable:NPC_GourmetGuy_04 % .Sprite:GourmetGuy
+	00000000 00000000 $ExtraAnimationList_802412F0 00000000 % no tattle string
+	%
+	% $NpcGroup_80241350[9B0]
+	.NpcID:GourmetGuy_05 $NpcSettings_8024103C ~Vec3f:NPC_GourmetGuy_05 % -250 10 85
+	00000F0D 00000000 00000000 00000000 0000005A
+	~NoDrops
+	~Movement:NPC_GourmetGuy_05
+	~AnimationTable:NPC_GourmetGuy_05 % .Sprite:GourmetGuy
+	00000000 00000000 $ExtraAnimationList_802412F0 00000000 % no tattle string
+}
+
+#string  $FartSalcoPostGame
+{
+[Style Right]
+[Shake]Oh for crying out loud![/fx][BR]
+[Pause 12]It's you again, you sauceless cretin.[BR]
+What could you want?[BR]
+I'm busy recording more mukbangs.[BR]
+[Wait][Next]
+Well, [Pause 3]actually,[Pause 3] not really.[BR]
+[Pause 5]I'm trying to lose all this chub.[BR]
+[Pause 10]See? All fat rolls.[BR]
+[Wait][Next]
+All those videos really made me[BR]
+famous like you wouldn't believe.[BR]
+[Pause 13]I'm even more famous than those pop[BR]
+sensations you pedophiles fawn over.[BR]
+[Wait][Next]
+[Wave]Crunch, slorp....[/fx] Mmm![BR]
+[Pause 5]Okay, a few bitesh can't hurth.[BR]
+[Pause 5]So anyway, I'm an actor now.[BR]
+[Wait][Next]
+I'm the sidekick character to the[BR]
+main protagonist.[BR]
+[Pause 10]Oh, and by the way, the MC is played[BR]
+by [SaveColor][Color:1D]Mr Trooper[RestoreColor].[Pause 3] I'm sure you know him.[BR]
+[Wait][Next]
+What else is new?[BR]
+[Pause 10]Well, [Rainbow]gucci momma[/fx],[Pause 5] the food here is[BR]
+a [Speed delay=3 chars=1][SizeWave]million[/fx][Speed delay=1 chars=1] times better than when Bower[BR]
+was in charge, I can say that much.[BR]
+[Wait][Next]
+They got chefs and bakers working[BR]
+like heck in that kitchen.[BR]
+[Pause 5]They're making them more Christian [BR]
+though, which is a bit lame.[BR]
+[Wait][Next]
+Disgusting.[Wait][End]
+}
+
 
 
 @	$Script_ExitSingleDoor_80240B64

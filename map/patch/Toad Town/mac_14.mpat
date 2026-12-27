@@ -1,0 +1,544 @@
+
+
+#new:Header $Header
+{
+	[MainScript] $Script_Main
+	[Background] 00000000
+	[EntryList] $EntryList
+	[EntryCount] 1
+	[MapTattle]   0019019C
+}
+
+#new:EntryList $EntryList
+{
+	~Vec4f:Entry0
+}
+
+
+#new:Script_Main $Script_Main
+{
+	Set   *GB_WorldLocation  .Location:ToadTown
+	Call  SetCamPerspective  ( .Cam:Default 00000003 00000019 00000010 00001000 )
+	Call  SetCamBGColor      ( .Cam:Default 00000000 00000000 00000000 )
+	Call  SetCamEnabled      ( .Cam:Default .True
+	Call  SetCamLeadPlayer   ( .Cam:Default .False )
+	%Call  MakeNpcs  ( .False $NpcGroupList_Generated )
+	Exec  $Script_SetupMusic
+	Set *Var0 $Script_CreateExitTriggers
+	Exec  EnterWalk
+	Return
+	End
+}
+
+
+
+#new:Script $Script_DarkenRoom
+{
+    0:  Call  $Function_SetModelTintMode    ( 00000002 00000000 00000003 )
+   18:  Call  $Function_SetModelTintMode    ( 00000001 FFFFFFFF 00000003 )
+		%Call  $Function_SetModelTintMode    ( 00000001 $???_80241418 00000000 )
+		%Call  $Function_SetModelTintMode    ( 00000000 $???_80241424 00000000 )
+   60:  Call  $Function_SetWorldEnv    ( 000000FF 000000FF 000000FF 00000000 00000000 00000000 00000000 )
+   88:  Wait  1`
+   94:  Call  $Function_SetWorldEnv    ( 0000002C 00000020 000000B1 00000000 00000000 00000000 0000003C )
+   BC:  Return
+   C4:  End
+}
+
+
+
+#new:Script $Script_SetupMusic
+{
+	Call  SetMusicTrack ( 00000000 .Song:StarshipTheme 00000001 00000008 )
+	Call  ClearAmbientSounds ( 250` )
+	Return
+	End
+}
+
+
+
+#new:Script $Script_Exit_Entry0
+{
+	SetGroup 0000001B
+	Call     UseExitHeading ( 60` ~Entry:Entry0 )
+	Exec     ExitWalk
+	Call  GotoMap   ( "mac_10" 4 )
+	Wait  100`
+	Return
+	End
+}
+
+#new:Script $Script_CreateExitTriggers
+{
+	Bind  $Script_Exit_Entry0 .Trigger:FloorAbove ~Collider:lz 00000001 00000000
+	Return
+	End
+}
+
+#new:Unknown $???_80241418
+{
+	00000072 0000007D 0000FFFF
+}
+
+#new:Unknown $???_80241424
+{
+	0000007E 00000080 0000FFFF
+}
+
+#new:Function $Function_SetModelTintMode
+{
+    0:  ADDIU     SP, SP, FFE0
+    4:  SW        S1, 14 (SP)
+    8:  COPY      S1, A0
+    C:  SW        RA, 1C (SP)
+   10:  SW        S2, 18 (SP)
+   14:  SW        S0, 10 (SP)
+   18:  LW        S0, C (S1)
+   1C:  LW        A1, 0 (S0)
+   20:  JAL       ~Func:get_variable
+   24:  ADDIU     S0, S0, 4
+   28:  LW        A1, 0 (S0)
+   2C:  ADDIU     S0, S0, 4
+   30:  COPY      A0, S1
+   34:  JAL       ~Func:get_variable
+   38:  COPY      S2, V0
+   3C:  COPY      A0, S1
+   40:  LW        A1, 0 (S0)
+   44:  JAL       ~Func:get_variable
+   48:  COPY      S0, V0
+   4C:  COPY      S1, V0
+   50:  LI        V0, FFFF
+   54:  BNE       S0, V0, .o6C
+   58:  LI        V0, 1
+   5C:  JAL       ~Func:mdl_set_all_fog_mode
+   60:  COPY      A0, S1
+   64:  BEQ       R0, R0, .o10C
+   68:  LI        V0, 2
+        .o6C
+   6C:  BEQ       S2, V0, .oD0
+   70:  SLTI      V0, S2, 2
+   74:  BEQ       V0, R0, .o8C
+   78:  LI        V0, 2
+   7C:  BEQ       S2, R0, .o9C
+   80:  ORI       S2, R0, FFFF
+   84:  BEQ       R0, R0, .o10C
+   88:  NOP
+        .o8C
+   8C:  BEQ       S2, V0, .oFC
+   90:  LI        V0, 2
+   94:  BEQ       R0, R0, .o10C
+   98:  NOP
+        .o9C
+   9C:  LW        A0, 0 (S0)
+   A0:  BEQ       A0, S2, .o10C
+   A4:  LI        V0, 2
+   A8:  JAL       ~Func:get_model_list_index_from_tree_index
+   AC:  ADDIU     S0, S0, 4
+   B0:  JAL       ~Func:get_model_from_list_index
+   B4:  COPY      A0, V0
+   B8:  COPY      A0, V0
+   BC:  LI        A1, FFFF
+   C0:  JAL       ~Func:set_mdl_custom_gfx_set
+   C4:  COPY      A2, S1
+   C8:  BEQ       R0, R0, .o9C
+   CC:  NOP
+        .oD0
+   D0:  ORI       S2, R0, FFFF
+        .oD4
+   D4:  LW        V0, 0 (S0)
+   D8:  BEQ       V0, S2, .o108
+   DC:  LI        A1, FFFF
+   E0:  LHU       A0, 2 (S0)
+   E4:  COPY      A2, S1
+   E8:  ADDIU     S0, S0, 4
+   EC:  JAL       8011B950
+   F0:  CLEAR     A3
+   F4:  BEQ       R0, R0, .oD4
+   F8:  NOP
+        .oFC
+   FC:  LAW       V0, 801512F0
+  104:  SB        S1, 0 (V0)
+        .o108
+  108:  LI        V0, 2
+        .o10C
+  10C:  LW        RA, 1C (SP)
+  110:  LW        S2, 18 (SP)
+  114:  LW        S1, 14 (SP)
+  118:  LW        S0, 10 (SP)
+  11C:  JR        RA
+  120:  ADDIU     SP, SP, 20
+}
+
+
+
+#new:Function $Function_SetWorldEnv
+{
+    0:  ADDIU     SP, SP, FFD8
+    4:  SW        S1, 1C (SP)
+    8:  COPY      S1, A0
+    C:  SW        RA, 20 (SP)
+   10:  SW        S0, 18 (SP)
+   14:  BEQ       A1, R0, .o104
+   18:  LW        S0, C (S1)
+   1C:  LA        A0, $End[0]
+   24:  LA        A1, $End[1]
+   2C:  LA        A2, $End[2]
+   34:  LA        A3, $End[3]
+   3C:  LA        V0, $End[4]
+   44:  SW        V0, 10 (SP)
+   48:  LA        V0, $End[5]
+   50:  JAL       ~Func:get_model_env_color_parameters
+   54:  SW        V0, 14 (SP)
+   58:  LW        A1, 0 (S0)
+   5C:  ADDIU     S0, S0, 4
+   60:  JAL       ~Func:get_variable
+   64:  COPY      A0, S1
+   68:  SAW       V0, $End[8]
+   70:  LW        A1, 0 (S0)
+   74:  ADDIU     S0, S0, 4
+   78:  JAL       ~Func:get_variable
+   7C:  COPY      A0, S1
+   80:  SAW       V0, $End[C]
+   88:  LW        A1, 0 (S0)
+   8C:  ADDIU     S0, S0, 4
+   90:  JAL       ~Func:get_variable
+   94:  COPY      A0, S1
+   98:  SAW       V0, $End[10]
+   A0:  LW        A1, 0 (S0)
+   A4:  ADDIU     S0, S0, 4
+   A8:  JAL       ~Func:get_variable
+   AC:  COPY      A0, S1
+   B0:  SAW       V0, $End[14]
+   B8:  LW        A1, 0 (S0)
+   BC:  ADDIU     S0, S0, 4
+   C0:  JAL       ~Func:get_variable
+   C4:  COPY      A0, S1
+   C8:  SAW       V0, $End[18]
+   D0:  LW        A1, 0 (S0)
+   D4:  ADDIU     S0, S0, 4
+   D8:  JAL       ~Func:get_variable
+   DC:  COPY      A0, S1
+   E0:  SAW       V0, $End[1C]
+   E8:  LW        A1, 0 (S0)
+   EC:  JAL       ~Func:get_variable
+   F0:  COPY      A0, S1
+   F4:  SAW       V0, $End[20]
+   FC:  SAW       R0, $End[24]
+        .o104
+  104:  LA        S1, $End[20]
+  10C:  LW        T7, 0 (S1)
+  110:  BLEZ      T7, .o334
+  114:  NOP
+  118:  LA        S0, $End[24]
+  120:  LW        V1, 0 (S0)
+  124:  LABU      A0, $End[0]
+  12C:  LAW       V0, $End[8]
+  134:  ADDIU     V1, V1, 1
+  138:  SUBU      V0, V0, A0
+  13C:  MULT      V0, V1
+  140:  MFLO      T0
+  144:  NOP
+  148:  BNE       T7, R0, .o154
+  14C:  DIV       T0, T7
+  150:  BREAK     1C00
+        .o154
+  154:  LI        AT, FFFF
+  158:  BNE       T7, AT, .o16C
+  15C:  LUI       AT, 8000
+  160:  BNE       T0, AT, .o16C
+  164:  NOP
+  168:  BREAK     1800
+        .o16C
+  16C:  MFLO      T6
+  170:  LABU      A1, $End[1]
+  178:  LAW       V0, $End[C]
+  180:  SUBU      V0, V0, A1
+  184:  MULT      V0, V1
+  188:  MFLO      T0
+  18C:  NOP
+  190:  BNE       T7, R0, .o19C
+  194:  DIV       T0, T7
+  198:  BREAK     1C00
+        .o19C
+  19C:  LI        AT, FFFF
+  1A0:  BNE       T7, AT, .o1B4
+  1A4:  LUI       AT, 8000
+  1A8:  BNE       T0, AT, .o1B4
+  1AC:  NOP
+  1B0:  BREAK     1800
+        .o1B4
+  1B4:  MFLO      T5
+  1B8:  LABU      A2, $End[2]
+  1C0:  LAW       V0, $End[10]
+  1C8:  SUBU      V0, V0, A2
+  1CC:  MULT      V0, V1
+  1D0:  MFLO      T0
+  1D4:  NOP
+  1D8:  BNE       T7, R0, .o1E4
+  1DC:  DIV       T0, T7
+  1E0:  BREAK     1C00
+        .o1E4
+  1E4:  LI        AT, FFFF
+  1E8:  BNE       T7, AT, .o1FC
+  1EC:  LUI       AT, 8000
+  1F0:  BNE       T0, AT, .o1FC
+  1F4:  NOP
+  1F8:  BREAK     1800
+        .o1FC
+  1FC:  MFLO      T4
+  200:  LABU      A3, $End[3]
+  208:  LAW       V0, $End[14]
+  210:  SUBU      V0, V0, A3
+  214:  MULT      V0, V1
+  218:  MFLO      T0
+  21C:  NOP
+  220:  BNE       T7, R0, .o22C
+  224:  DIV       T0, T7
+  228:  BREAK     1C00
+        .o22C
+  22C:  LI        AT, FFFF
+  230:  BNE       T7, AT, .o244
+  234:  LUI       AT, 8000
+  238:  BNE       T0, AT, .o244
+  23C:  NOP
+  240:  BREAK     1800
+        .o244
+  244:  MFLO      T3
+  248:  LABU      T1, $End[4]
+  250:  LAW       V0, $End[18]
+  258:  SUBU      V0, V0, T1
+  25C:  MULT      V0, V1
+  260:  MFLO      T0
+  264:  NOP
+  268:  BNE       T7, R0, .o274
+  26C:  DIV       T0, T7
+  270:  BREAK     1C00
+        .o274
+  274:  LI        AT, FFFF
+  278:  BNE       T7, AT, .o28C
+  27C:  LUI       AT, 8000
+  280:  BNE       T0, AT, .o28C
+  284:  NOP
+  288:  BREAK     1800
+        .o28C
+  28C:  MFLO      T2
+  290:  LABU      T0, $End[5]
+  298:  LAW       V0, $End[1C]
+  2A0:  SUBU      V0, V0, T0
+  2A4:  MULT      V0, V1
+  2A8:  MFLO      T9
+  2AC:  NOP
+  2B0:  BNE       T7, R0, .o2BC
+  2B4:  DIV       T9, T7
+  2B8:  BREAK     1C00
+        .o2BC
+  2BC:  LI        AT, FFFF
+  2C0:  BNE       T7, AT, .o2D4
+  2C4:  LUI       AT, 8000
+  2C8:  BNE       T9, AT, .o2D4
+  2CC:  NOP
+  2D0:  BREAK     1800
+        .o2D4
+  2D4:  MFLO      V0
+  2D8:  SW        V1, 0 (S0)
+  2DC:  ADDU      A0, A0, T6
+  2E0:  ANDI      A0, A0, FF
+  2E4:  ADDU      A1, A1, T5
+  2E8:  ANDI      A1, A1, FF
+  2EC:  ADDU      A2, A2, T4
+  2F0:  ANDI      A2, A2, FF
+  2F4:  ADDU      A3, A3, T3
+  2F8:  ANDI      A3, A3, FF
+  2FC:  ADDU      T1, T1, T2
+  300:  ANDI      T1, T1, FF
+  304:  SW        T1, 10 (SP)
+  308:  ADDU      T0, T0, V0
+  30C:  ANDI      T0, T0, FF
+  310:  JAL       ~Func:set_model_env_color_parameters
+  314:  SW        T0, 14 (SP)
+  318:  LW        V0, 0 (S0)
+  31C:  LW        V1, 0 (S1)
+  320:  SLT       V0, V0, V1
+  324:  BNE       V0, R0, .o374
+  328:  CLEAR     V0
+  32C:  BEQ       R0, R0, .o374
+  330:  LI        V0, 2
+        .o334
+  334:  LABU      V0, $End[1B]
+  33C:  LABU      A0, $End[B]
+  344:  LABU      A1, $End[F]
+  34C:  LABU      A2, $End[13]
+  354:  LABU      A3, $End[17]
+  35C:  LABU      V1, $End[1F]
+  364:  SW        V0, 10 (SP)
+  368:  JAL       ~Func:set_model_env_color_parameters
+  36C:  SW        V1, 14 (SP)
+  370:  LI        V0, 2
+        .o374
+  374:  LW        RA, 20 (SP)
+  378:  LW        S1, 1C (SP)
+  37C:  LW        S0, 18 (SP)
+  380:  JR        RA
+  384:  ADDIU     SP, SP, 28
+}
+
+
+#string  $Dialogue1 {
+[Style Epilogue]
+[SaveColor][Color:08]Hello, my name is Dupli.[RestoreColor]
+[Wait][End]
+}
+
+#string  $Dialogue2 {
+[Style Epilogue]
+[SaveColor][Color:20]What's up? I'm Booya.[RestoreColor][BR]
+[Wait][End]
+}
+
+#string  $Dialogue3 {
+[Style Epilogue]
+[SaveColor][Color:03]Oh, um... and I'm E.J.[RestoreColor][BR]
+[Wait][End]
+}
+
+#string  $Dialogue4 {
+[Style Epilogue]
+Together, we are the[BR]
+The Three Musty Fears.[BR]
+[Wait][End]
+}
+
+#string  $Dialogue5 {
+[Style Epilogue]
+[Color:08]Hmmm. He can't hear us while[BR]
+he's asleep, can he?[BR]
+[Wait][End]
+}
+
+#string  $Dialogue6 {
+[Style Epilogue]
+[Color:20]I don't think so.[BR]
+We have telepathy though, so[BR]
+maybe our thoughts are[BR]
+reaching him?[BR]
+[Wait][End]
+}
+
+
+#string  $Dialogue7 {
+[Style Epilogue]
+[Color:03]Maybe it's okay then...[BR]
+[Wait][End]
+}
+
+#string  $Dialogue8 {
+[Style Epilogue]
+[Color:08]Listen very closely.[BR]
+We would like to play a game[BR]
+with you.[BR]
+[Wait][End]
+}
+
+
+#string  $Dialogue9 {
+[Style Epilogue]
+[Color:20]Yeah! It's a game called[BR]
+Find the Flag![BR]
+Doesn't it sound fun?[BR]
+[Wait][End]
+}
+
+
+#string  $Dialogue10 {
+[Style Epilogue]
+[Color:03]Mhm, it sure is.[BR]
+Each of us will hide a[BR]
+flag somewhere around[BR]
+the world.[BR]
+[Wait][End]
+}
+
+#string  $Dialogue11 {
+[Style Epilogue]
+[Color:08]Okay, let's go hide them.[BR]
+[Wait][End]
+}
+
+
+
+#string  $Dialogue12 {
+[Style Epilogue]
+[Color:09]Don't worry, they'll be[BR]
+back soon.[BR]
+[Wait][End]
+}
+
+#string  $Dialogue13 {
+[Style Epilogue]
+[Color:08]I have returned.[BR]
+My flag is hidden BLANK
+[Wait][End]
+}
+
+
+#string  $Dialogue14 {
+[Style Epilogue]
+[Color:20]Yoohoo! I am baaack~[BR]
+You'll never guess, but my flag[BR]
+is BLANK[BR]
+[Wait][End]
+}
+
+
+#string  $Dialogue15 {
+[Style Epilogue]
+[Color:03]Phew. Finally, I'm back.[BR]
+I hid my flag BLANK[BR]
+[Wait][End]
+}
+
+
+#string  $Dialogue16 {
+[Style Epilogue]
+[Color:03]Phew. Finally, I'm back.[BR]
+I hid my flag BLANK[BR]
+[Wait][End]
+}
+
+#string  $Dialogue17 {
+[Style Epilogue]
+[Color:08]Now that our flags have[BR]
+been hidden, it's up to you[BR]
+to seek them out.[BR]
+[Wait][End]
+}
+
+
+#string  $Dialogue18 {
+[Style Epilogue]
+[Color:20]Oh, but here's the thing![BR]
+Our flags are invisible to the[BR]
+naked eye, so you'll need to[BR]
+hammer the spot they're hidden.[BR]
+[Wait][End]
+}
+
+
+#string  $Dialogue19 {
+[Style Epilogue]
+[Color:03]If you think you've found[BR]
+the spot, just swing your [BR]
+Hammer.[BR]
+[Wait][End]
+}
+
+#string  $Dialogue20 {
+[Style Epilogue]
+Don't forget what we've[BR]
+told you![BR]
+[Wait][End]
+}
+
+
+
+

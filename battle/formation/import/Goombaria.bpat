@@ -123,11 +123,14 @@
 	End
 }
 
+#define  .DollyCutscene 0`
+
 #new:Script $Script_Init_Goombaria {
     0:  Call  BindTakeTurn      ( .Actor:Self $Script_TakeTurn_Goombaria )
    14:  Call  BindIdle  ( .Actor:Self $Script_Idle_Goombaria )
    28:  Call  BindHandleEvent   ( .Actor:Self $Script_HandleEvent_Goombaria )
 		Exec  $ShowSongGoombaria
+		Call  SetActorVar   ( .Actor:Self .DollyCutscene 0` )
 		Call  SetMusicTrack ( 00000000 .Song:Faith 00000000 00000008 )
    3C:  Return
    44:  End
@@ -309,9 +312,17 @@
 
 
 #new:Script $Script_TakeTurn_Goombaria {
+	Call  GetActorVar   ( .Actor:Self .DollyCutscene *Var0 )
+	If  *Var0 == 1`
+		Call  SetActorVar   ( .Actor:Self .DollyCutscene 2` )
+		ExecWait  $ComeForthDolly
+	EndIf
 	ExecWait  $Script_Headbonk
 	Exec  $MonitorPos
-	ExecWait  $ComeForthDolly
+	Call  GetActorVar   ( .Actor:Self .DollyCutscene *Var0 )
+	If  *Var0 == 0`
+		Call  SetActorVar   ( .Actor:Self .DollyCutscene 1` )	
+	EndIf
 	Return
 	End
 }
@@ -703,10 +714,10 @@ $Dolly	$DollyPos 00000009 00000000 00000000 00000000 00000000
     Call     BattleCamTargetActor ( .Actor:Self )
 	Call     SetGoalToTarget 	( .Actor:Self )
 	Call     SetAnimation  ( .Actor:Self 00000001 00D6080F )
-    Call     AddGoalPos 	( .Actor:Self 50` 00000000 00000000 )
+    Call     AddGoalPos 	( .Actor:Self 30` 00000000 -10` )
     Call     SetActorSpeed 	( .Actor:Self *Fixed[3.0] )
 	Thread
-		Loop  3`
+		Loop  4`
 			Call  ShakeCam  ( .Cam:Battle 00000000  4` *Fixed[4.0] )
 			Wait  5`
 		EndLoop
@@ -750,6 +761,7 @@ $Dolly	$DollyPos 00000009 00000000 00000000 00000000 00000000
 
 #new:Script  $ChokeCommand
 {
+		
   764:  Call  GetStatusFlags    ( .Actor:Player *Var1 )
   778:  If  *Var1  &  ~Flags:StatusFlags:Stone % 100000
   788:  	Wait  10`
@@ -762,6 +774,8 @@ $Dolly	$DollyPos 00000009 00000000 00000000 00000000 00000000
 				Return
   9D8:  	EndLoop
   9E0:  Else
+			Call     GetActorPos 	( .Actor:Player *Var[0] *Var[1] *Var[2] )
+			Call  UseIdleAnimation  ( .Actor:Player .False )
   9E8:  	Call  ShowMessageBox    ( 00000031 00007FFF )
   9FC:  	Call  802694A4  ( 00000001 )
   A0C:  	Call  LoadActionCommand ( .ActionCommand:StopLeech )
@@ -771,10 +785,10 @@ $Dolly	$DollyPos 00000009 00000000 00000000 00000000 00000000
   A58:  	Call  SetBattleFlagBits ( 00004000 .False )
   A6C:  	Call  802A9110  ( 00000000 00007FFF 00000003 )
   A84:  	Set   *VarD  00000000 
-  A94:  	Loop  00000005 
-  AA0:  		Call  UseIdleAnimation  ( .Actor:Player .False )
+  A94:  	Loop  00000005  		
   AB4:  		Call  SetAnimation      ( .Actor:Player 00000000 0003000C )
   ACC:  		Call  PlaySoundAtActor  ( .Actor:Self 000003DB )
+				Call     SetActorPos 	( .Actor:Player *Var[0] *Var[1] *Var[2] )
   AF8:  		Set   *Flag[00]  .False 
   B08:  		Loop  00000008 
   B14:  			Call  GetActionSuccessCopy  ( *Var1 )
@@ -879,8 +893,10 @@ $Dolly	$DollyPos 00000009 00000000 00000000 00000000 00000000
  1100:  			Call  UseIdleAnimation  ( .Actor:Player .True )
  1114:  			BreakLoop
  111C:  		EndIf
- 1124:  		Call  UseIdleAnimation  ( .Actor:Player .True )
+				Call     GetActorPos 	( .Actor:Player *Var[0] *Var[1] *Var[2] )
  1138:  		Call  EnemyDamageTarget ( .Actor:Self *VarA ~Flags:DamageType:Unblockable|IgnoreDefense 00000000 00000000 00000006 00000040 )
+				Wait  1`
+				Call     SetActorPos 	( .Actor:Player *Var[0] *Var[1] *Var[2] )
  12E4:  			Add   *VarD  00000001 
  12F4:  			If  *VarD  >  00000003 
  1304:  				Call  80269470 ( )
@@ -906,11 +922,18 @@ $Dolly	$DollyPos 00000009 00000000 00000000 00000000 00000000
  1460:  	EndLoop
  1468:  	Call  80269470 ( )
  14E0:  EndIf
+		Call     GetActorPos 	( .Actor:Player *Var[0] *Var[1] *Var[2] )
+		Sub  *Var0 20`
+		Call     SetGoalPos 	( .Actor:Player *Var[0] 0` *Var[2] )
+		Call  FlyToGoal ( .Actor:Player  0`  0` .Easing:Linear )		
  151C:  Call  UseBattleCamPreset    ( 00000002 )
 		Call  SetActorSpeed ( .Actor:Self *Fixed[3.0] )
 		Call  SetGoalToHome ( .Actor:Self )
 		Call     SetAnimation  ( .Actor:Self 00000001 00D6080F )
 		Call  RunToGoal     ( .Actor:Self  0` .False )
+		Call  SetActorSpeed ( .Actor:Player *Fixed[3.0] )
+		Call  SetGoalToHome ( .Actor:Player )
+		Call  RunToGoal     ( .Actor:Player  0` .False )
  1A64:  Return
  1A6C:  End
 }

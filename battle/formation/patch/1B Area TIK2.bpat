@@ -9,10 +9,42 @@
 	[PowerBounce]   5`b
 }
 
+#define  .BlooperVariance  F
 
 @	$Script_Init_8021A830
 {
-    [0]  Call  SetActorScale ( .Actor:Self *Fixed[0.9] *Fixed[0.9] *Fixed[1.0] )
+    0:  Call  SetActorScale ( .Actor:Self *Fixed[0.9] *Fixed[0.9] *Fixed[1.0] )
+   1C:  Call  ForceHomePos  ( .Actor:Self  90`  45`  -10` )
+   38:  Call  HPBarToHome   ( .Actor:Self )
+   48:  Call  BindTakeTurn  ( .Actor:Self $Script_TakeTurn_Blooper )
+   5C:  Call  BindIdle      ( .Actor:Self $Script_Idle_8021A8C4 )
+   70:  Call  BindHandleEvent   ( .Actor:Self $Script_HandleEvent_8021ACFC )
+		Call  SetActorVar   ( .Actor:Self .BlooperVariance 00000000 )
+   84:  Return
+   8C:  End
+}
+
+@	$Script_TakeTurn_Blooper
+{
+    0:  Call  GetStatusFlags    ( .Actor:Self *Var0 )
+   14:  If  *Var0  !&  ~Flags:StatusFlags:Shrink % 80000
+   24:  	Call  RandInt   ( 00000064 *Var0 )
+			Call  GetActorVar   ( .Actor:Self .BlooperVariance *Var1 )
+			If  *Var1  == 1`
+				Add  *Var0 16
+			EndIf
+   38:  	If  *Var0  <  00000032
+   48:  		ExecWait  $Script_Tackle
+   54:  	Else
+				Call  SetActorVar   ( .Actor:Self .BlooperVariance 00000000 )
+   5C:  		ExecWait  $Script_SprayInk
+   68:  	EndIf
+   70:  Else
+			Call  SetActorVar   ( .Actor:Self .BlooperVariance 00000000 )
+   78:  	ExecWait  $Script_Tackle
+   84:  EndIf
+   8C:  Return
+   94:  End
 }
 
 
@@ -56,6 +88,92 @@
 	.Status:ShrinkTurnMod    -4`
 	.Status:StopTurnMod      -4`
 	.Status:End
+}
+
+
+@	 $Script_HandleEvent_8021ACFC
+{
+    0:  Call  UseIdleAnimation  ( .Actor:Self .False )
+   14:  Call  EnableIdleScript  ( .Actor:Self 00000000 )
+   28:  Call  GetLastEvent      ( .Actor:Self *Var0 )
+   3C:  Switch  *Var0
+   48:  	CaseOR  ==  .Event:HitCombo % 9
+   54:  	CaseOR  ==  .Event:Hit % A
+   60:  		SetConst  *Var0  00000001
+   70:  		SetConst  *Var1  00500004
+   80:  		ExecWait  DoNormalHit
+   8C:  	EndCaseGroup
+   94:  	Case  ==  .Event:Death % 20
+   A0:  		SetConst  *Var0  00000001
+   B0:  		SetConst  *Var1  00500004
+   C0:  		ExecWait  DoNormalHit
+   CC:  		SetConst  *Var1  00500004
+   DC:  		ExecWait  $Script_8021B13C
+   E8:  		Return
+   F0:  	Case  ==  .Event:BurnHit % E
+   FC:  		Set   *Var0  00000001
+  10C:  		Set   *Var1  00500005
+  11C:  		Set   *Var2  00500006
+  12C:  		ExecWait  DoBurnHit
+  138:  	Case  ==  .Event:BurnDeath % 24
+  144:  		Set   *Var0  00000001
+  154:  		Set   *Var1  00500005
+  164:  		Set   *Var2  00500006
+  174:  		ExecWait  DoBurnHit
+  180:  		SetConst  *Var1  00500006
+  190:  		ExecWait  $Script_8021B13C
+  19C:  		Return
+  1A4:  	Case  ==  .Event:SpinSmashHit % B
+  1B0:  		SetConst  *Var0  00000001
+  1C0:  		SetConst  *Var1  00500004
+  1D0:  		ExecWait  DoSpinSmashHit
+  1DC:  	Case  ==  .Event:SpinSmashDeath % 21
+  1E8:  		SetConst  *Var0  00000001
+  1F8:  		SetConst  *Var1  00500004
+  208:  		ExecWait  DoSpinSmashHit
+  214:  		SetConst  *Var0  00000001
+  224:  		SetConst  *Var1  00500004
+  234:  		ExecWait  $Script_8021B13C
+  240:  		Return
+  248:  	CaseOR  ==  00000017 % 17
+  254:  	CaseOR  ==  .Event:Immune % 19
+  260:  	CaseOR  ==  .Event:AirLiftFailed % 1F
+  26C:  		SetConst  *Var0  00000001
+  27C:  		SetConst  *Var1  00500000
+  28C:  		ExecWait  DoImmune
+  298:  	EndCaseGroup
+  2A0:  	Case  ==  .Event:ShockHit % 2F
+  2AC:  		SetConst  *Var0  00000001
+  2BC:  		SetConst  *Var1  00500004
+  2CC:  		ExecWait  DoShockHit
+  2D8:  		SetConst  *Var0  00000001
+  2E8:  		SetConst  *Var1  00500004
+  2F8:  		ExecWait  DoJumpBack
+				Call  SetActorVar   ( .Actor:Self .BlooperVariance 1 )
+  304:  		ExecWait  $Script_8021A5FC
+  310:  	Case  ==  .Event:ShockDeath % 26
+  31C:  		SetConst  *Var0  00000001
+  32C:  		SetConst  *Var1  00500004
+  33C:  		ExecWait  DoShockHit
+  348:  		SetConst  *Var0  00000001
+  358:  		SetConst  *Var1  00500004
+  368:  		ExecWait  DoJumpBack
+  374:  		SetConst  *Var0  00000001
+  384:  		SetConst  *Var1  00500004
+  394:  		ExecWait  $Script_8021B13C
+  3A0:  		Return
+  3A8:  	Case  ==  .Event:EndFirstStrike % 35
+  3B4:  		ExecWait  $Script_8021A5FC
+  3C0:  	Case  ==  .Event:RecoverStatus % 31
+  3CC:  		SetConst  *Var0  00000001
+  3DC:  		SetConst  *Var1  00500000
+  3EC:  		ExecWait  DoRecover
+  3F8:  	Default
+  400:  EndSwitch
+  408:  Call  EnableIdleScript  ( .Actor:Self FFFFFFFF )
+  41C:  Call  UseIdleAnimation  ( .Actor:Self .True )
+  430:  Return
+  438:  End
 }
 
 %Bloopers are SO DANG SLOW!

@@ -1,0 +1,684 @@
+
+
+#define .Npc:Toad  			0`
+#define .Npc:BubUlb 		1`
+#define .Npc:BobOmb			2`
+#define .Npc:Receptionist2  8`
+
+#new:Header $Header
+{
+	[MainScript] $Script_Main
+	[Background] 00000000
+	[EntryList] $EntryList
+	[EntryCount] 1
+	[MapTattle]   0019019F
+}
+
+
+
+#new:EntryList $EntryList
+{
+	~Vec4f:Entry0
+}
+
+
+
+#new:Script_Main $Script_Main
+{
+	Set   *GB_WorldLocation  .Location:ShootingStarSummit
+	Call  SetSpriteShading   ( .Shading:hos_01 )
+	%Call  MakeNpcs  ( .False $NpcGroupList_LoveHotel )
+	Call  SetCamPerspective  ( .Cam:Default 00000003 00000019 00000010 00001000 )
+	Call  SetCamBGColor      ( .Cam:Default 00000005 00000000 00000005 )
+	Call  SetCamEnabled      ( .Cam:Default .True
+	Call  SetCamLeadPlayer   ( .Cam:Default .False )
+	Exec  $Script_SetupMusic
+	Exec  $Script_SetupTexturePan
+	Call  $Function_SetupFog
+	Set   *Var0  $Script_CreateExitTriggers 	
+	Exec  EnterWalk
+	%Exec  $RotateFans
+	Bind  $InteractDresser .Trigger:WallPressA ~Collider:dresser 00000001 00000000
+	Exec  $DarkenRoom
+	Return
+	End
+}
+
+
+#new:Script $DarkenRoom
+{
+	Call  $Function_SetWorldEnv    ( 0000002C 00000020 000000B1 00000000 00000000 00000000 0000003C )
+	Return
+	End
+}
+
+#new:Script  $InteractDresser
+{
+	Call  DisablePlayerInput    ( .True )
+	Call  ShowMessageAtScreenPos    ( $DresserText  160`  40` ) 
+	Call  DisablePlayerInput    ( .False )
+	Return
+	End
+}
+
+#new:Script  $RotateFans
+{
+		0:  Label  0
+		C:  Set   *Var0  00000023
+	   1C:  Loop  *Var0
+	   28:  	Set   *Var1  *Var0
+	   38:  	Mul   *Var1  0000000A
+	   48:  	Call  RotateModel   ( ~Model:blade1 *Var1 00000000 FFFFFFFF 00000000 )
+				Call  RotateModel   ( ~Model:blade2 *Var1 00000000 FFFFFFFF 00000000 )
+				Call  RotateModel   ( ~Model:blade3 *Var1 00000000 FFFFFFFF 00000000 )
+	   68:  	Wait  1`
+	   74:  EndLoop
+	   7C:  Goto  0
+			Return
+			End
+}
+
+
+
+
+
+
+
+#new:NpcSettings $NpcSettings_Basic
+{
+	00000000 001E0018 00000000 00000000 00000000 00000000 00000000 00000000
+	00000000 00000000 00630000
+}
+
+
+#new:NpcSettings $NpcSettings2
+{
+	00000000 00230018 00000000 00000000 $Script_NpcAI_Move 00000000 00000000 00000000
+	00000000 00000000 00630010
+}
+
+#new:Script $Script_SetupMusic
+{
+	Call  SetMusicTrack ( 00000000 .Song:ShootingStarSummit 00000002 00000008 )  %Color Your Night
+	Call  ClearAmbientSounds ( 250` )
+	Return
+	End
+}
+
+
+
+#new:Script $Script_SetupTexturePan
+{
+	Call     802C9000 	( ~Model:floor 2 )
+	Call     802C9000 	( ~Model:exitfloor 2 )
+	Thread
+		Set  *Var[0] 2
+		Set  *Var[1] 777`
+		Set  *Var[2] -893`
+		Set  *Var[3] 796`
+		Set  *Var[4] -680`
+		Set  *Var[5] 1
+		Set  *Var[6] 1
+		Set  *Var[7] 0
+		Set  *Var[8] 0
+		Set  *Var[9] 0
+		Set  *Var[A] 0
+		Set  *Var[B] 0
+		Set  *Var[C] 0
+		Exec $Script_TexturePan_Update
+	EndThread
+	Return
+	End
+}
+
+#new:Function $Function_SetupFog
+{
+	PUSH RA
+	JAL       8011BB50
+	NOP
+	ADDIU     A0, R0, 3D4
+	JAL       8011BB74
+	ADDIU     A1, R0, 3E7
+	ADDIU     A0, R0, 1E
+	ADDIU     A1, R0, 0
+	ADDIU     A2, R0, F
+	JAL       8011BB88
+	ADDIU     A3, R0, FF
+	JAL       80122FEC
+	NOP
+	ADDIU     A0, R0, 3D4
+	JAL       80123010
+	ADDIU     A1, R0, 3E7
+	ADDIU     A0, R0, 1E
+	ADDIU     A1, R0, 0
+	ADDIU     A2, R0, F
+	JAL       80123028
+	ADDIU     A3, R0, FF
+	ADDIU     V0, R0, 2
+	JPOP RA
+}
+
+
+#new:Script $Script_Exit_Entry0
+{
+	SetGroup 0000001B
+	Call     UseExitHeading ( 60` ~Entry:Entry0 )
+	Exec     ExitWalk
+	Switch  *HOS19_EntryID
+		Case == 1`
+			Call  GotoMap   ( "hos_17" ~Entry:hos_17:Entry1 )
+		Case == 2`
+			Call  GotoMap   ( "hos_17" ~Entry:hos_17:Entry2 )
+		Case == 4`
+			Call  GotoMap   ( "hos_17" ~Entry:hos_17:Entry4 )
+		Case == 5`
+			Call  GotoMap   ( "hos_17" ~Entry:hos_17:Entry5 )
+	EndSwitch
+	Wait  100`
+	Return
+	End
+}
+
+
+#new:Script $Script_CreateExitTriggers
+{
+	Bind  $Script_Exit_Entry0 .Trigger:FloorAbove ~Collider:lz1 00000001 00000000
+	Return
+	End
+}
+
+
+
+
+#new:AISettings $AISettings {
+    1.5 % move speed
+    60` % move time
+    30` % wait time
+    0.0 % alert radius
+    0.0
+    -1`
+    0.0 % chase speed
+    0`
+    0`
+    0.0 % chase radius
+    0.0
+    1`
+}
+
+#new:Script $Script_NpcAI_Move {
+    0:  Call  DoBasicAI ( $AISettings )
+   10:  Return
+   18:  End
+}
+
+#new:Script $Script_TexturePan_Update
+{
+    SetGroup  00000000
+    If  *Var[5]  ==  00000001
+        If  *Var[6]  ==  00000001
+            If  *Var[7]  ==  00000001
+                If  *Var[8]  ==  00000001
+                    Call  $Function_TexturePan_Simple ( )
+                    Return
+                EndIf
+            EndIf
+        EndIf
+    EndIf
+    Call  $Function_TexturePan_Complex ( )
+    Return
+    End
+}
+
+#new:Function $Function_TexturePan_Simple
+{
+    ADDIU       SP, SP, FFE8
+    SW          S0, 10 (SP)
+    COPY        S0, A0
+    SW          RA, 14 (SP)
+    LW          V1, A8 (S0)
+    LW          V0, 88 (S0)
+    ADDU        V1, V1, V0
+    BGEZ        V1, .o30
+    SW          V1, A8 (S0)
+    LUI         V0, 2
+    BEQ         R0, R0, .o40
+    ADDU        V0, V1, V0
+    .o30
+    LUI         A0, 2
+    SLT         V0, A0, V1
+    BEQ         V0, R0, .o44
+    SUBU        V0, V1, A0
+    .o40
+    SW          V0, A8 (S0)
+    .o44
+    LW          V1, AC (S0)
+    LW          V0, 8C (S0)
+    ADDU        V1, V1, V0
+    BGEZ        V1, .o64
+    SW          V1, AC (S0)
+    LUI         V0, 2
+    BEQ         R0, R0, .o74
+    ADDU        V0, V1, V0
+    .o64
+    LUI         A0, 2
+    SLT         V0, A0, V1
+    BEQ         V0, R0, .o78
+    SUBU        V0, V1, A0
+    .o74
+    SW          V0, AC (S0)
+    .o78
+    LW          V1, B0 (S0)
+    LW          V0, 90 (S0)
+    ADDU        V1, V1, V0
+    BGEZ        V1, .o98
+    SW          V1, B0 (S0)
+    LUI         V0, 2
+    BEQ         R0, R0, .oA8
+    ADDU        V0, V1, V0
+    .o98
+    LUI         A0, 2
+    SLT         V0, A0, V1
+    BEQ         V0, R0, .oAC
+    SUBU        V0, V1, A0
+    .oA8
+    SW          V0, B0 (S0)
+    .oAC
+    LW          V1, B4 (S0)
+    LW          V0, 94 (S0)
+    ADDU        V1, V1, V0
+    BGEZ        V1, .oCC
+    SW          V1, B4 (S0)
+    LUI         V0, 2
+    BEQ         R0, R0, .oDC
+    ADDU        V0, V1, V0
+    .oCC
+    LUI         A0, 2
+    SLT         V0, A0, V1
+    BEQ         V0, R0, .oE0
+    SUBU        V0, V1, A0
+    .oDC
+    SW          V0, B4 (S0)
+    .oE0
+    LW          A0, 84 (S0)
+    JAL         8011BC1C
+    LW          A1, A8 (S0)
+    LW          A0, 84 (S0)
+    JAL         8011BC34
+    LW          A1, AC (S0)
+    LW          A0, 84 (S0)
+    JAL         8011BC4C
+    LW          A1, B0 (S0)
+    LW          A0, 84 (S0)
+    JAL         8011BC64
+    LW          A1, B4 (S0)
+    LW          RA, 14 (SP)
+    LW          S0, 10 (SP)
+    CLEAR       V0
+    JR          RA
+    ADDIU       SP, SP, 18
+}
+
+#new:Function $Function_TexturePan_Complex
+{
+    ADDIU       SP, SP, FFE8
+    SW          S0, 10 (SP)
+    COPY        S0, A0
+    BEQ         A1, R0, .o24
+    SW          RA, 14 (SP)
+    SW          R0, 70 (S0)
+    SW          R0, 74 (S0)
+    SW          R0, 78 (S0)
+    SW          R0, 7C (S0)
+    .o24
+    LW          V0, 70 (S0)
+    BNE         V0, R0, .o64
+    NOP
+    LW          V1, A8 (S0)
+    LW          V0, 88 (S0)
+    ADDU        V1, V1, V0
+    BGEZ        V1, .o50
+    SW          V1, A8 (S0)
+    LUI         V0, 2
+    BEQ         R0, R0, .o60
+    ADDU        V0, V1, V0
+    .o50
+    LUI         A0, 2
+    SLT         V0, A0, V1
+    BEQ         V0, R0, .o64
+    SUBU        V0, V1, A0
+    .o60
+    SW          V0, A8 (S0)
+    .o64
+    LW          V0, 74 (S0)
+    BNE         V0, R0, .oA4
+    NOP
+    LW          V1, AC (S0)
+    LW          V0, 8C (S0)
+    ADDU        V1, V1, V0
+    BGEZ        V1, .o90
+    SW          V1, AC (S0)
+    LUI         V0, 2
+    BEQ         R0, R0, .oA0
+    ADDU        V0, V1, V0
+    .o90
+    LUI         A0, 2
+    SLT         V0, A0, V1
+    BEQ         V0, R0, .oA4
+    SUBU        V0, V1, A0
+    .oA0
+    SW          V0, AC (S0)
+    .oA4
+    LW          V0, 78 (S0)
+    BNE         V0, R0, .oE4
+    NOP
+    LW          V1, B0 (S0)
+    LW          V0, 90 (S0)
+    ADDU        V1, V1, V0
+    BGEZ        V1, .oD0
+    SW          V1, B0 (S0)
+    LUI         V0, 2
+    BEQ         R0, R0, .oE0
+    ADDU        V0, V1, V0
+    .oD0
+    LUI         A0, 2
+    SLT         V0, A0, V1
+    BEQ         V0, R0, .oE4
+    SUBU        V0, V1, A0
+    .oE0
+    SW          V0, B0 (S0)
+    .oE4
+    LW          V0, 7C (S0)
+    BNE         V0, R0, .o124
+    NOP
+    LW          V1, B4 (S0)
+    LW          V0, 94 (S0)
+    ADDU        V1, V1, V0
+    BGEZ        V1, .o110
+    SW          V1, B4 (S0)
+    LUI         V0, 2
+    BEQ         R0, R0, .o120
+    ADDU        V0, V1, V0
+    .o110
+    LUI         A0, 2
+    SLT         V0, A0, V1
+    BEQ         V0, R0, .o124
+    SUBU        V0, V1, A0
+    .o120
+    SW          V0, B4 (S0)
+    .o124
+    LW          A0, 84 (S0)
+    JAL         8011BC1C
+    LW          A1, A8 (S0)
+    LW          A0, 84 (S0)
+    JAL         8011BC34
+    LW          A1, AC (S0)
+    LW          A0, 84 (S0)
+    JAL         8011BC4C
+    LW          A1, B0 (S0)
+    LW          A0, 84 (S0)
+    JAL         8011BC64
+    LW          A1, B4 (S0)
+    LW          V0, 70 (S0)
+    LW          V1, 78 (S0)
+    LW          A0, 98 (S0)
+    ADDIU       V0, V0, 1
+    SW          V0, 70 (S0)
+    LW          V0, 74 (S0)
+    ADDIU       V1, V1, 1
+    SW          V1, 78 (S0)
+    LW          V1, 70 (S0)
+    ADDIU       V0, V0, 1
+    SW          V0, 74 (S0)
+    LW          V0, 7C (S0)
+    SLT         V1, V1, A0
+    ADDIU       V0, V0, 1
+    BNE         V1, R0, .o198
+    SW          V0, 7C (S0)
+    SW          R0, 70 (S0)
+    .o198
+    LW          V0, 74 (S0)
+    LW          V1, 9C (S0)
+    SLT         V0, V0, V1
+    BEQL        V0, R0, .o1AC
+    SW          R0, 74 (S0)
+    .o1AC
+    LW          V0, 78 (S0)
+    LW          V1, A0 (S0)
+    SLT         V0, V0, V1
+    BEQL        V0, R0, .o1C0
+    SW          R0, 78 (S0)
+    .o1C0
+    LW          V0, 7C (S0)
+    LW          V1, A4 (S0)
+    SLT         V0, V0, V1
+    BEQL        V0, R0, .o1D4
+    SW          R0, 7C (S0)
+    .o1D4
+    LW          RA, 14 (SP)
+    LW          S0, 10 (SP)
+    CLEAR       V0
+    JR          RA
+    ADDIU       SP, SP, 18
+}
+
+
+#new:String $DresserText
+{
+[Style Inspect]
+Silly Mario.[BR]
+[Wave]It's not nice to peak into other[BR]
+people's belongings.[/fx][BR]
+[Wait][End]
+}
+
+
+#new:Function $Function_SetWorldEnv
+{
+    0:  ADDIU     SP, SP, FFD8
+    4:  SW        S1, 1C (SP)
+    8:  COPY      S1, A0
+    C:  SW        RA, 20 (SP)
+   10:  SW        S0, 18 (SP)
+   14:  BEQ       A1, R0, .o104
+   18:  LW        S0, C (S1)
+   1C:  LA        A0, $End[0]
+   24:  LA        A1, $End[1]
+   2C:  LA        A2, $End[2]
+   34:  LA        A3, $End[3]
+   3C:  LA        V0, $End[4]
+   44:  SW        V0, 10 (SP)
+   48:  LA        V0, $End[5]
+   50:  JAL       ~Func:get_model_env_color_parameters
+   54:  SW        V0, 14 (SP)
+   58:  LW        A1, 0 (S0)
+   5C:  ADDIU     S0, S0, 4
+   60:  JAL       ~Func:get_variable
+   64:  COPY      A0, S1
+   68:  SAW       V0, $End[8]
+   70:  LW        A1, 0 (S0)
+   74:  ADDIU     S0, S0, 4
+   78:  JAL       ~Func:get_variable
+   7C:  COPY      A0, S1
+   80:  SAW       V0, $End[C]
+   88:  LW        A1, 0 (S0)
+   8C:  ADDIU     S0, S0, 4
+   90:  JAL       ~Func:get_variable
+   94:  COPY      A0, S1
+   98:  SAW       V0, $End[10]
+   A0:  LW        A1, 0 (S0)
+   A4:  ADDIU     S0, S0, 4
+   A8:  JAL       ~Func:get_variable
+   AC:  COPY      A0, S1
+   B0:  SAW       V0, $End[14]
+   B8:  LW        A1, 0 (S0)
+   BC:  ADDIU     S0, S0, 4
+   C0:  JAL       ~Func:get_variable
+   C4:  COPY      A0, S1
+   C8:  SAW       V0, $End[18]
+   D0:  LW        A1, 0 (S0)
+   D4:  ADDIU     S0, S0, 4
+   D8:  JAL       ~Func:get_variable
+   DC:  COPY      A0, S1
+   E0:  SAW       V0, $End[1C]
+   E8:  LW        A1, 0 (S0)
+   EC:  JAL       ~Func:get_variable
+   F0:  COPY      A0, S1
+   F4:  SAW       V0, $End[20]
+   FC:  SAW       R0, $End[24]
+        .o104
+  104:  LA        S1, $End[20]
+  10C:  LW        T7, 0 (S1)
+  110:  BLEZ      T7, .o334
+  114:  NOP
+  118:  LA        S0, $End[24]
+  120:  LW        V1, 0 (S0)
+  124:  LABU      A0, $End[0]
+  12C:  LAW       V0, $End[8]
+  134:  ADDIU     V1, V1, 1
+  138:  SUBU      V0, V0, A0
+  13C:  MULT      V0, V1
+  140:  MFLO      T0
+  144:  NOP
+  148:  BNE       T7, R0, .o154
+  14C:  DIV       T0, T7
+  150:  BREAK     1C00
+        .o154
+  154:  LI        AT, FFFF
+  158:  BNE       T7, AT, .o16C
+  15C:  LUI       AT, 8000
+  160:  BNE       T0, AT, .o16C
+  164:  NOP
+  168:  BREAK     1800
+        .o16C
+  16C:  MFLO      T6
+  170:  LABU      A1, $End[1]
+  178:  LAW       V0, $End[C]
+  180:  SUBU      V0, V0, A1
+  184:  MULT      V0, V1
+  188:  MFLO      T0
+  18C:  NOP
+  190:  BNE       T7, R0, .o19C
+  194:  DIV       T0, T7
+  198:  BREAK     1C00
+        .o19C
+  19C:  LI        AT, FFFF
+  1A0:  BNE       T7, AT, .o1B4
+  1A4:  LUI       AT, 8000
+  1A8:  BNE       T0, AT, .o1B4
+  1AC:  NOP
+  1B0:  BREAK     1800
+        .o1B4
+  1B4:  MFLO      T5
+  1B8:  LABU      A2, $End[2]
+  1C0:  LAW       V0, $End[10]
+  1C8:  SUBU      V0, V0, A2
+  1CC:  MULT      V0, V1
+  1D0:  MFLO      T0
+  1D4:  NOP
+  1D8:  BNE       T7, R0, .o1E4
+  1DC:  DIV       T0, T7
+  1E0:  BREAK     1C00
+        .o1E4
+  1E4:  LI        AT, FFFF
+  1E8:  BNE       T7, AT, .o1FC
+  1EC:  LUI       AT, 8000
+  1F0:  BNE       T0, AT, .o1FC
+  1F4:  NOP
+  1F8:  BREAK     1800
+        .o1FC
+  1FC:  MFLO      T4
+  200:  LABU      A3, $End[3]
+  208:  LAW       V0, $End[14]
+  210:  SUBU      V0, V0, A3
+  214:  MULT      V0, V1
+  218:  MFLO      T0
+  21C:  NOP
+  220:  BNE       T7, R0, .o22C
+  224:  DIV       T0, T7
+  228:  BREAK     1C00
+        .o22C
+  22C:  LI        AT, FFFF
+  230:  BNE       T7, AT, .o244
+  234:  LUI       AT, 8000
+  238:  BNE       T0, AT, .o244
+  23C:  NOP
+  240:  BREAK     1800
+        .o244
+  244:  MFLO      T3
+  248:  LABU      T1, $End[4]
+  250:  LAW       V0, $End[18]
+  258:  SUBU      V0, V0, T1
+  25C:  MULT      V0, V1
+  260:  MFLO      T0
+  264:  NOP
+  268:  BNE       T7, R0, .o274
+  26C:  DIV       T0, T7
+  270:  BREAK     1C00
+        .o274
+  274:  LI        AT, FFFF
+  278:  BNE       T7, AT, .o28C
+  27C:  LUI       AT, 8000
+  280:  BNE       T0, AT, .o28C
+  284:  NOP
+  288:  BREAK     1800
+        .o28C
+  28C:  MFLO      T2
+  290:  LABU      T0, $End[5]
+  298:  LAW       V0, $End[1C]
+  2A0:  SUBU      V0, V0, T0
+  2A4:  MULT      V0, V1
+  2A8:  MFLO      T9
+  2AC:  NOP
+  2B0:  BNE       T7, R0, .o2BC
+  2B4:  DIV       T9, T7
+  2B8:  BREAK     1C00
+        .o2BC
+  2BC:  LI        AT, FFFF
+  2C0:  BNE       T7, AT, .o2D4
+  2C4:  LUI       AT, 8000
+  2C8:  BNE       T9, AT, .o2D4
+  2CC:  NOP
+  2D0:  BREAK     1800
+        .o2D4
+  2D4:  MFLO      V0
+  2D8:  SW        V1, 0 (S0)
+  2DC:  ADDU      A0, A0, T6
+  2E0:  ANDI      A0, A0, FF
+  2E4:  ADDU      A1, A1, T5
+  2E8:  ANDI      A1, A1, FF
+  2EC:  ADDU      A2, A2, T4
+  2F0:  ANDI      A2, A2, FF
+  2F4:  ADDU      A3, A3, T3
+  2F8:  ANDI      A3, A3, FF
+  2FC:  ADDU      T1, T1, T2
+  300:  ANDI      T1, T1, FF
+  304:  SW        T1, 10 (SP)
+  308:  ADDU      T0, T0, V0
+  30C:  ANDI      T0, T0, FF
+  310:  JAL       ~Func:set_model_env_color_parameters
+  314:  SW        T0, 14 (SP)
+  318:  LW        V0, 0 (S0)
+  31C:  LW        V1, 0 (S1)
+  320:  SLT       V0, V0, V1
+  324:  BNE       V0, R0, .o374
+  328:  CLEAR     V0
+  32C:  BEQ       R0, R0, .o374
+  330:  LI        V0, 2
+        .o334
+  334:  LABU      V0, $End[1B]
+  33C:  LABU      A0, $End[B]
+  344:  LABU      A1, $End[F]
+  34C:  LABU      A2, $End[13]
+  354:  LABU      A3, $End[17]
+  35C:  LABU      V1, $End[1F]
+  364:  SW        V0, 10 (SP)
+  368:  JAL       ~Func:set_model_env_color_parameters
+  36C:  SW        V1, 14 (SP)
+  370:  LI        V0, 2
+        .o374
+  374:  LW        RA, 20 (SP)
+  378:  LW        S1, 1C (SP)
+  37C:  LW        S0, 18 (SP)
+  380:  JR        RA
+  384:  ADDIU     SP, SP, 28
+}

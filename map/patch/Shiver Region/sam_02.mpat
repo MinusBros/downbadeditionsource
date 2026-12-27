@@ -13,6 +13,12 @@
 
 @	$Script_Main
 {
+		Set   *Byte_Settings_BGM  1`
+		Set   *Byte_Settings_BGM2 1`  %Default to Superstar Saga music
+		Set   *Byte_Settings_BGM3 1`
+		Set   *Byte_Settings_BGM4 1`
+		Set   *Byte_Settings_BGM5 1`
+		Call $ClearFlagCarryOverworldMusicToBattle()
     0:  Set   *GB_WorldLocation  .Location:ShiverCity
    10:  Call  SetSpriteShading  ( .Shading:mim_01 )
    20:  Call  SetCamPerspective ( .Cam:Default 00000003  25`  16`  4096` )
@@ -98,6 +104,10 @@
 @	$Script_8024953C
 {
 		Call  SetMusicTrack ( 00000000 .Song:ChapterEnd 00000002 00000008 )  %Sailor Mercury song
+		Call FindItem  ( .Item:EstusFlask *VarE ) 
+		If  *VarE == FFFFFFFF
+			Call AddItem ( .Item:EstusFlask *Var0 )
+		EndIf
 		Set   *ShopState  1`
     0:  If  *GF_SAM02_Item_IcedPotato  ==  .True
    10:  	Set   *MapFlag[0A]  .False
@@ -206,6 +216,17 @@
 
 
 
+#new:ShopInventory $ShopInventory0
+{
+	.Item:ShroomSteak    69` 002400C8 %
+	.Item:SpecialShake   55` 002400C9 %
+	.Item:TarukajaGem    80` 002400CA % 
+	.Item:RakukajaGem    80` 002400CB % 
+	.Item:ShootingStar   48` 002400CC %
+	.Item:RepelGel      190` 002400CD % 
+	00000000 00000000 00000000
+}
+
 @	$ShopInventory_8024B6CC
 {
 	.Item:ShroomSteak    75` 002400C8 %
@@ -217,25 +238,47 @@
 	00000000 00000000 00000000
 }
 
-#new:ShopInventory $ShopInventory_Ch8
+#new:ShopInventory $ShopInventory2
 {
-	.Item:ShroomSteak    85` 002400C8 %
+	.Item:ShroomSteak    80` 002400C8 %
 	.Item:SpecialShake   66` 002400C9 %
 	.Item:TarukajaGem   100` 002400CA % 
 	.Item:RakukajaGem   100` 002400CB % 
 	.Item:ShootingStar   54` 002400CC %
-	.Item:RepelGel      230` 002400CD % 
+	.Item:RepelGel      225` 002400CD % 
 	00000000 00000000 00000000
 }
 
-#new:ShopInventory $ShopInventory_PostGame
+#new:ShopInventory $ShopInventory3
 {
-	.Item:ShroomSteak    96` 002400C8 %
+	.Item:ShroomSteak    92` 002400C8 %
 	.Item:SpecialShake   73` 002400C9 %
 	.Item:TarukajaGem   112` 002400CA % 
 	.Item:RakukajaGem   112` 002400CB % 
 	.Item:ShootingStar   60` 002400CC %
+	.Item:RepelGel      240` 002400CD % 
+	00000000 00000000 00000000
+}
+
+#new:ShopInventory $ShopInventory4
+{
+	.Item:ShroomSteak   104` 002400C8 %
+	.Item:SpecialShake   80` 002400C9 %
+	.Item:TarukajaGem   125` 002400CA % 
+	.Item:RakukajaGem   125` 002400CB % 
+	.Item:ShootingStar   69` 002400CC %
 	.Item:RepelGel      255` 002400CD % 
+	00000000 00000000 00000000
+}
+
+#new:ShopInventory $ShopInventory5
+{
+	.Item:ShroomSteak   115` 002400C8 %
+	.Item:SpecialShake   88` 002400C9 %
+	.Item:TarukajaGem   135` 002400CA % 
+	.Item:RakukajaGem   135` 002400CB % 
+	.Item:ShootingStar   75` 002400CC %
+	.Item:RepelGel      270` 002400CD % 
 	00000000 00000000 00000000
 }
 
@@ -255,13 +298,23 @@
    CC:  	Case  >=  .Story:Ch7_MayorMurderSolved % 43
    D8:  		Call  ModifyColliderFlags   ( 00000000 ~Collider:o512 7FFFFE00 )
    F0:  EndSwitch
-		Switch *GB_StoryProgress
-			Case  <  .Story:Ch7_StarSpritDeparted
+		Call    $ReadAddress ( 8010F290 2 *Var1 2BC .False ) %Read play time of file
+		Div  *Var1  60`		%Divide the frame counter
+		Div  *Var1  60`		%Now we divide into minutes
+		Div  *Var1  60`		%And then into hours
+		Switch *Var1
+			Case  <  25`
+				Call  MakeShop      ( $ShopItemPositions_8024B808 $ShopInventory0 $ShopPriceList_8024B720 00010000 )
+			Case  <  30`	
 				Call  MakeShop      ( $ShopItemPositions_8024B808 $ShopInventory_8024B6CC $ShopPriceList_8024B720 00010000 )
-			Case  <  .Story:PostGame
-				Call  MakeShop      ( $ShopItemPositions_8024B808 $ShopInventory_Ch8 $ShopPriceList_8024B720 00010000 )
-			Case  >= .Story:PostGame
-				Call  MakeShop      ( $ShopItemPositions_8024B808 $ShopInventory_PostGame $ShopPriceList_8024B720 00010000 )
+			Case  <  35`	
+				Call  MakeShop      ( $ShopItemPositions_8024B808 $ShopInventory2 $ShopPriceList_8024B720 00010000 )
+			Case  <  40`
+				Call  MakeShop      ( $ShopItemPositions_8024B808 $ShopInventory3 $ShopPriceList_8024B720 00010000 )
+			Case  <  45`
+				Call  MakeShop      ( $ShopItemPositions_8024B808 $ShopInventory4 $ShopPriceList_8024B720 00010000 )
+			Case  >  45`
+				Call  MakeShop      ( $ShopItemPositions_8024B808 $ShopInventory5 $ShopPriceList_8024B720 00010000 )
 		EndSwitch
   114:  Call  MakeShopOwner ( $ShopOwnerNPC_8024B820 )
   124:  Return

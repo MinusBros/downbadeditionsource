@@ -1,7 +1,9 @@
 % Auto-generated script for hos_15
 
+#import Pit_AI.mpat
 
-%This is the Pit of 100 Trials for DBE.
+
+%This is the Pit for DBE. Known as Love's Ladder.
 %These are the main floors where you fight enemies.
 
 
@@ -10,7 +12,7 @@
 	[MainScript] $Script_Main
 	[Background] 80200000
 	[EntryList] $EntryList
-	[EntryCount] 1
+	[EntryCount] 2
     [MapTattle]  $Function_GetTattle
 }
 
@@ -22,6 +24,170 @@
 	JR        RA
 	ADDIU     SP, SP, 18
 }
+
+
+
+#new:EntryList $EntryList
+{
+~Vec4f:Entry0	%top
+~Vec4f:Entry1	%bottom
+}
+
+
+
+#new:Script_Main $Script_Main
+{
+	Set   *GB_WorldLocation  .Location:ShootingStarSummit
+	Call  SetSpriteShading   ( .Shading:hos_01 )
+	Call  SetCamPerspective  ( .Cam:Default 00000003 00000019 00000010 00001000 )
+	Call  SetCamBGColor      ( .Cam:Default 00000000 00000000 00000000 )
+	Call  SetCamEnabled      ( .Cam:Default .True
+	Call  SetCamLeadPlayer   ( .Cam:Default .False )
+	Exec  $Script_SetupMusic
+	Exec  $Script_SetupTexturePan
+	ExecWait  $Script_EnterMap
+	Call  ClearDefeatedEnemies
+	Return
+	End
+}
+
+#new:Script $Script_SetupMusic
+{
+	Call  SetMusicTrack ( 00000000 .Song:ShootingStarSummit 00000001 00000008 )
+	Call  ClearAmbientSounds ( 250` )
+	Return
+	End
+}
+
+
+
+
+
+#new:Script $Script_EnterMap
+{
+		Exec  $ActivateLift
+		Return
+		End
+}
+
+#new:Script $ActivateLift
+{
+			Call  DisablePlayerInput    ( .True )
+			Wait  20`
+			Call  PlaySoundAtCollider   ( ~Collider:Lift .Sound:SAM07_RaiseFloor 00000000 )
+	  5C4:  Call  MakeLerp  ( 00000000 195` 45` .Easing:CosIn )
+	  5E0:  Label  0
+	  5EC:  Call  UpdateLerp ( )
+			%Call  TranslateModel    ( ~Model:Lift    0 *Var0 0  )
+			Call  TranslateModel    ( ~Model:LiftTop 0 *Var0 0  )
+			Call  UpdateColliderTransform   ( ~Collider:Lift )
+	  64C:  Wait  1`
+	  658:  If  *Var1  ==  00000001
+	  668:  	Goto  0
+	  674:  EndIf
+			Call     PlayerMoveTo 	( 55` 279` 10` )
+			Call  PlaySoundAtCollider   ( ~Collider:Lift .Sound:SAM07_LowerFloor 00000000 )
+	  5C4:  Call  MakeLerp  ( 00000000 -195` 45` .Easing:CosIn )
+	  5E0:  Label  0
+	  5EC:  Call  UpdateLerp ( )
+	  5F8:  Call  TranslateModel    ( ~Model:Lift    0 *Var0 0  )
+			Call  TranslateModel    ( ~Model:LiftTop 0 *Var0 0  )
+			Call  UpdateColliderTransform   ( ~Collider:Lift )
+	  64C:  Wait  1`
+	  658:  If  *Var1  ==  00000001
+	  668:  	Goto  0
+	  674:  EndIf
+		Return
+		End
+}
+
+#new:Script $Script_Exit_Entry0
+{
+	%SetGroup 0000001B
+	%Call     UseExitHeading ( 60` ~Entry:Entry0 )
+	%Exec     ExitWalk
+	%Call  GotoMap   ( "hos_00" ~Entry:hos_00:Entry1 )
+	%Wait  100`
+	Return
+	End
+}
+
+#new:Script $Script_CreateExitTriggers
+{
+	%Bind  $Script_Exit_Entry0 .Trigger:FloorAbove ~Collider:deilisw 00000001 00000000
+	Return
+	End
+}
+
+
+
+
+#new:Script $Script_RaisePipe
+{
+	Wait     0000000A 
+	Call     PlaySound  ( .PipeRaiseSound )
+	Set      .PipeBool 	00000001
+	Unbind
+	Return
+	End
+}
+
+#new:Script $Script_UseBluePipe
+{
+	Call     GotoMap    ( "pit_02" 0 )
+	Call 	 $Reset_Enemy_Flag
+	Wait     00000064 
+	Return
+	End
+}
+	
+#new:Function $Reset_Enemy_Flag
+{
+	PUSH	RA
+	SAB 	R0, 800B0FF3
+	POP 	RA
+	JR 		RA
+	NOP
+}	
+
+#new:Script $Script_GetPipeWorking
+{
+	Bind     $Script_RaisePipe .Trigger:GameFlagSet .PipeBool 00000001 00000000
+	Call     MakeEntity  ( .Entity:BlueWarpPipe ~Vec4d:Entry1 00000001 $Script_UseBluePipe ~Index:*GF_PitPipeFlag 80000000 )
+	Return
+	End
+}
+
+#define .PipeBool *GF_PitPipeFlag
+#define .PipeRaiseSound 0000208E
+
+#new:Script $Script_Outcome
+{
+Call     GetBattleOutcome 	( *Var[0] )
+Switch  *Var[0] 
+	Case  ==  00000000 
+			Set  .PipeBool  00000001 %pipe is up
+			ExecWait	 $Script_RaisePipe
+			Call     DoNpcDefeat 	( )
+EndSwitch
+Return
+End
+}
+   
+%GetBattleOutcome :   int args: *out (0 = player won, 1 = player lost, 2 = player ran, 3 = enemy ran)  
+
+#new:Script $Script_Init_Enemy
+{
+    Call     BindNpcDefeat 	( .Npc:Self $Script_Outcome )
+    Return
+    End
+}
+
+
+
+
+
+
 
 #string $MapTattle
 {
@@ -48,14 +214,96 @@ at the top for me.[BR]
 [Wait][End]
 }
 
-#new:EntryList $EntryList
+
+#string $ProgressionPrompt
 {
-	~Vec4f:Entry0
+[Style Upgrade pos=50,35 size=210,27]
+What would you like to do?[BR]
+[Yield][End]
+}
+
+#string $ProgressionChoice
+{
+	[Style Choice pos=70,100 size=175,64]
+	[StartChoice]
+	[Option 0]Continue the ladder[BR]
+	[Option 1]Return to entrance[BR]
+	[Option 2]Cancel[BR]
+	[EndChoice cancel=2][End]
 }
 
 
-%Check if Mario is below -500 units.
-%If he is, respawn him back onto the platform.
+#new:Script $Script_SetupTexturePan
+{
+	Call     802C9000 	( ~Model:CylinderModel 2 )
+	Thread
+		Set  *Var[0] 2
+		Set  *Var[1] 11E
+		Set  *Var[2] 144
+		Set  *Var[3] 0
+		Set  *Var[4] 0
+		Set  *Var[5] 1
+		Set  *Var[6] 1
+		Set  *Var[7] 0
+		Set  *Var[8] 0
+		Set  *Var[9] 0
+		Set  *Var[A] 0
+		Set  *Var[B] 0
+		Set  *Var[C] 0
+		Exec $Script_TexturePan_Update
+	EndThread
+	Thread
+		Set  *Var[0] 3
+		Set  *Var[1] 0
+		Set  *Var[2] FFFFF93C
+		Set  *Var[3] 0
+		Set  *Var[4] 0
+		Set  *Var[5] 0
+		Set  *Var[6] 1
+		Set  *Var[7] 0
+		Set  *Var[8] 0
+		Set  *Var[9] 0
+		Set  *Var[A] 0
+		Set  *Var[B] 0
+		Set  *Var[C] 0
+		Exec $Script_TexturePan_Update
+	EndThread
+	Thread
+		Set  *Var[0] 4
+		Set  *Var[1] 0
+		Set  *Var[2] 0
+		Set  *Var[3] FFFFFF56
+		Set  *Var[4] FFFFFFBA
+		Set  *Var[5] 0
+		Set  *Var[6] 0
+		Set  *Var[7] 1
+		Set  *Var[8] 1
+		Set  *Var[9] 0
+		Set  *Var[A] 0
+		Set  *Var[B] 0
+		Set  *Var[C] 0
+		Exec $Script_TexturePan_Update
+	EndThread
+	Thread
+		Set  *Var[0] 5
+		Set  *Var[1] 4D
+		Set  *Var[2] 60
+		Set  *Var[3] C8
+		Set  *Var[4] FFFFFF9C
+		Set  *Var[5] 1
+		Set  *Var[6] 1
+		Set  *Var[7] 1
+		Set  *Var[8] 1
+		Set  *Var[9] 0
+		Set  *Var[A] 0
+		Set  *Var[B] 0
+		Set  *Var[C] 0
+		Exec $Script_TexturePan_Update
+	EndThread
+	Return
+	End
+}
+
 
 #new:Script $Script_TexturePan_Update
 {
@@ -306,122 +554,3 @@ at the top for me.[BR]
     JR          RA
     ADDIU       SP, SP, 18
 }
-
-#new:Script_Main $Script_Main
-{
-	Set   *GB_WorldLocation  .Location:ShootingStarSummit
-	Call  SetSpriteShading   ( .Shading:hos_01 )
-	Call  SetCamPerspective  ( .Cam:Default 00000003 00000019 00000010 00001000 )
-	Call  SetCamBGColor      ( .Cam:Default 00000000 00000000 00000000 )
-	Call  SetCamEnabled      ( .Cam:Default .True
-	Call  SetCamLeadPlayer   ( .Cam:Default .False )
-	Exec  $Script_SetupMusic
-	Exec  $Script_SetupTexturePan
-	Exec  $Script_EnterMap
-	Return
-	End
-}
-
-#new:Script $Script_SetupMusic
-{
-	Call  SetMusicTrack ( 00000000 .Song:ShootingStarSummit 00000001 00000008 )
-	Call  ClearAmbientSounds ( 250` )
-	Return
-	End
-}
-
-#new:Script $Script_SetupTexturePan
-{
-	Call     802C9000 	( ~Model:CylinderModel 2 )
-	Thread
-		Set  *Var[0] 2
-		Set  *Var[1] 11E
-		Set  *Var[2] 144
-		Set  *Var[3] 0
-		Set  *Var[4] 0
-		Set  *Var[5] 1
-		Set  *Var[6] 1
-		Set  *Var[7] 0
-		Set  *Var[8] 0
-		Set  *Var[9] 0
-		Set  *Var[A] 0
-		Set  *Var[B] 0
-		Set  *Var[C] 0
-		Exec $Script_TexturePan_Update
-	EndThread
-	Thread
-		Set  *Var[0] 3
-		Set  *Var[1] 0
-		Set  *Var[2] FFFFF93C
-		Set  *Var[3] 0
-		Set  *Var[4] 0
-		Set  *Var[5] 0
-		Set  *Var[6] 1
-		Set  *Var[7] 0
-		Set  *Var[8] 0
-		Set  *Var[9] 0
-		Set  *Var[A] 0
-		Set  *Var[B] 0
-		Set  *Var[C] 0
-		Exec $Script_TexturePan_Update
-	EndThread
-	Thread
-		Set  *Var[0] 4
-		Set  *Var[1] 0
-		Set  *Var[2] 0
-		Set  *Var[3] FFFFFF56
-		Set  *Var[4] FFFFFFBA
-		Set  *Var[5] 0
-		Set  *Var[6] 0
-		Set  *Var[7] 1
-		Set  *Var[8] 1
-		Set  *Var[9] 0
-		Set  *Var[A] 0
-		Set  *Var[B] 0
-		Set  *Var[C] 0
-		Exec $Script_TexturePan_Update
-	EndThread
-	Thread
-		Set  *Var[0] 5
-		Set  *Var[1] 4D
-		Set  *Var[2] 60
-		Set  *Var[3] C8
-		Set  *Var[4] FFFFFF9C
-		Set  *Var[5] 1
-		Set  *Var[6] 1
-		Set  *Var[7] 1
-		Set  *Var[8] 1
-		Set  *Var[9] 0
-		Set  *Var[A] 0
-		Set  *Var[B] 0
-		Set  *Var[C] 0
-		Exec $Script_TexturePan_Update
-	EndThread
-	Return
-	End
-}
-
-#new:Script $Script_EnterMap
-{
-	Return
-	End
-}
-
-#new:Script $Script_Exit_Entry0
-{
-	%SetGroup 0000001B
-	%Call     UseExitHeading ( 60` ~Entry:Entry0 )
-	%Exec     ExitWalk
-	%Call  GotoMap   ( "hos_00" ~Entry:hos_00:Entry1 )
-	%Wait  100`
-	Return
-	End
-}
-
-#new:Script $Script_CreateExitTriggers
-{
-	%Bind  $Script_Exit_Entry0 .Trigger:FloorAbove ~Collider:deilisw 00000001 00000000
-	Return
-	End
-}
-

@@ -25,6 +25,7 @@
    98:  Call  SetCamLeadPlayer  ( .Cam:Default .False )
   12C:  ExecWait  $Script_MakeEntities
   408:  Wait  1`
+		Call  MakeNpcs  ( .False $NpcGroupList_802494C0 )
 		Call  SetMusicTrack ( 00000000 .Song:Breathing 00000001 00000006 )
   43C:  Return
   444:  End
@@ -43,3 +44,111 @@
 }
 
 
+
+#new:Script $Script_Init_80247D54
+{
+   D4:  Exec  $Script_802466E8
+		Call  BindNpcInteract   ( .Npc:Self $Script_Interact_Eldstar )
+  108:  Return
+  110:  End
+}
+
+
+#new:Script $Script_Interact_Eldstar
+{
+    0:  Call  SpeakToPlayer ( .Npc:Self 00120002 00120001 00000000 000A008C ) 
+		Call  RandInt       ( 6` *VarA )	%Randomized choices
+		Switch  *VarA
+			Case == 0`
+				Call  ShowChoice    ( 001E000C ) % Yes No
+			Case == 1`
+				Call  ShowChoice    ( 001E000D ) % Yes No
+			Case == 2`
+				Call  ShowChoice    ( 001E0010 ) % Yes No
+			Case == 3`
+				Call  ShowChoice    ( 001E0011 ) % Yes No
+			Case == 4`
+				Call  ShowChoice    ( 001E0013 ) % Yes No
+			Case == 5`
+				Call  ShowChoice    ( 001E0014 ) % Yes No
+			Case == 6`
+				Call  ShowChoice    ( 001E002B ) % Yes No
+		EndSwitch
+		If  *Var0  == 1`
+			Return
+		EndIf
+		Wait  15`
+		Call  GotoMapSpecial    ( "hos_05" 00000001 00000004 )  %Go to Mario's house
+		Wait  100`
+   20:  Return
+   28:  End
+}
+
+#new:Script $Script_802466E8
+{
+    0:  Call  SetNpcVar ( 3 00000000 00000000 )
+   18:  Call  GetNpcPos ( 3 *Var2 *Var3 *Var4 )
+   34:  Loop
+   40:  	Call  MakeLerp  ( 00000000 0000000F 00000014 .Easing:CosInOut )
+   5C:  	Loop
+   68:  		Call  UpdateLerp ( )
+   74:  		Set   *Var5  *Var3
+   84:  		Add   *Var5  *Var0
+   94:  		Call  GetNpcPos ( 3 *Var2 *Var0 *Var4 )
+   B0:  		Call  SetNpcPos ( 3 *Var2 *Var5 *Var4 )
+  21C:  		Label  A
+  228:  		Wait  2`
+  234:  		Call  GetNpcVar ( 3 00000000 *Var6 )
+  24C:  		If  *Var6  !=  00000000
+  25C:  			Goto  A
+  268:  		EndIf
+  270:  		If  *Var1  ==  00000000
+  280:  			BreakLoop
+  288:  		EndIf
+  290:  	EndLoop
+  298:  	Call  MakeLerp  ( 0000000F 00000000 00000014 .Easing:CosInOut )
+  2B4:  	Loop
+  2C0:  		Call  UpdateLerp ( )
+  2CC:  		Set   *Var5  *Var3
+  2DC:  		Add   *Var5  *Var0
+  2EC:  		Call  GetNpcPos ( 3 *Var2 *Var0 *Var4 )
+  308:  		Call  SetNpcPos ( 3 *Var2 *Var5 *Var4 )
+  474:  		Label  B
+  480:  		Wait  2`
+  48C:  		Call  GetNpcVar ( 3 00000000 *Var6 )
+  4A4:  		If  *Var6  !=  00000000
+  4B4:  			Goto  B
+  4C0:  		EndIf
+  4C8:  		If  *Var1  ==  00000000
+  4D8:  			BreakLoop
+  4E0:  		EndIf
+  4E8:  	EndLoop
+  4F0:  EndLoop
+  4F8:  Return
+  500:  End
+}
+
+
+
+
+#new:NpcGroupList $NpcGroupList_802494C0
+{
+	00000001 $NpcGroup_Eldstar 00000000
+	00000000 00000000 00000000
+}
+
+#new:NpcGroup $NpcGroup_Eldstar
+{
+	3 $NpcSettings_802465D0 ~Vec3f:Eldstar
+	00000A01 $Script_Init_80247D54 00000000 00000000 85`
+	~NoDrops
+	~Movement:Eldstar
+	~AnimationTable:Eldstar
+	00000000 00000000 0 00000000 % no tattle string
+}
+
+#new:NpcSettings $NpcSettings_802465D0
+{
+	00000000 001A0018 00000000 00000000 00000000 00000000 00000000 00000000
+	00000000 00000000 00630000
+}

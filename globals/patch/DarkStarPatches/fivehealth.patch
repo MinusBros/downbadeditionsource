@@ -46,6 +46,25 @@ JR	RA
 ADDIU	V0, R0, 2
 }
 
+
+#export:Function $Function_SetEscape %sets the "can you run away?" flag (zero = no, non-zero = yes)
+{
+PUSH	RA
+JAL		~Func:get_variable
+LW		A1, 0 (S0) %get argument
+SLTI	V0, V0, 1 %force it to be a boolean value, (but this inverts it too!)
+LUI		A1, 800E %1st half of battle data address (actually 800D)
+LB		A2, C077 (A1) %get the flags
+BEQ		V0, R0, .false 
+ORI		A2, A2, 20  %20 flag
+ANDI	A2, A2, FFDF %everything but the 20 flag (signed value?)
+.false
+SB		A2, C077 (A1) %set the flags
+POP		RA
+JR RA
+ORI V0, R0, 2
+}
+
 % #new:Function $Function_SubtractFP %takes one argument (fp to subtract). Does not underflow*
 % PUSH	A0, A1, A2, T0, T1, RA
 % JAL		{Func:GetVariable}

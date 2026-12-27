@@ -1011,6 +1011,10 @@
 @	$Script_8025BDDC
 {
 		Call  SetMusicTrack ( 00000000 .Song:ChapterEnd 00000002 00000008 )  %Sailor Mercury song
+		Call FindItem  ( .Item:EstusFlask *VarE ) 
+		If  *VarE == FFFFFFFF
+			Call AddItem ( .Item:EstusFlask *Var0 )
+		EndIf
 		Set   *ShopState  1`
     C:  Call  HidePlayerShadow  ( .False )
    1C:  Call  802D2520  ( 00010002 00000000 00000000 00000000 00000000 00000000 )
@@ -1433,6 +1437,11 @@
 				Call  SetNpcCollisionSize   ( .Npc:Self  58`  32` ) %It's height and then width. I need to remember that
 				Goto AfterRowfChecks
 		EndIf
+		If  *SourcesofDefence >= 4`
+				Exec $RowfProblem
+				Call  SetNpcCollisionSize   ( .Npc:Self  58`  32` ) %It's height and then width. I need to remember that
+				Goto AfterRowfChecks
+		EndIf
 		If  *AntiGuyChestNew == .True
 			If  *GotDoubleDipFromRowf == .False
 				Exec $RowfProblem
@@ -1440,6 +1449,9 @@
 				Goto AfterRowfChecks
 			EndIf
 		EndIf
+		
+		
+		
 		Label AfterRowfChecks
     0:  Set   *MapVar[D]  00000000
    10:  Set   *MapVar[E]  00000000
@@ -1524,16 +1536,26 @@
 }
 
 
+/%
+
+Badge Fragments: how it works
+Since there's only so many slots for Badges, one fragment takes up a slot in your Badge inventory
+You can ask Rowf how many fragments of each type you have
+With the exception of Single Dip/Double Dip, each Badge requires 4 pieces to craft
+
+Badge fragments can be either found in the overworld (mainly in chests) or as a reward for beating sidequests
+Having fragments justifies the existence of quests to begin with, without having to make a bunch of new Badges
+
+%/
+
 #new:Script  $CheckForBadgeFragments
 {
 
 %First we check if the player has four pieces of heart
-		Wait  5`
-		If  *GotHPPlusFromRowf == .True
-			Goto CheckSourceOfPower
-		EndIf
-		
-		%You need to have gotten a piece of heart first to trigger this
+	
+
+	
+%You need to have gotten a piece of heart first to trigger this
 		If   *HavePieceofHeart == .True
 			If   *PiecesofHeart >= 4`	%You need four pieces of heart to make a HP Plus
 				If  *PieceofHeartTutorial == .False
@@ -1549,11 +1571,21 @@
 				EndIf
 				Set  *MapFlag[21] .True
 				ExecWait  $RowfFadeOut
-				Set   *Var0  .Item:HPPlusC		%HPPlusC is gotten here now
+				Set   *Var0  .Item:HPPlusC
 				Set   *Var1  00000002
 				Call  ShowGotItem   ( *Var0 .True 00000000 )
-				Call  AddBadge  ( .Item:HPPlusC *Var0 )	
-				Set  *GotHPPlusFromRowf .True
+				Add   *RowfPieceofHeartCount 1`
+				Switch  *RowfPieceofHeartCount
+					Case == 1`
+						Call  AddBadge  ( .Item:HPPlusC *Var0 )	
+					Case == 2`
+						Call  AddBadge  ( .Item:HPPlusA *Var0 )	
+					Case == 3`
+						Call  AddBadge  ( .Item:HPPlusB *Var0 )	
+					Case == 4`
+						Call  AddBadge  ( .Item:HPPlusX *Var0 )	
+						Set  *GotHPPlusFromRowf .True
+				EndSwitch
 			Else
 				If  *PieceofHeartTutorial == .False
 					Set  *PieceofHeartTutorial .True
@@ -1568,11 +1600,13 @@
 			EndIf
 		EndIf
 		
+		
+		
+		
+		
+		
 %Check if the player has four sources of power
 		Label CheckSourceOfPower
-		If   *GotPowerPlusFromRowf == .True
-			Goto CheckSingleDip
-		EndIf
 		
 		%You need to have gotten a source of power to trigger this
 		If   *HaveSourceofPower == .True
@@ -1593,8 +1627,16 @@
 				Set   *Var0  .Item:PowerPlusB		%PowerPlusB is gotten here now
 				Set   *Var1  00000002
 				Call  ShowGotItem   ( *Var0 .True 00000000 )
-				Call  AddBadge  ( .Item:PowerPlusB *Var0 )	
-				Set  *GotPowerPlusFromRowf .True
+				Add  *RowfSourceofPowerCount 1`
+				Switch  *RowfSourceofPowerCount
+					Case == 1`
+						Call  AddBadge  ( .Item:PowerPlusA *Var0 )	
+					Case == 2`
+						Call  AddBadge  ( .Item:PowerPlusB *Var0 )	
+					Case == 3`
+						Call  AddBadge  ( .Item:PowerPlusX *Var0 )	
+						Set  *GotPowerPlusFromRowf .True
+				EndSwitch
 			Else
 				If  *SourceofPowerTutorial == .False
 					Set  *SourceofPowerTutorial .True
@@ -1608,6 +1650,57 @@
 				EndIf
 			EndIf
 		EndIf
+		
+		
+
+
+%Check if the player has four sources of defebce
+		Label CheckSourceOfDefence
+		
+		%You need to have gotten a source of defence to trigger this
+		If   *HaveSourceofDefence == .True
+			If   *SourcesofDefence >= 4`	%You need four sources of defence to make a Defend Plus
+				If  *SourceofDefenceTutorial == .False
+					Set  *SourceofDefenceTutorial .True
+					Call  SpeakToPlayer ( 00000001 00A70007 00A70006 00000000 00030127 )
+				EndIf
+				Call  SpeakToPlayer ( 00000001 00A70004 00A70005 00000000 00030128 )
+				Sub   *SourcesofDefence 4`	
+				If   *SourcesofDefence < 1`		%This will only happen if you have exactly 0 after making one
+					Call  RemoveBadge   ( .Item:SourceOfDefence )
+					Set  *HaveSourceofDefence .False
+					Set  *SourcesofDefence 0`		%Idk if it can underflow, but we're setting it to 0 anyway
+				EndIf
+				Set  *MapFlag[21] .True
+				ExecWait  $RowfFadeOut
+				Set   *Var0  .Item:DefendPlusA
+				Set   *Var1  00000002
+				Call  ShowGotItem   ( *Var0 .True 00000000 )
+				Add  *RowfSourceofDefenceCount 1`
+				Switch  *RowfSourceofDefenceCount
+					Case == 1`
+						Call  AddBadge  ( .Item:DefendPlusA *Var0 )		
+					Case == 2`
+						Call  AddBadge  ( .Item:DefendPlusX *Var0 )	
+					Case == 3`
+						Call  AddBadge  ( .Item:DefendPlusY *Var0 )		
+						Set  *GotDefendPlusFromRowf .True
+				EndSwitch
+			Else
+				If  *SourceofDefenceTutorial == .False
+					Set  *SourceofDefenceTutorial .True
+					Call  SpeakToPlayer ( 00000001 00A70007 00A70006 00000000 00030127 )
+				Else
+					Call  SetMessageValue   ( *SourcesofDefence 5 )
+					Set   *Var4  4`
+					Sub   *Var4  *SourcesofDefence
+					Call  SetMessageValue   ( *Var4 6 )
+					Call  SpeakToPlayer ( 00000001 00A70007 00A70006 00000000 00030129 )
+				EndIf
+			EndIf
+		EndIf
+		
+		
 		
 %Now we see if the player has Single Dip
 		Label CheckSingleDip
@@ -1627,6 +1720,12 @@
 			Call  RemoveBadge   ( .Item:DoubleDip )  %Just so players don't get two Double Dips
 			Call  AddBadge  ( .Item:DoubleDip *Var0 )	
 			Set  *GotDoubleDipFromRowf .True
+			
+			
+			
+			
+			
+
 		Label EndRowfChecks
 		Return
 		End
@@ -1936,7 +2035,10 @@
 					ExecWait  $Script_80246770
 			EndSwitch
 		EndIf
-		Exec  $AutoSave
+		Thread
+			Wait 5`
+			Exec  $AutoSave
+		EndThread
     0:  Set   *MapFlag[0B]  .False
    10:  If  *GF_MAC01_RowfBadgeAvailableA  ==  .False
    20:  	Call  ModifyColliderFlags   ( 00000000 ~Collider:b3 7FFFFE00 )
@@ -3997,4 +4099,11 @@ FFFFFFF2 00000012 % < chapter 4 start
   178:  LW        S0, 10 (SP)
   17C:  JR        RA
   180:  ADDIU     SP, SP, 28
+}
+
+%Walking cutscene with Luigi
+@	$Script_80261880
+{
+  344:  Return
+  34C:  End
 }

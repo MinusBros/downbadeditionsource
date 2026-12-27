@@ -1,3 +1,16 @@
+@	$Script_80243940
+{
+		Set   *Byte_Settings_BGM  1`
+		Set   *Byte_Settings_BGM2 1`	
+		Set   *Byte_Settings_BGM3 0` %Activate Nuclear Fusion
+		Set   *Byte_Settings_BGM4 1`
+		Call $ClearFlagCarryOverworldMusicToBattle()
+    0:  Call  SetMusicTrack ( 00000000 .Song:KoopaFortress 00000000 00000008 )
+   1C:  Call  UseDoorSounds ( .DoorSounds:Metal )
+   2C:  Return
+   34:  End
+}
+
 @	$Script_MakeEntities
 {
     0:  If  *GF_TRD04_UnlockedLowerDoor  ==  .False
@@ -121,4 +134,123 @@
 	~Movement:NPC_802458A4
 	~AnimationTable:NPC_802458A4 % .Sprite:KoopaTroopa
 	00000001 00000000 00000000 00000000 % no tattle string
+}
+
+@	$NpcGroupList_80245E74
+{
+	00000001 $NpcGroup_802458A4 0605000D
+	00000001 $NpcGroup_80245C84 060D0006
+	1 $Luigi 0
+	00000000 00000000 00000000
+}
+
+
+#define .Npc:Luigi  20
+
+
+#new:NpcGroup  $Luigi
+{
+	.Npc:Luigi $LuigiSettings ~Vec3f:Luigi
+	00002009 $Script_Init_Luigi 0` 0` 000000B4
+	~NoDrops
+	~Movement:Luigi
+	~AnimationTable:Luigi
+	0` 0` 0` $LuigiTattle
+}
+
+%Luigi only shows up if you get stuck and don't know where the fortress key is
+#new:Script  $Script_Init_Luigi
+{
+	If  *GB_StoryProgress  !=  .Story:Ch1_DefeatedDungeonGuards
+		Call  RemoveNpc ( .Npc:Self )
+		Return
+	EndIf
+	If  *GF_TRD11_StarPiece == .True
+		Call  RemoveNpc ( .Npc:Self )
+		Return
+	EndIf
+	Call  BindNpcInteract   ( .Npc:Self $Script_Interact_Luigi )
+	Return
+	End
+}
+
+
+#new:Script $Script_Interact_Luigi
+{
+		Call  SpeakToPlayer ( .Npc:Self 00820014 00820004 00000000 $LuigiInteract )
+		Return
+		End
+}
+
+
+#new:NpcSettings $LuigiSettings
+{
+	00000000 00230018 00000000 00000000 $Script_Luigi_Move 00000000 00000000 00000000
+	00000000 00000000 00630010
+}
+
+
+
+
+
+#new:AISettings $LuigiAISettings {
+    1.5 % move speed
+    60` % move time
+    30` % wait time
+    0.0 % alert radius
+    0.0
+    -1`
+    0.0 % chase speed
+    0`
+    0`
+    0.0 % chase radius
+    0.0
+    1`
+}
+
+#new:Script $Script_Luigi_Move {
+    0:  Call  DoBasicAI ( $LuigiAISettings )
+   10:  Return
+   18:  End
+}
+
+
+
+#string $LuigiInteract
+{
+[Style Right]
+Oh, hey, Bro![BR]
+What are you doing out here?[BR]
+[Pause 10]I just-a can't seem to get this door[BR]
+to open.[BR]
+[Wait][Next]
+This should be a cinch, too.[BR]
+[Pause 5]Don't you know? I'm the master at[BR]
+finding keys![BR]
+[Wait][Next]
+But I do have an [SaveColor][Color:23]idea[RestoreColor], Bro.[BR]
+[Pause 5]I see you got a Bob-Omb with you.[BR]
+[Pause 10]Might be a good idea to check outside[BR]
+the fortress for cracks.[BR]
+[Wait][Next]
+Could've sworn I had-a seen one[BR]
+on my way to the fortress, don't[BR]
+ya know, Bro?[BR]
+[Wait][End]
+}
+
+
+#string $LuigiTattle
+{
+[Style Tattle]
+[EnableCDownNext]
+Is that your brother Luigi?[BR]
+[Pause 5]He seems equally stumped on how to[BR]
+progress inside this big stinky fortress[BR]
+that is [SaveColor][Color:05]Bengteng Coop Notes[RestoreColor].[BR]
+[Wait][Next]
+Hate to say it, but his advice might[BR]
+be useful, so guess we'll give him[BR]
+an ear, even if I don't want to.[BR]
+[Wait][End]
 }

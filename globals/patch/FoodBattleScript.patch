@@ -1,10 +1,11 @@
 %I have basically infinite globals space so I'll just put food scripts here lol -- ShadeBlade
 
 
+
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %Dark Star Edition Item Scripts
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
 
 #export:Script:Battle $Script_SpecialFood
 {
@@ -13,36 +14,40 @@
 	Switch *Var[1]
 		Case == .Item:StarCake  %Star Cake
 			Call 	$Function_AddSP ( 00000400 )
-			ExecWait $MakeStarEffect
+			Add 	*Var6 25`
+			Call  PlaySoundAtActor  ( .Actor:Player 25C )
+			Call 	$Function_StarEffect ( *Var5 *Var6 *Var7 )
 		Case == .Item:LoveEgg   
 			Call 	$Function_AddSP ( 00000200 )
-			ExecWait $MakeStarEffect
+			Add 	*Var6 25`
+			Call  PlaySoundAtActor  ( .Actor:Player 25C )
+			Call 	$Function_StarEffect ( *Var5 *Var6 *Var7 )
+		Case == .Item:LovePudding  
+			Call 	$Function_AddSP ( 00000300 )
+			Add 	*Var6 25`
+			Call  PlaySoundAtActor  ( .Actor:Player 25C )
+			Call 	$Function_StarEffect ( *Var5 *Var6 *Var7 )
 		Case == .Item:LoveNoodles
 			Call 	$Function_AddSP ( 00000100 )
-			ExecWait $MakeStarEffect
+			Add 	*Var6 25`
+			Call  PlaySoundAtActor  ( .Actor:Player 25C )
+			Call 	$Function_StarEffect ( *Var5 *Var6 *Var7 )
 			ExecWait $ElectrifyMario
 		CaseOR == .Item:ShroomCake
 		CaseOR == .Item:SuperShroomCake
 		CaseOR == .Item:UltraShroomCake
 		CaseOR == .Item:DayzeeSyrup %New item
+		CaseOR == .Item:MeteorMeal  %New item
 		CaseOR == .Item:HighMaxCake
-				Add *Var6 10`
-				Set *Var0 AE
-				Set *Var1 FF
-				Set *Var2 02
-				Call	 $Function_DebuffEffectUnified ( )
-			EndIf
 			If *DelayedHealAmount == 0
 				Set *DelayedHealAmount *Var[B]
 				Add *DelayedHealTurns 3  %the stuff that makes it actually work is in fivehealth.patch
-				Call	 $Function_GetArbitraryByte ( *VarF $ItemCostReductionData[2] )
-				If *VarF == 1`
-					Add *DelayedHealTurns 1
-				EndIf
-				If *VarF == 2`
-					Add *DelayedHealTurns 3
-				EndIf
 			EndIf			
+			Add *Var6 10`
+			Set *Var0 AE
+			Set *Var1 FF
+			Set *Var2 02
+			Call	 $Function_DebuffEffectUnified ( )
 			If *DelayedHealTurns > 9`
 				Set *DelayedHealTurns 9`
 				Set *Var0 00
@@ -52,6 +57,17 @@
 			EndIf
 			Goto 1
 		EndCaseGroup
+		Case == .Item:EstusFlask	%Restore 1/3 Mario's MAX HP
+			Call    $ReadAddress ( 8010F290 0 *VarE 3 .False ) % max HP
+			Div *VarE 3`
+			ExecWait  $HealMarioFood
+		Case == .Item:DriedShroom
+			Call  GetActorHP    ( .Actor:Player *Var0 )
+			If  *Var0 == 1`
+				Call    $ReadAddress ( 8010F290 0 *VarE 3 .False ) % max HP
+				Sub *VarE 1`
+				ExecWait  $HealMarioFood
+			EndIf
 		CaseOR == .Item:StrangeLeaf
 		CaseOR == .Item:WeedBrownie
             Call    GetActorPos   ( *Var4 *Var0 *Var1 *Var2 )
@@ -115,7 +131,7 @@
 			Call    PlayEffect    ( ~FX:StatChange:AttackPlus3 *Var8 *Var9 *Var7 *Fixed[1.5] 60` .False .False .False .False .False .False .False )
 			Call 	 $Function_SetChill 	( FFFFFFFD 00000002 ) %+3 attack, 1 turn
   31C:  	Call     SetAnimation 	( .Actor:Player 00000000 00010032 )
-  334:  	Wait     00000009 		
+  334:  	Wait     00000005		
 		Case == .Item:TarukajaGem % 17F
 			Exec  $PowEffect
 			Call    PlayEffect    ( ~FX:StatChange:AttackPlus3 *Var8 *Var9 *Var7 *Fixed[1.5] 60` .False .False .False .False .False .False .False )		
@@ -136,14 +152,30 @@
 			Exec  $DefEffect
 			Call    PlayEffect    ( ~FX:StatChange:DefensePlus2 *Var8 *Var9 *Var7  *Fixed[1.5] 60` .False .False .False .False .False .False .False )	
 			Call 	 $Function_SetDefdown 	( FFFFFFFE 00000001 )	%+2 defence, 1 turn
-		Case == .Item:FrozenFries
+		CaseOR == .Item:FrozenFries
+		CaseOR == .Item:CandyCane 
 			Exec  $DefEffect
 			Call    PlayEffect    ( ~FX:StatChange:DefensePlus2 *Var8 *Var9 *Var7  *Fixed[1.5] 60` .False .False .False .False .False .False .False )	
-			Call 	 $Function_SetDefdown 	( FFFFFFFE 00000002 )	%+2 defence, 2 turns		
+			Call 	 $Function_SetDefdown 	( FFFFFFFE 00000002 )	%+2 defence, 2 turns	
+		EndCaseGroup
 		Case == .Item:KoopaBun
 			Exec  $DefEffect
 			Call    PlayEffect    ( ~FX:StatChange:DefensePlus3 *Var8 *Var9 *Var7  *Fixed[1.5] 60` .False .False .False .False .False .False .False )	
-			Call 	 $Function_SetDefdown 	( FFFFFFFD 00000001 )	%+3 defence, 1 turn				
+			Call 	 $Function_SetDefdown 	( FFFFFFFD 00000001 )	%+3 defence, 1 turn	
+		Case == .Item:OddDinner
+			Exec  $PowEffect
+			Call    PlayEffect    ( ~FX:StatChange:AttackPlus1 *Var8 *Var9 *Var7 *Fixed[1.5] 60` .False .False .False .False .False .False .False )
+			Call 	 $Function_SetChill 	( FFFFFFFF 00000002 )	%+1 attack, 1 turn
+			Wait   20`
+			Exec  $DefEffect
+			Call    PlayEffect    ( ~FX:StatChange:DefensePlus2 *Var8 *Var9 *Var7  *Fixed[1.5] 60` .False .False .False .False .False .False .False )	
+			Call 	 $Function_SetDefdown 	( FFFFFFFF 00000001 )	%+1 defence, 1 turn
+			Wait      20`
+			ExecWait  $PointSwapEffect
+		Case == .Item:HeartfulCake 
+			Exec  $DefEffect
+			Call  PlaySoundAtActor  ( .Actor:Player .Sound:DDownHit3 )
+			Call 	 $Function_SetDefdown 	( 3 00000003 )	%-3 defence, 3 turns			
 		Case == .Item:RakukajaGem % 180
 			Exec    $DefEffect
 			Call    PlayEffect    ( ~FX:StatChange:DefensePlus3 *Var8 *Var9 *Var7  *Fixed[1.5] 60` .False .False .False .False .False .False .False )		
@@ -153,14 +185,11 @@
 			Call 	 $Function_SetChill 	( FFFFFFFE 00000004 )
 			Call 	 $Function_SetDefdown 	( FFFFFFFE 00000003 )
 			Call  PlaySoundAtActor  ( .Actor:Player 00003C3 )	
-            Call    GetActorPos   ( .Actor:Self *Var0 *Var1 *Var2 )
-            Add     *Var0  30` % x
-            Add     *Var1  35` % y
-            Set     *VarF  6 % z
-			Set     *Var3  *Var0
-			Sub     *Var3  60`
-            Call    PlayEffect    ( ~FX:StatChange:AttackPlus2 *Var0 *Var1 *Var2 *Fixed[1.5] 60` .False .False .False .False .False .False .False )
-			Call    PlayEffect    ( ~FX:StatChange:DefensePlus2 *Var3 *Var1 *Var2 *Fixed[1.5] 60` .False .False .False .False .False .False .False )
+			Exec  $PowEffect
+			Call    PlayEffect    ( ~FX:StatChange:AttackPlus2 *Var8 *Var9 *Var7 *Fixed[1.5] 60` .False .False .False .False .False .False .False )		
+			Wait  25`
+			Exec  $DefEffect
+			Call    PlayEffect    ( ~FX:StatChange:DefensePlus2 *Var8 *Var9 *Var7  *Fixed[1.5] 60` .False .False .False .False .False .False .False )
 			Call     SetAnimation 	( .Actor:Player 00000000 0001001D )
 			Wait     00000009
 		Case == .Item:HeatRiser
@@ -174,9 +203,7 @@
 		CaseOR == .Item:BluePepper
 		CaseOR == .Item:SpeedySoup
 			ExecWait   $Script_HustleAnimation
-			Set     *VarF  1`
 			Call  $Function_SetHustle
-			Goto 1
 		EndCaseGroup			
 		Case == .Item:BigStarPoint
 			Call     SetAnimation 	( .Actor:Player 00000000 00030009 )
@@ -200,7 +227,7 @@
 
 %By splitting these up into smaller scripts, we can save a lot of memory not copying and pasting 
 
-#export:Script:Battle $GetMarioPos
+#new:Script:Battle $GetMarioPos
 {
 			Call     GetActorPos 	( .Actor:Player *Var5 *Var6 *Var7 )
 			Call     GetActorPos 	( .Actor:Player *Var8 *Var9 *Var7 )
@@ -211,15 +238,21 @@
 			End
 }
 
-#export:Script:Battle  $MakeStarEffect
+#new:Script:Battle  $HealMarioFood
 {
-			Add 	*Var6 25`
-			Call 	$Function_StarEffect ( *Var5 *Var6 *Var7 )
+			Call  GetOwnerID ( *Var4 )
+  128:  	Call  GetActorPos   ( .Actor:Player *Var0 *Var1 *Var2 )
+  144:  	Add   *Var0  00000000
+  154:  	Add   *Var1  00000023
+			Call    FXRecoverHP ( *Var0 *Var1 *Var2 *VarE )
+			Call    $Function_HPHeal ( *VarE )
 			Return
 			End
 }
 
-#export:Script:Battle  $BooLeafEffect
+
+
+#new:Script:Battle  $BooLeafEffect
 {
 			Call    $Function_ApplyVanish ( )
 			Thread
@@ -239,7 +272,7 @@
 			End
 }
 
-#export:Script:Battle  $PowEffect
+#new:Script:Battle  $PowEffect
 {
 			Set *Var0 FF
 			Set *Var1 B1
@@ -250,7 +283,7 @@
 			End
 }
 
-#export:Script:Battle  $DefEffect
+#new:Script:Battle  $DefEffect
 {
 		Set *Var0 B1
 		Set *Var1 B1
@@ -261,7 +294,7 @@
 		End
 }
 
-#export:Script:Battle  $ElectrifyMario
+#new:Script:Battle  $ElectrifyMario
 {
 			Call  GetActorPos   ( .Actor:Player *Var0 *Var1 *Var2 )
 			Set   *Var3  00000014
@@ -276,6 +309,8 @@
 			Return
 			End
 }
+
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %TTYD64 Item scripts
@@ -293,6 +328,8 @@
 		CaseOR == .Item:FreshJuice
 		CaseOR == .Item:TrialStew
 		CaseOR == .Item:SnowBunny
+		CaseOR == .Item:IciclePop
+		CaseOR == .Item:SlimyShroom
             ExecWait    $UseItem_StatusItem_SingleTarget
             Set *Var7 .True
         EndCaseGroup
@@ -341,16 +378,149 @@
     Call  InitTargetIterator
     Call  GetOwnerTarget ( *Var4 .False )
     % check if target is KO'd
-    Set *VarF .False
-    Call GetStatusFlags ( *Var4 *Var0 )
-    If  *Var0  &  ~Flags:StatusFlags:Sleep|Frozen|Fear|Paralyze|Dizzy|Stone|Stop % 35D000
-        Set *VarF .True
-    EndIf
     Switch *Var9
         Case == .Item:PointSwap % 17B
-            If  *VarF  ==  .False
-                Call  SetAnimation  ( .Actor:Player 00000000 00010002 )
+			ExecWait  $PointSwapEffect
+        CaseOR == .Item:FreshJuice % 1AB
+        CaseOR == .Item:HealthySalad % 1AD
+        CaseOR == .Item:SpaceFood % 1BE
+		CaseOR == .Item:SlimyShroom
+            % this is actually just Super Soda's code but pasted here
+            Call  GetActorPos   ( *Var4 *Var0 *Var1 *Var2 )
+            Call  GetItemPower ( *Var9 *Var5 *Var6 )
+            Add   *Var0  00000000
+            Add   *Var1  00000023
+            Switch *Var9
+                CaseOR == .Item:FreshJuice % 1AB
+                CaseOR == .Item:HealthySalad % 1AD
+                    Call  FXRecoverFP    ( *Var0 *Var1 *Var2 *Var6 )
+                    Call  $Function_HPHeal    ( *Var6 )
+                EndCaseGroup
+                Case == .Item:SpaceFood % 1BE
+				Case == .Item:SlimyShroom
+                        Call    $Function_HPHeal ( *Var5 )
+            EndSwitch
+            Call  GetActorPos   ( *Var4 *Var0 *Var1 *Var2 )
+            Add   *Var1  00000019
+            Call  802D7520      ( *Var0 *Var1 *Var2 *Var6 )
+            Call  GetActorPos   ( *Var4 *Var0 *Var1 *Var2 )
+            Add   *Var1  00000014
+            Call  GetOwnerTarget    ( *Var0 .False )
+            Call  GetOwnerID ( *Var1 ) % The actor didn't used the item on himself?
+            If *Var0 != *Var1
+                Call  UseIdleAnimation  ( *Var0 .False )
             EndIf
+            Call GetStatusFlags ( *Var0 *Var1 )
+            If  *Var1  !&  ~Flags:StatusFlags:Sleep|Frozen|Fear|Paralyze|Dizzy|Stone|Stop % 35D000
+                Switch *Var0
+                    Case  ==  .Actor:Player
+                        Call  SetAnimation  ( .Actor:Player 00000000 .PlayerAnim:ThumbsUp )
+                        Wait  25`
+                        Call  SetAnimation  ( .Actor:Player 00000000 00010002 )
+                    Default
+                        Wait  20`
+                EndSwitch
+            EndIf
+            Call  GetActorPos   ( *Var4 *Var0 *Var1 *Var2 )
+            Call  802D75D8      ( *Var0 *Var1 *Var2 *Var6 )
+            Call  GetOwnerID ( *Var0 )
+                Call  InitTargetIterator
+            Call  $Function_ClearDebuffs    ( .Actor:Player )
+			Call  $Function_ResetStatus   ( .Actor:Player )
+            Wait  20`
+			EndCaseGroup
+        CaseOR == .Item:SnowBunny % 1BD
+		CaseOR == .Item:IciclePop
+            Call  GetActorPos   ( *Var4 *Var0 *Var1 *Var2 )
+            Call  GetItemPower ( *Var9 *Var5 *Var6 )
+            Add   *Var0  00000000
+            Add   *Var1  00000023
+            Switch *Var9
+                CaseOR == .Item:IciclePop
+                CaseOR == .Item:ShavedIce
+                    Call  FXRecoverFP    ( *Var0 *Var1 *Var2 *Var6 )
+                    Call  $Function_HPHeal    ( *Var6 )
+                %EndCaseGroup
+                Case == .Item:SnowBunny
+                    Call  FXRecoverHP    ( *Var0 *Var1 *Var2 *Var5 )
+                    Call    $Function_HPHeal ( *Var5 )
+            EndSwitch
+            Call  GetActorPos   ( *Var4 *Var0 *Var1 *Var2 )
+            Add   *Var1  00000019
+            Call  802D7520      ( *Var0 *Var1 *Var2 *Var6 )
+            Call  GetActorPos   ( *Var4 *Var0 *Var1 *Var2 )
+            Add   *Var1  00000014
+            Call  GetOwnerTarget    ( *Var0 .False )
+            Call  GetOwnerID ( *Var1 ) % The actor didn't used the item on himself?
+            If *Var0 != *Var1
+                Call  UseIdleAnimation  ( *Var0 .False )
+            EndIf
+            Call GetStatusFlags ( *Var0 *Var1 )
+            If  *Var1  !&  ~Flags:StatusFlags:Sleep|Frozen|Fear|Paralyze|Dizzy|Stone|Stop % 35D000
+                Switch *Var0
+                    Case  ==  .Actor:Player
+                        Call  SetAnimation  ( .Actor:Player 00000000 .PlayerAnim:ThumbsUp )
+                        Wait  20`
+                        Call  SetAnimation  ( .Actor:Player 00000000 00010002 )
+                EndSwitch
+            EndIf
+            Call    GetActorPos   ( *Var4 *Var0 *Var1 *Var2 )
+            Call    802D75D8      ( *Var0 *Var1 *Var2 *Var6 )
+            Call    GetOwnerID ( *Var0 )
+            Call  InitTargetIterator
+            % inflict status
+            Call  RandInt ( 100` *Var0 )
+            If *Var9 == .Item:SnowBunny
+                Set *Var0 .False
+            EndIf
+            If *Var0 <= 30`
+                Call  $Function_TryToInflictStatus ( *Var4 .Status:Frozen 2 )
+                % check if status was inflicted
+                Call  GetStatusFlags ( *Var4 *Var0 )
+                If *Var0 & ~Flags:StatusFlags:Frozen
+                    Call  GetActorPos   ( *Var4 *Var0 *Var1 *Var2 )
+                    Call  $GetActorPointer ( *Var4 *Var3 )
+                    Call  80271484 % PlayFreezeHitParticleFX
+                EndIf
+            EndIf
+            Wait  15`
+        EndCaseGroup
+			Case == .Item:TrialStew % 1A5
+            ExecWait $ReturnToHomeMario
+            Thread
+                Wait    10`
+				ExecWait $GetMarioPos
+				Set *Var0 16
+				Set *Var1 16
+				Set *Var2 16
+				Call	 $Function_DebuffEffectUnified ( )	
+                Call    PlaySoundAtActor ( *Var4 0224 )
+            EndThread
+            Wait  20`
+            Call    GetOwnerTarget ( *Var4 .False )
+                If *Var4 == .Actor:Player
+                    % player
+                    Call    $WriteAddress ( 8010F292 0 1 .False .False ) % set player HP
+                EndIf
+                Call    FullyRestoreSP
+                Call    $WriteAddress ( 8010F295 0 .False .False .False ) % set FP
+            EndIf
+                If *Var4 == .Actor:Player
+                    Thread
+                        Call    DispatchDamagePlayerEvent ( 0 .Event:Hit )
+                    EndThread
+                EndIf
+            Return
+	EndSwitch
+	ExecWait $ReturnToHomeMario
+    Return
+    End
+}
+
+
+#new:Script:Battle  $PointSwapEffect
+{
+            Call  SetAnimation  ( .Actor:Player 00000000 00010002 )
             Call    GetActorPos ( *Var4 *Var0 *Var1 *Var2 )
             Sub     *Var0 37` % x
             Add     *Var1 60` % y
@@ -464,151 +634,16 @@
                 Call    $WriteAddress ( 8010F290 0 *Var1 5 .False ) % new FP
             Wait    15`
             Call    UseBattleCamPreset    ( 00000002 )
-
-        CaseOR == .Item:FreshJuice % 1AB
-        CaseOR == .Item:HealthySalad % 1AD
-        CaseOR == .Item:SpaceFood % 1BE
-            % this is actually just Super Soda's code but pasted here
-            Call  GetActorPos   ( *Var4 *Var0 *Var1 *Var2 )
-            Call  GetItemPower ( *Var9 *Var5 *Var6 )
-            Add   *Var0  00000000
-            Add   *Var1  00000023
-            Switch *Var9
-                CaseOR == .Item:FreshJuice % 1AB
-                CaseOR == .Item:HealthySalad % 1AD
-                    Call  FXRecoverFP    ( *Var0 *Var1 *Var2 *Var6 )
-                    Call  $RecoverFP    ( *Var6 )
-                EndCaseGroup
-                Case == .Item:SpaceFood % 1BE
-                        Call    $Heal_PlayerTeam ( *Var4 *Var5 )
-            EndSwitch
-            Call  GetActorPos   ( *Var4 *Var0 *Var1 *Var2 )
-            Add   *Var1  00000019
-            Call  802D7520      ( *Var0 *Var1 *Var2 *Var6 )
-            Call  GetActorPos   ( *Var4 *Var0 *Var1 *Var2 )
-            Add   *Var1  00000014
-            Call  GetOwnerTarget    ( *Var0 .False )
-            Call  GetOwnerID ( *Var1 ) % The actor didn't used the item on himself?
-            If *Var0 != *Var1
-                Call  UseIdleAnimation  ( *Var0 .False )
-            EndIf
-            Call GetStatusFlags ( *Var0 *Var1 )
-            If  *Var1  !&  ~Flags:StatusFlags:Sleep|Frozen|Fear|Paralyze|Dizzy|Stone|Stop % 35D000
-                Switch *Var0
-                    Case  ==  .Actor:Player
-                        Call  SetAnimation  ( .Actor:Player 00000000 .PlayerAnim:ThumbsUp )
-                        Wait  25`
-                        Call  SetAnimation  ( .Actor:Player 00000000 00010002 )
-                    Default
-                        Wait  20`
-                EndSwitch
-            EndIf
-            Call  GetActorPos   ( *Var4 *Var0 *Var1 *Var2 )
-            Call  802D75D8      ( *Var0 *Var1 *Var2 *Var6 )
-            Call  GetOwnerID ( *Var0 )
-            If *Var0 < .Actor:Enemy0 % Only player team
-                Call  InitTargetIterator
-            EndIf
-            Call  $Function_ClearDebuffs    ( .Actor:Player )
-			Call  $Function_ResetStatus   ( .Actor:Player )
-            Wait  20`
-			EndCaseGroup
-        CaseOR == .Item:SnowBunny % 1BD
-            Call  GetActorPos   ( *Var4 *Var0 *Var1 *Var2 )
-            Call  GetItemPower ( *Var9 *Var5 *Var6 )
-            Add   *Var0  00000000
-            Add   *Var1  00000023
-            Switch *Var9
-                %CaseOR == .Item:IciclePop
-                %CaseOR == .Item:TayceFrappe
-                %    Call  FXRecoverFP    ( *Var0 *Var1 *Var2 *Var6 )
-                %    Call  $RecoverFP    ( *Var6 )
-                %EndCaseGroup
-                Case == .Item:SnowBunny
-                    Call  FXRecoverHP    ( *Var0 *Var1 *Var2 *Var5 )
-                    Call    $Heal_PlayerTeam ( *Var4 *Var5 )
-            EndSwitch
-            Call  GetActorPos   ( *Var4 *Var0 *Var1 *Var2 )
-            Add   *Var1  00000019
-            Call  802D7520      ( *Var0 *Var1 *Var2 *Var6 )
-            Call  GetActorPos   ( *Var4 *Var0 *Var1 *Var2 )
-            Add   *Var1  00000014
-            Call  GetOwnerTarget    ( *Var0 .False )
-            Call  GetOwnerID ( *Var1 ) % The actor didn't used the item on himself?
-            If *Var0 != *Var1
-                Call  UseIdleAnimation  ( *Var0 .False )
-            EndIf
-            Call GetStatusFlags ( *Var0 *Var1 )
-            If  *Var1  !&  ~Flags:StatusFlags:Sleep|Frozen|Fear|Paralyze|Dizzy|Stone|Stop % 35D000
-                Switch *Var0
-                    Case  ==  .Actor:Player
-                        Call  SetAnimation  ( .Actor:Player 00000000 .PlayerAnim:ThumbsUp )
-                        Wait  20`
-                        Call  SetAnimation  ( .Actor:Player 00000000 00010002 )
-                EndSwitch
-            EndIf
-            Call    GetActorPos   ( *Var4 *Var0 *Var1 *Var2 )
-            Call    802D75D8      ( *Var0 *Var1 *Var2 *Var6 )
-            Call    GetOwnerID ( *Var0 )
-            Call  InitTargetIterator
-            % inflict status
-            Call  RandInt ( 100` *Var0 )
-            If *Var9 == .Item:SnowBunny
-                Set *Var0 .False
-            EndIf
-            If *Var0 <= 30`
-                Call  $Function_TryToInflictStatus ( *Var4 .Status:Frozen 2 )
-                % check if status was inflicted
-                Call  GetStatusFlags ( *Var4 *Var0 )
-                If *Var0 & ~Flags:StatusFlags:Frozen
-                    Call  GetActorPos   ( *Var4 *Var0 *Var1 *Var2 )
-                    Call  $GetActorPointer ( *Var4 *Var3 )
-                    Call  80271484 % PlayFreezeHitParticleFX
-                EndIf
-            EndIf
-            Wait  15`
-        EndCaseGroup
-			Case == .Item:TrialStew % 1A5
-            ExecWait $ReturnToHomeMario
-            Thread
-                Wait    10`
-				ExecWait $GetMarioPos
-				Set *Var0 16
-				Set *Var1 16
-				Set *Var2 16
-				Call	 $Function_DebuffEffectUnified ( )	
-                Call    PlaySoundAtActor ( *Var4 0224 )
-            EndThread
-            Wait  20`
-            Call    GetOwnerTarget ( *Var4 .False )
-                If *Var4 == .Actor:Player
-                    % player
-                    Call    $WriteAddress ( 8010F292 0 1 .False .False ) % set player HP
-                EndIf
-                Call    FullyRestoreSP
-                Call    $WriteAddress ( 8010F295 0 .False .False .False ) % set FP
-            EndIf
-                If *Var4 == .Actor:Player
-                    Thread
-                        Call    DispatchDamagePlayerEvent ( 0 .Event:Hit )
-                    EndThread
-                EndIf
-            Return
-	EndSwitch
-	ExecWait $ReturnToHomeMario
-    Return
-    End
+			Return
+			End
 }
-
 
 
 
 #new:Script:Battle $UseItem_StatusItem_MultiTarget
 {
     Call  GetOwnerID ( *Var0 )
-    If *Var0 < .Actor:Enemy0 % only player team
-        Call  InitTargetIterator
-    EndIf
+    Call  InitTargetIterator
     Switch *Var9
         Case == .Item:RuinPowder % 1A2
             Call  UseBattleCamPreset    ( 00000002 ) % reset camera
@@ -663,10 +698,8 @@
 
 #new:Script:Battle $UseItem_OffensiveItem_SingleTarget
 {
-		Call  GetOwnerID ( *Var0 )
-		If *Var0 < .Actor:Enemy0 % Only player team
-			Call  InitTargetIterator
-		EndIf
+	Call  GetOwnerID ( *Var0 )
+	Call  InitTargetIterator
     Switch *Var9
         Case == .Item:HPSucker % 199
             Call  UseBattleCamPreset    ( 00000002 ) % reset camera
@@ -689,16 +722,49 @@
             Switch *Var7
                 Case == .Actor:Player
                     Call  SetAnimation  ( .Actor:Player 00000000 00010002 )
-                    Call  $Heal_PlayerTeam ( *Var7 *Var1 )
+                    Call    $Function_HPHeal ( *Var1 )
             EndSwitch
             Call    PlaySoundAtActor ( *Var7 206D ) % heart
             Call    FXRecoverHP ( *Var2 *Var3 *Var4 *Var1 )
             Wait  30`
-        CaseOR == .Item:CoconutBomb % 1A8
-		CaseOR == .Item:Xbox % DC
 		CaseOR == .Item:TarundaGem % 181
 		CaseOR == .Item:RakundaGem % 182
 		CaseOR == .Item:DekajaGem
+                    Call  UseBattleCamPreset    ( 00000003 )
+                    Call  MoveBattleCamOver     ( 0000000F )
+                    Call  SetAnimation  ( .Actor:Player 00000000 00010016 )
+					Wait  15`
+                    Call  ItemCheckHit      ( *Var0 ~Flags:DamageType:NoContact 00000000 *Var0 00000000 )
+                    If  *Var0  ==  .HitResult:Miss % 6
+                        Wait    1
+                        Goto    TI1
+                    EndIf
+            Call  GetItemPower      ( *Var9 *Var0 *Var1 )
+            Switch  *Var9
+				Case == .Item:TarundaGem
+					Call     $Function_CheckChill ( ) %0 = immune to chill out
+					If  *Var[0]  ==  00000001 
+						Call  $Function_ChillTarget ( )
+						Call  GetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
+						Call  $Function_ChillWaveEffect    ( *Var0 *Var1 *Var2 )
+					EndIf  
+				Case == .Item:RakundaGem
+					Call     $Function_CheckDefenseDown ( ) %0 = immune to def down
+					If  *Var[0]  ==  00000001 
+						Call     $Function_DefenseDownTarget ( )
+						Call     GetGoalPos        ( .Actor:Self *Var5 *Var6 *Var7 )
+						Call	 $Function_DebuffEffectDefDown ( )				
+					EndIf
+				Case ==  .Item:DekajaGem
+					Call  PlaySound ( 0000024A )
+					Call  GetOwnerTarget        ( *Var7 .False )
+					Call  $ResetAttackBoost ( *Var7 )
+					Call  $ResetDefenseBoost ( *Var7 )
+					Call  EnableActorGlow ( *Var7 00000000 )
+            EndSwitch
+		EndCaseGroup
+        CaseOR == .Item:CoconutBomb % 1A8
+		CaseOR == .Item:Xbox % DC
 		CaseOR == .Item:YoshiCookieBattle
             % throw animation
             Call  GetOwnerID ( *Var7 )
@@ -715,12 +781,6 @@
                     Call  CreateVirtualEntity       ( *VarA $EntityModelScript_CoconutBomb )
 				Case == .Item:Xbox %
 					Call  CreateVirtualEntity       ( *VarA $EntityModelScript_Xbox )
-                Case == .Item:TarundaGem % 181
-                    Call  CreateVirtualEntity       ( *VarA $EntityModelScript_TarundaGem )
-                Case == .Item:RakundaGem % 182
-                    Call  CreateVirtualEntity       ( *VarA $EntityModelScript_RakundaGem )
-				Case == .Item:DekajaGem
-					Call  CreateVirtualEntity       ( *VarA $EntityModelScript_DekajaGem )
 				Case == .Item:YoshiCookieBattle
 					Call  CreateVirtualEntity       ( *VarA $EntityModelScript_YoshiCookie )
             EndSwitch
@@ -730,9 +790,7 @@
             Add   *Var2  00000005
             Call  SetVirtualEntityPosition  ( *VarA *Var0 *Var1 *Var2 )
             Call  GetOwnerID ( *Var0 )
-            If *Var0 < .Actor:Enemy0 % Only player team
-                Call  InitTargetIterator
-            EndIf
+            Call  InitTargetIterator
             Call  SetGoalToTarget   ( .Actor:Self )
             Call  GetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
             Thread
@@ -759,9 +817,6 @@
             Switch *Var9
                 CaseOR == .Item:CoconutBomb % 
                 CaseOR == .Item:Xbox % 
-				CaseOR == .Item:TarundaGem
-				CaseOR == .Item:RakundaGem
-				CaseOR == .Item:DekajaGem
 				CaseOR == .Item:YoshiCookieBattle
                     Call  ItemCheckHit      ( *Var0 ~Flags:DamageType:NoContact 00000000 *Var0 00000000 )
                     If  *Var0  ==  .HitResult:Miss % 6
@@ -777,26 +832,6 @@
                     Call  ItemDamageEnemy   ( *Var0 ~Flags:DamageType:IgnoreDefense|NoContact|Unblockable 80250148 *Var0 00000020 )
                 Case == .Item:CoconutBomb
                     Call  ItemDamageEnemy   ( *Var0 ~Flags:DamageType:IgnoreDefense|NoContact|Fire|Blast|Unblockable 00000000 *Var0 00000020 )
-				Case == .Item:TarundaGem
-					Call     $Function_CheckChill ( ) %0 = immune to chill out
-					If  *Var[0]  ==  00000001 
-						Call  $Function_ChillTarget ( )
-						Call  GetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
-						Call  $Function_ChillWaveEffect    ( *Var0 *Var1 *Var2 )
-					EndIf  
-				Case == .Item:RakundaGem
-					Call     $Function_CheckDefenseDown ( ) %0 = immune to def down
-					If  *Var[0]  ==  00000001 
-						Call     $Function_DefenseDownTarget ( )
-						Call     GetGoalPos        ( .Actor:Self *Var5 *Var6 *Var7 )
-						Call	 $Function_DebuffEffectDefDown ( )				
-					EndIf
-				Case ==  .Item:DekajaGem
-					Call  PlaySound ( 0000024A )
-					Call  GetOwnerTarget        ( *Var7 .False )
-					Call  $ResetAttackBoost ( *Var7 )
-					Call  $ResetDefenseBoost ( *Var7 )
-					Call  EnableActorGlow ( *Var7 00000000 )
 				Case == .Item:YoshiCookieBattle
 					Call  ItemDamageEnemy   ( *Var0 ~Flags:DamageType:IgnoreDefense|NoContact|Unblockable|SpinSmash 00000000 4` 00000020 )
             EndSwitch
@@ -813,9 +848,7 @@
 #new:Script:Battle $UseItem_OffensiveItem_MultiTarget
 {
     Call  GetOwnerID ( *Var0 )
-    If *Var0 < .Actor:Enemy0 % Only player team
-        Call  InitTargetIterator
-    EndIf
+    Call  InitTargetIterator
     Switch *Var9
         Case == .Item:EarthQuake % 190
             Call  UseBattleCamPreset    ( 00000002 ) % reset camera
@@ -883,14 +916,21 @@
             Label  EQ1
             Call  GetOwnerID ( *Var2 )
             If *Var2 >= .Actor:Enemy0 % Enemies
-				Wait  1`
+            Else % Player team
+                Call  ChooseNextTarget  ( .Iter:Next *Var0 )
+                If  *Var0  !=  FFFFFFFF
+                    Goto  EQ0
+                EndIf
             EndIf
             Call  GetOwnerTarget        ( *Var7 .False )
             Call  GetOwnerID ( *Var4 ) % The actor didn't used the item on himself?
             If *Var7 != *Var4
                 Call  UseIdleAnimation  ( *Var7 .False )
             EndIf
-            Call  SetAnimation  ( .Actor:Player 00000000 00010002 )
+            Switch *Var7
+                Case == .Actor:Player
+                    Call  SetAnimation  ( .Actor:Player 00000000 00010002 )
+            EndSwitch
             Wait  30`
     EndSwitch
 	ExecWait  $ReturnToHomeMario
@@ -1032,15 +1072,11 @@
 #new:Data $MarioTurn
 { 00 }
 
-%Might not need the partner, but keep it here just in case
-#new:Data $PartnerTurn
-{ 00 }
 
 
 
 #new:Script:Battle $ReturnToHomeMario
 {
-    Call  UseIdleAnimation  ( .Actor:Player .False )
     Call  SetGoalToHome     ( .Actor:Player )
     Call  SetActorSpeed     ( .Actor:Player *Fixed[12.0] )
     Call  SetAnimation      ( .Actor:Player 00000000 00010005 )
@@ -1064,23 +1100,6 @@
 #new:Data $Palette_CoconutBomb
 { ~PaletteFile:CI-4:battle_items/a_coconutbomb.png }
 
-#new:Data $Image_TarundaGem
-{ ~RasterFile:CI-4:battle_items/a_TarundaGem.png }
-
-#new:Data $Palette_TarundaGem
-{ ~PaletteFile:CI-4:battle_items/a_TarundaGem.png }
-
-#new:Data $Image_RakundaGem
-{ ~RasterFile:CI-4:battle_items/a_RakundaGem.png }
-
-#new:Data $Palette_RakundaGem
-{ ~PaletteFile:CI-4:battle_items/a_RakundaGem.png }
-
-#new:Data $Image_DekajaGem
-{ ~RasterFile:CI-4:battle_items/a_DekajaGem.png }
-
-#new:Data $Palette_DekajaGem
-{ ~PaletteFile:CI-4:battle_items/a_DekajaGem.png }
 
 #new:Data $Image_YoshiCookie
 { ~RasterFile:CI-4:battle_items/YoshiCookie.png }
@@ -1179,123 +1198,6 @@
 }
 
 
-#new:DisplayList $DisplayList_TarundaGem
-{
-	G_RDPPIPESYNC
-	G_TEXTURE        (G_TX_RENDERTILE, 0.999985, 0.999985, 0, true)
-	G_SETCOMBINE     (G_CCMUX_0, G_CCMUX_0, G_CCMUX_0, G_CCMUX_TEXEL0, ...
-	                  G_ACMUX_0, G_ACMUX_0, G_ACMUX_0, G_ACMUX_TEXEL0, ...
-	                  G_CCMUX_0, G_CCMUX_0, G_CCMUX_0, G_CCMUX_TEXEL0, ...
-	                  G_ACMUX_0, G_ACMUX_0, G_ACMUX_0, G_ACMUX_TEXEL0)
-	G_SetOtherMode_H (G_MDSFT_TEXTPERSP, 1)
-	G_SetOtherMode_H (G_MDSFT_TEXTDETAIL, G_TD_CLAMP)
-	G_SetOtherMode_H (G_MDSFT_TEXTLOD, G_TL_TILE)
-	G_SetOtherMode_H (G_MDSFT_TEXTLUT, G_TT_NONE)
-	G_SetOtherMode_H (G_MDSFT_TEXTFILT, G_TF_AVERAGE)
-	G_SetOtherMode_H (G_MDSFT_TEXTCONV, G_TC_FILT)
-	G_SetOtherMode_H (G_MDSFT_TEXTLUT, G_TT_RGBA16)
-	G_SETIMG         (RGBA-16, 1`, $Palette_TarundaGem )
-	G_RDPTILESYNC
-	G_SETTILE        (G_TX_LOADTILE, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0) % invalid format (0:0)
-	G_RDPLOADSYNC
-	G_LOADTLUT       (G_TX_LOADTILE, 16`)
-	G_RDPPIPESYNC
-	G_SETIMG         (CI-8, 16`, $Image_TarundaGem )
-	G_SETTILE        (G_TX_LOADTILE, CI-8, 2, 0, 0, 0, 0, 0, 0, 0, 0)
-	G_RDPLOADSYNC
-	G_LOADTILE       (G_TX_LOADTILE, 0.000000, 0.000000, 15.500000, 31.000000)
-	G_RDPPIPESYNC
-	G_SETTILE        (G_TX_RENDERTILE, CI-4, 2, 0, 0, 0, 0, 0, 0, 0, 0)
-	G_SETTILESIZE    (G_TX_RENDERTILE, 0, 0, 32`, 32`)
-	G_GEOMETRYMODE   (Clear, G_LIGHTING)
-	G_GEOMETRYMODE   (Clear, G_SHADING_SMOOTH)
-	G_VTX            ( $VertexTable_802A2150 , 4`, 0)
-	G_TRI1           ( 0`,  1`,  2`)
-	G_TRI1           ( 0`,  2`,  3`)
-	G_RDPPIPESYNC
-	G_ENDDL
-}
-
-
-#new:DisplayList $DisplayList_RakundaGem
-{
-	G_RDPPIPESYNC
-	G_TEXTURE        (G_TX_RENDERTILE, 0.999985, 0.999985, 0, true)
-	G_SETCOMBINE     (G_CCMUX_0, G_CCMUX_0, G_CCMUX_0, G_CCMUX_TEXEL0, ...
-	                  G_ACMUX_0, G_ACMUX_0, G_ACMUX_0, G_ACMUX_TEXEL0, ...
-	                  G_CCMUX_0, G_CCMUX_0, G_CCMUX_0, G_CCMUX_TEXEL0, ...
-	                  G_ACMUX_0, G_ACMUX_0, G_ACMUX_0, G_ACMUX_TEXEL0)
-	G_SetOtherMode_H (G_MDSFT_TEXTPERSP, 1)
-	G_SetOtherMode_H (G_MDSFT_TEXTDETAIL, G_TD_CLAMP)
-	G_SetOtherMode_H (G_MDSFT_TEXTLOD, G_TL_TILE)
-	G_SetOtherMode_H (G_MDSFT_TEXTLUT, G_TT_NONE)
-	G_SetOtherMode_H (G_MDSFT_TEXTFILT, G_TF_AVERAGE)
-	G_SetOtherMode_H (G_MDSFT_TEXTCONV, G_TC_FILT)
-	G_SetOtherMode_H (G_MDSFT_TEXTLUT, G_TT_RGBA16)
-	G_SETIMG         (RGBA-16, 1`, $Palette_RakundaGem )
-	G_RDPTILESYNC
-	G_SETTILE        (G_TX_LOADTILE, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0) % invalid format (0:0)
-	G_RDPLOADSYNC
-	G_LOADTLUT       (G_TX_LOADTILE, 16`)
-	G_RDPPIPESYNC
-	G_SETIMG         (CI-8, 16`, $Image_RakundaGem )
-	G_SETTILE        (G_TX_LOADTILE, CI-8, 2, 0, 0, 0, 0, 0, 0, 0, 0)
-	G_RDPLOADSYNC
-	G_LOADTILE       (G_TX_LOADTILE, 0.000000, 0.000000, 15.500000, 31.000000)
-	G_RDPPIPESYNC
-	G_SETTILE        (G_TX_RENDERTILE, CI-4, 2, 0, 0, 0, 0, 0, 0, 0, 0)
-	G_SETTILESIZE    (G_TX_RENDERTILE, 0, 0, 32`, 32`)
-	G_GEOMETRYMODE   (Clear, G_LIGHTING)
-	G_GEOMETRYMODE   (Clear, G_SHADING_SMOOTH)
-	G_VTX            ( $VertexTable_802A2150 , 4`, 0)
-	G_TRI1           ( 0`,  1`,  2`)
-	G_TRI1           ( 0`,  2`,  3`)
-	G_RDPPIPESYNC
-	G_ENDDL
-}
-
-
-
-
-#new:DisplayList $DisplayList_DekajaGem
-{
-	G_RDPPIPESYNC
-	G_TEXTURE        (G_TX_RENDERTILE, 0.999985, 0.999985, 0, true)
-	G_SETCOMBINE     (G_CCMUX_0, G_CCMUX_0, G_CCMUX_0, G_CCMUX_TEXEL0, ...
-	                  G_ACMUX_0, G_ACMUX_0, G_ACMUX_0, G_ACMUX_TEXEL0, ...
-	                  G_CCMUX_0, G_CCMUX_0, G_CCMUX_0, G_CCMUX_TEXEL0, ...
-	                  G_ACMUX_0, G_ACMUX_0, G_ACMUX_0, G_ACMUX_TEXEL0)
-	G_SetOtherMode_H (G_MDSFT_TEXTPERSP, 1)
-	G_SetOtherMode_H (G_MDSFT_TEXTDETAIL, G_TD_CLAMP)
-	G_SetOtherMode_H (G_MDSFT_TEXTLOD, G_TL_TILE)
-	G_SetOtherMode_H (G_MDSFT_TEXTLUT, G_TT_NONE)
-	G_SetOtherMode_H (G_MDSFT_TEXTFILT, G_TF_AVERAGE)
-	G_SetOtherMode_H (G_MDSFT_TEXTCONV, G_TC_FILT)
-	G_SetOtherMode_H (G_MDSFT_TEXTLUT, G_TT_RGBA16)
-	G_SETIMG         (RGBA-16, 1`, $Palette_DekajaGem )
-	G_RDPTILESYNC
-	G_SETTILE        (G_TX_LOADTILE, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0) % invalid format (0:0)
-	G_RDPLOADSYNC
-	G_LOADTLUT       (G_TX_LOADTILE, 16`)
-	G_RDPPIPESYNC
-	G_SETIMG         (CI-8, 16`, $Image_DekajaGem )
-	G_SETTILE        (G_TX_LOADTILE, CI-8, 2, 0, 0, 0, 0, 0, 0, 0, 0)
-	G_RDPLOADSYNC
-	G_LOADTILE       (G_TX_LOADTILE, 0.000000, 0.000000, 15.500000, 31.000000)
-	G_RDPPIPESYNC
-	G_SETTILE        (G_TX_RENDERTILE, CI-4, 2, 0, 0, 0, 0, 0, 0, 0, 0)
-	G_SETTILESIZE    (G_TX_RENDERTILE, 0, 0, 32`, 32`)
-	G_GEOMETRYMODE   (Clear, G_LIGHTING)
-	G_GEOMETRYMODE   (Clear, G_SHADING_SMOOTH)
-	G_VTX            ( $VertexTable_802A2150 , 4`, 0)
-	G_TRI1           ( 0`,  1`,  2`)
-	G_TRI1           ( 0`,  2`,  3`)
-	G_RDPPIPESYNC
-	G_ENDDL
-}
-
-
-
 #new:DisplayList $DisplayList_YoshiCookie
 {
 	G_RDPPIPESYNC
@@ -1347,26 +1249,6 @@
 	Restart
 }
 
-#new:EntityModelScript $EntityModelScript_TarundaGem
-{
-	SetRenderMode   ( .RenderMode:AlphaTest )
-	SetDisplayList  ( 2` $DisplayList_TarundaGem )
-	Restart
-}
-
-#new:EntityModelScript $EntityModelScript_RakundaGem
-{
-	SetRenderMode   ( .RenderMode:AlphaTest )
-	SetDisplayList  ( 2` $DisplayList_RakundaGem )
-	Restart
-}
-
-#new:EntityModelScript $EntityModelScript_DekajaGem
-{
-	SetRenderMode   ( .RenderMode:AlphaTest )
-	SetDisplayList  ( 2` $DisplayList_DekajaGem )
-	Restart
-}
 
 #new:EntityModelScript $EntityModelScript_YoshiCookie
 {
@@ -1441,31 +1323,6 @@
 %DARK STAR EDITION FUNCTIONS BELOW%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-
-
-%0 if fail, 1 if success
-#new:Function $Function_TryAddMiracleJelly
-{
-PUSH	S1, A1, A2, T0, RA
-COPY	S1, A0
-%get count
-LAB		A0, $MiracleJellyData[1]
-BNE		A0, R0, .nocount
-NOP
-ORI		A2, R0, 1
-SAB		A2, $MiracleJellyData
-.nocount
-SLTI	A0, A0, 1		%1 -> 0, 0 -> 1
-%set
-COPY	A2, A0
-COPY	A0, S1
-JAL		~Func:set_variable
-LW		A1, 0 (S0) %get argument
-NOP
-POP		S1, A1, A2, T0, RA
-JR		RA
-ADDIU	V0, R0, 2 	
-}
 
 #new:Function $Function_TransferToTurnCounts
 {
@@ -1793,18 +1650,6 @@ ADDIU	V0, R0, 2
    50:  JR        RA
    54:  ADDIU     SP, SP, 20
 }
-
-
-#new:Function $EnableAutoBlock2
-{
-	LAB 	V0, $BattlePerks[2]
-	ADDIU 	V0, V0, 2
-	SAB 	V0, $BattlePerks[2]
-	JR RA
-	ADDIU	V0, R0, 2
-}
-
-
 
 
 #new:Function $Function_SetHustle

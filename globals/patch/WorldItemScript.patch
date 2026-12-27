@@ -20,7 +20,7 @@
    1C:  Call  GetCurrentPartner     ( *Var[0] )
    2C:  If  *Var[0]  !=  00000000 
    3C:  	Call  802D2B6C ( )						%sets 4 flag on 8010EFC8
-   48:  	Wait  20`
+   48:  	Wait  15`
    54:  EndIf
    5C:  Call  802C02E4 ( )
    68:  Call  802C0358  ( *Var[A] )			%get item as varA? (Also sets varB and varC to HP and FP heal) (sets VarD too as eat/drink boolean?)		(when is VarF set? looks like a "negative heal" thing)
@@ -31,15 +31,19 @@
 			Case == .Item:StarCake
 				ExecWait  $EatItemStar
 				Call 	$Function_AddSP ( 00000400 )
-				Return
+				DontEat
 			Case == .Item:LoveEgg
 				ExecWait  $EatItemStar
 				Call 	$Function_AddSP ( 00000200 )
-				Return
+				DontEat
+			Case == .Item:LovePudding
+				ExecWait  $EatItemStar
+				Call 	$Function_AddSP ( 00000300 )
+				DontEat
 			Case == .Item:LoveNoodles
 				ExecWait  $EatItemStar
 				Call 	$Function_AddSP ( 00000100 )
-				Return
+				DontEat
 			Case == .Item:ReturnPipe
 				If   *ReturnPipeLock == .True
 					Call  PlaySound	( 0000021D ) %bzzt
@@ -61,12 +65,34 @@
 				Call  GotoMapSpecial    ( "mac_00" 00000004 00000006 )
 				Wait  90`
 				Return
+			CaseOR == .Item:StrangeLeaf
+			CaseOR == .Item:WeedBrownie
+			CaseOR == .Item:StinkyHerb
+				Set  *MarioSmokingFlag .False
+				Call  SetPlayerAnimation    ( 0008002E )
+				Thread
+					Wait     2`
+					Call     PlaySound   		( 204 )
+					Wait    8`
+					Call     PlaySound   		( 31A )
+				EndThread
+				Wait  20`
+				Call  SetPlayerAnimation    ( 0008002F )
+				Wait  45`
+				Call  SetPlayerAnimation    ( 00080030 )
+				Exec  $MarioSmoking
+				Wait  90`
+				Set  *MarioSmokingFlag .True
+				Wait  5`
+				Goto DontEat
+			EndCaseGroup
 		EndSwitch
    84:  If  *Var[D]  ==  00000000 
    94:  	ExecWait  802C04F4 				%eat anim and sounds
    A0:  Else
    A8:  	ExecWait  802C0560 				%drink anim and sounds
    B4:  EndIf								%post animations
+		Label  DontEat
    BC:  If  *Var[F]  ==  00000001 
    CC:  	Call  SetPlayerAnimation    ( .PlayerAnim:StickOutTongue )
    DC:  EndIf
@@ -95,17 +121,27 @@
   250:  If  *Var[F]  ==  00000000 
   260:  	Wait  10`
   26C:  	Call  SetPlayerAnimation    ( .PlayerAnim:ThumbsUp )
-  27C:  	Wait  30`
-  288:  Else
-  290:  	Wait  30`
   29C:  EndIf
   2A4:  Call  GetPlayerPos  ( *Var[0] *Var[1] *Var[2] )
   2BC:  Call  802D75D8  ( *Var[0] *Var[1] *Var[2] *Var[B] )
-  2D8:  Call  SetPlayerAnimation    ( 00010002 )
-  2E8:  Wait  20`
   2F4:  Call  802C03E8 ( )
   300:  Call  DisablePlayerInput    ( .False )
   310:  Call  802C031C ( )
+	Return
+	End
+}
+
+#new:Script  $MarioSmoking
+{
+	Loop
+		If  *MarioSmokingFlag == .True	
+			Wait  1`
+			BreakLoop
+		EndIf
+		Call  GetPlayerPos  ( *Var[0] *Var[1] *Var[2] )
+		Call  PlayEffect    ( ~FX:SmokeImpact:Small *Var0 *Var1 *Var2 0000000C 00000006 00000000 0000000A 00000000 00000000 00000000 00000000 00000000 )
+		Wait  24`
+	EndLoop
 	Return
 	End
 }
@@ -123,9 +159,9 @@
 				If  *Var[F]  ==  00000000 
 					Wait  10`
 					Call  SetPlayerAnimation    ( .PlayerAnim:ThumbsUp )
-					Wait  30`
+					Wait  20`
 				Else
-					Wait  30`
+					Wait  20`
 				EndIf
 				Call  SetPlayerAnimation    ( 00010002 )
 				Wait  5`

@@ -172,6 +172,163 @@
 }
 
 
+@	$Script_Init_8024529C
+{
+    0:  Call  BindNpcInteract   ( .Npc:Self $Script_Interact_8024511C )
+			If  *PinkStationMasterCompleted == .False
+				Exec  $PinkStationMasterProblem
+			EndIf
+   14:  Return
+   1C:  End
+}
+
+
+
+#new:Script  $PinkStationMasterProblem
+{
+		Wait  10`
+		Loop
+			Call  ShowEmote ( .NpcID:TrainStationToad_01 .Emote:Frustration  1`  60` .True  0`  0`  0`  0` )
+			Wait  60`
+			If  *PinkStationMasterCompleted == .True
+				BreakLoop
+			EndIf
+		EndLoop
+		Return
+		End
+}
+
+
+@	$Script_Interact_8024511C
+{
+		If  *GaveTraintoDaneT == .True
+			If  *PinkStationMasterCompleted == .False
+				Set  *PinkStationMasterAsked .False
+				Set  *PinkStationMasterCompleted .True
+				Call  SpeakToPlayer ( .Npc:Self 008C0104 008C0101 00000000 $PSMWelcomeBack )
+				Call    SetPlayerAnimation ( 0001003D )
+				Wait    22`
+				Call    SetPlayerAnimation ( 00010002 )
+				Call  SpeakToPlayer ( .Npc:Self 008C0104 008C0101 00000000 $PSMTakeThis )
+				Set   *Var0  .Item:IcePower
+				Set   *Var1  2
+				Call  ShowGotItem   ( *Var0 .True 00000000 )
+				Call  AddBadge  ( .Item:IcePower *Var0 )
+				ExecWait  $ProblemSolved
+				Return
+			EndIf
+		EndIf
+		If  *PinkStationMasterAsked == .True
+			Goto  CheckPink
+		EndIf
+
+    0:  Switch  *GB_StoryProgress
+    C:  	Case  <  .Story:Ch4_GotFryingPan % FFFFFFFC
+   18:  		Call  SpeakToPlayer ( .Npc:Self 008C0104 008C0101 00000000 000F0023 ) % Some Shy Guy just ran off to the right with a Fryi ...
+				Call  SpeakToPlayer ( .Npc:Self 008C0104 008C0101 00000000 000F0024 ) % Have you seen the Gourmet Guy? He's a huge Shy Guy ...
+   90:  	Case  <  .Story:Ch4_PulledSwitchSwitch % FFFFFFFF
+   9C:  		Call  SpeakToPlayer ( .Npc:Self 008C0104 008C0101 00000000 000F0026 ) % We have to move some lever in order to repair the  ...
+   BC:  	Case  <  .Story:Ch4_DefeatedGeneralGuy % 4
+   C8:  		Call  SpeakToPlayer ( .Npc:Self 008C0104 008C0101 00000000 000F0027 ) % The tracks are all fixed, so we can now go to Gree ...
+				Call  SpeakToPlayer ( .Npc:Self 008C0104 008C0101 00000000 000F0028 ) % Have you seen the Big Lantern Ghost? He always hid ...	
+  140:  	Default
+				If  *HeardShyShogunStory == .False
+					Set  *HeardShyShogunStory .True
+					Call  SpeakToPlayer ( .Npc:Self 008C0104 008C0101 00000000 000F0029 ) % I heard that the Big Lantern Ghost took off. Do yo ...
+				EndIf
+  148:  		Call  SpeakToPlayer ( .Npc:Self 008C0104 008C0101 00000000 000F002A ) % You know, Shy Guys made this Toy Train that we use ...
+  168:  EndSwitch
+  
+		If  *PinkStationMasterCompleted == .True
+			Return
+		EndIf
+  
+
+	Label CheckPink
+		If  *PinkStationMasterCompleted == .False
+			If  *PinkStationMasterAsked == .False
+				Call  RemoveBadge   ( .Item:IcePower )	%This is only a precaution for people who update
+				Call  SpeakToPlayer ( .Npc:Self 008C0104 008C0101 00000000 $PSMIntro )
+				Set  *PinkStationMasterAsked .True
+				Set   *Var1  1
+				Call  ShowGotItem   ( .Item:ModelTrain .True 00000000 )
+				Call  AddKeyItem    ( .Item:ModelTrain )
+			Else
+				Call  SpeakToPlayer ( .Npc:Self 008C0104 008C0101 00000000 $PSMNeedHelp )
+			EndIf
+		EndIf
+  170:  Return
+  178:  End
+}
+
+
+#string $PSMIntro
+{
+[Style Right]
+Also, do you have a second?[BR]
+[Pause 5]My boss said it's my day to hand[BR]
+out gifts to kids.[BR]
+[Wait][Next]
+It's like the [Rainbow]Holiday Special[/fx] up[BR]
+in here.[BR]
+[Pause 10]Wether my boss is here or not, I'm[BR]
+still gonna do my dang job.[BR]
+[Wait][Next]
+There's a kid in Kinoko Town named[BR]
+Dane T.[Pause 8] He loves trains.[BR]
+[Pause 8]If there's any confidence in my mind,[BR]
+it's that he'll love this.[BR]
+[Wait][Next]
+Go on.[Pause 3] Take it.[Pause 3] Chicken.[BR]
+[Wait][End]
+}
+
+#string $PSMNeedHelp
+{
+[Style Right]
+If you can't find Dane T., he[BR]
+usually plays with his friend near[BR]
+the train tracks in the southern[BR]
+part of Kinoko Town.[BR]
+[Wait][Next]
+One of my friends works down there.[BR]
+[Pause 10]We're train-ed experts.[BR]
+[Wait][End]
+}
+
+#string $PSMWelcomeBack
+{
+[Style Right]
+Oh, you're back.[BR]
+That must mean you gifted him the[BR]
+train I lended you.[BR]
+[Pause 15]So tell me... [Pause 6]Did he like it?[BR]
+[Wait][End]
+}
+
+#string $PSMThankYou
+{
+[Style Right]
+Oh, you're back.[BR]
+That must mean you gifted him the[BR]
+train I lended you.[BR]
+[Pause 15]So tell me... [Pause 6]Did he like it?[BR]
+[Wait][End]
+}
+
+
+#string $PSMTakeThis
+{
+[Style Right]
+Thank goodness.[BR]
+[Pause 5]Not only did you help out the kid,[BR]
+but you saved me some workload too.[BR]
+[Wait][Next]
+It only seems fair I give you a[BR]
+compensation for your efforts.[BR]
+[Pause 5]Here ya go. Have fun.[BR]
+[Wait][End]
+}
 
 @	$NpcGroup_802452C0
 {

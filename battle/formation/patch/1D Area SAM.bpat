@@ -52,7 +52,7 @@
 @	$FrostPiranha
 {
 	[Level]        30`b
-	[MaxHP]        18`b
+	[MaxHP]        16`b
 	[Coins]         4`b
 	[PowerBounce]  50`b
 }
@@ -65,6 +65,17 @@
 		If    *Byte_Settings_Difficulty == 2` %Gamer difficulty
 			Call	$Function_SetLevel	( $FrostPiranha 39` )
 		EndIf
+		Call     RandInt     	( 4` *Var7 )
+		Switch  *Var7
+			Case == 1`
+				Call  SetActorScale     ( .Actor:Self *Fixed[1.05] *Fixed[1.05] *Fixed[1.05] )
+			Case == 2`
+				Call  SetActorScale     ( .Actor:Self *Fixed[1.1] *Fixed[1.1] *Fixed[1.1] )
+			Case == 3`
+				Call  SetActorScale     ( .Actor:Self *Fixed[1.15] *Fixed[1.15] *Fixed[1.15] )
+			Case == 4`
+				Call  SetActorScale     ( .Actor:Self *Fixed[1.2] *Fixed[1.2] *Fixed[1.2] )
+		EndSwitch
    3C:  Return
    44:  End
 }
@@ -260,7 +271,7 @@
   734:  Wait  1`
   740:  Wait  2`
   74C:  Call  SetGoalToTarget   ( .Actor:Self )
-  75C:  Call  EnemyDamageTarget ( .Actor:Self *Var0 ~Flags:DamageType:0 00000000 00000000 00000008 00000000 )
+  75C:  Call  EnemyDamageTarget ( .Actor:Self *Var0 ~Flags:DamageType:0 00000000 00000000 00000007 00000000 )
 		Wait  5`
   6F8:  Call  SetAnimation      ( .Actor:Self 00000001 00360105 )
   710:  Wait  5`
@@ -271,7 +282,7 @@
   734:  Wait  1`
   740:  Wait  2`
   74C:  Call  SetGoalToTarget   ( .Actor:Self )
-  75C:  Call  EnemyDamageTarget ( .Actor:Self *Var0 ~Flags:DamageType:0 00000000 00000000 00000008 00000000 )
+  75C:  Call  EnemyDamageTarget ( .Actor:Self *Var0 ~Flags:DamageType:0 00000000 00000000 00000007 00000000 )
   784:  Set   *VarF  *Var0
   794:  Switch  *VarF
   7A0:  	CaseOR  ==  .HitResult:Hit % 0
@@ -504,12 +515,109 @@
   [558]  		Call  SetActorSpeed ( .Actor:Self *Fixed[12.0] )
 }
 
+
+@	$Script_HandleEvent_8022ADFC
+{
+    0:  Call  UseIdleAnimation  ( .Actor:Self .False )
+   14:  Call  EnableIdleScript  ( .Actor:Self 00000000 )
+   28:  Call  GetLastEvent      ( .Actor:Self *Var0 )
+   3C:  Switch  *Var0
+   48:  	CaseOR  ==  .Event:HitCombo % 9
+   54:  	CaseOR  ==  .Event:Hit % A
+   60:  		SetConst  *Var0  00000001
+   70:  		SetConst  *Var1  0036010E
+   80:  		ExecWait  DoNormalHit
+   8C:  	EndCaseGroup
+   94:  	Case  ==  .Event:BurnHit % E
+   A0:  		SetConst  *Var0  00000001
+   B0:  		SetConst  *Var1  00360110
+   C0:  		SetConst  *Var2  00360111
+   D0:  		ExecWait  DoBurnHit
+   DC:  	Case  ==  .Event:BurnDeath % 24
+   E8:  		SetConst  *Var0  00000001
+   F8:  		SetConst  *Var1  00360110
+  108:  		SetConst  *Var2  00360111
+  118:  		ExecWait  DoBurnHit
+  124:  		SetConst  *Var0  00000001
+  134:  		SetConst  *Var1  00360111
+  144:  		ExecWait  DoDeath
+  150:  		Return
+  158:  	Case  ==  .Event:SpinSmashHit % B
+  164:  		SetConst  *Var0  00000001
+  174:  		SetConst  *Var1  0036010E
+  184:  		ExecWait  DoSpinSmashHit
+  190:  	Case  ==  .Event:SpinSmashDeath % 21
+  19C:  		SetConst  *Var0  00000001
+  1AC:  		SetConst  *Var1  0036010E
+  1BC:  		ExecWait  DoSpinSmashHit
+  1C8:  		SetConst  *Var0  00000001
+  1D8:  		SetConst  *Var1  0036010E
+  1E8:  		ExecWait  DoDeath
+  1F4:  		Return
+  1FC:  	Case  ==  .Event:ShockHit % 2F
+  208:  		SetConst  *Var0  00000001
+  218:  		SetConst  *Var1  0036010E
+  228:  		ExecWait  DoShockHit
+  234:  		Call  SetActorSpeed ( .Actor:Self *Fixed[4.0] )
+  248:  		ExecWait  $Script_8022AD6C
+  254:  	Case  ==  .Event:ShockDeath % 26
+  260:  		SetConst  *Var0  00000001
+  270:  		SetConst  *Var1  0036010E
+  280:  		ExecWait  DoShockHit
+  28C:  		SetConst  *Var0  00000001
+  29C:  		SetConst  *Var1  0036010E
+  2AC:  		ExecWait  DoDeath
+  2B8:  		Return
+  2C0:  	CaseOR  ==  00000017 % 17
+  2CC:  	CaseOR  ==  .Event:Immune % 19
+  2D8:  	CaseOR  ==  .Event:AirLiftFailed % 1F
+  2E4:  		SetConst  *Var0  00000001
+  2F4:  		SetConst  *Var1  00360101
+  304:  		ExecWait  DoImmune
+  310:  	EndCaseGroup
+  318:  	Case  ==  .Event:Death % 20
+  324:  		SetConst  *Var0  00000001
+  334:  		SetConst  *Var1  0036010E
+  344:  		ExecWait  DoNormalHit
+  350:  		Wait  10`
+  35C:  		SetConst  *Var0  00000001
+  36C:  		SetConst  *Var1  0036010E
+  37C:  		ExecWait  DoDeath
+  388:  		Return
+  390:  	Case  ==  .Event:RecoverStatus % 31
+  39C:  		SetConst  *Var0  00000001
+  3AC:  		SetConst  *Var1  00360101
+  3BC:  		ExecWait  DoRecover
+  3C8:  	Case  ==  .Event:ScareAway % 39
+  3D4:  		SetConst  *Var0  00000001
+  3E4:  		SetConst  *Var1  00360103
+  3F4:  		SetConst  *Var2  0036010E
+  404:  		ExecWait  DoScareAway
+  410:  		Return
+  418:  	Case  ==  .Event:BeginAirLift % 3A
+  424:  		SetConst  *Var0  00000001
+  434:  		SetConst  *Var1  00360103
+  444:  		ExecWait  DoAirLift
+  450:  	Case  ==  .Event:BlowAway % 16
+  45C:  		SetConst  *Var0  00000001
+  46C:  		SetConst  *Var1  00360103
+  47C:  		ExecWait  DoBlowAway
+  488:  		Return
+  490:  	Default
+  498:  EndSwitch
+  4A0:  Call  EnableIdleScript  ( .Actor:Self 00000001 )
+  4B4:  Call  UseIdleAnimation  ( .Actor:Self .True )
+  4C8:  Return
+  4D0:  End
+}
+
+
 %Gulpits are pretty bulky now.
 
 @	$Gulpit
 {
 	[Level]        31`b
-	[MaxHP]        20`b
+	[MaxHP]        18`b
 	[Coins]         5`b
 	[PowerBounce]  50`b
 }
@@ -703,7 +811,7 @@
 @	$WhiteClubba
 {
 	[Level]        33`b
-	[MaxHP]        22`b
+	[MaxHP]        19`b
 	[Coins]         5`b
 	[PowerBounce]  40`b
 }
@@ -971,7 +1079,7 @@
 @	$Duplighost
 {
 	[Level]        36`b
-	[MaxHP]        30`b
+	[MaxHP]        25`b
 	[Coins]         5`b
 	[AirLift]       0`b
 	[Hurricane]     0`b % Bow's "Spook" as well
@@ -1095,7 +1203,7 @@
 @	$GhostGoombario
 {
 	[Level]        40`b
-	[MaxHP]        30`b
+	[MaxHP]        25`b
 	[Coins]         5`b
 	[Item]         80`b
 	[AirLift]       0`b

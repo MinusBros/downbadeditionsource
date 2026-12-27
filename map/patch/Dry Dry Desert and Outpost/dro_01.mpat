@@ -77,6 +77,10 @@
   178:  Exec  $Script_EnterWalk_80244C14
   184:  Wait  1`
   190:  Exec  $Script_8024DD78
+		Exec  $CheckGoombariusLyrics
+		If  *GF_MAC05_SimonGotMelody == .True
+			Exec  $CheckGoombariusStupid
+		EndIf	
   19C:  Return
   1A4:  End
 }
@@ -463,7 +467,7 @@
 @	$Script_Interact_80249AE0
 {
 		If  *GB_StoryProgress  ==  .Story:PostGame
-			Call  SpeakToPlayer ( .Npc:Self 00930404 00930401 00000000 000D009F ) % Have you seen the old fortune- teller in Toad Town ...
+			Call  SpeakToPlayer ( .Npc:Self 00930404 00930401 00000000 000D0151 ) % Post-game dialogue
 		Else
 			Call  SpeakToPlayer ( .Npc:Self 00930404 00930401 00000000 000D009F ) % Have you seen the old fortune- teller in Toad Town ...
 		EndIf
@@ -500,6 +504,26 @@
 						Call  PushSong      ( .Song:Shop2 00000000 ) %Desert Hills / Desert Shop Theme
 					EndIf
 				EndThread
+					If  *GB_StoryProgress < .Story:Ch2_BoughtSecretItems
+						Add   *Chapter2DumbassDetection 1`
+		  118:  		Set   *AreaByte[4]  00000000
+		  128:  		Set   *AreaByte[5]  00000000
+						If    *Chapter2DumbassDetection  >= 2`
+							Thread
+								Wait  60`
+								Call  DisablePlayerInput    ( .True )
+								Call  BringPartnerOut   ( .Partner:Goombario )
+								Call  DisablePartnerAI  ( 00000000 )
+								Wait  5`	
+								Call  SpeakToPlayer ( .Npc:Partner 00010018 00010017 00000000 000D0150 )	%Goombarius shames you if you don't remember the combination
+								Set  *MapFlag[00] .True
+								Call  PutPartnerAway ( )
+								Wait  5`
+								Call  EnablePartnerAI ( )
+								Call  DisablePlayerInput    ( .False )
+							EndThread
+						EndIf
+					EndIf
    A0:  	Case  ==  00000002
    AC:  		Thread
    B4:  			Wait  45`
@@ -511,24 +535,6 @@
 				If *ShopState == 00000001
 					Set *ShopState 00000000
 					Call  PopSong ( )
-				EndIf
-				Add   *Chapter2DumbassDetection 1`
-  118:  		Set   *AreaByte[4]  00000000
-  128:  		Set   *AreaByte[5]  00000000
-				If    *Chapter2DumbassDetection  >= 2`
-					Thread
-						Wait  60`
-						Call  DisablePlayerInput    ( .True )
-						Call  BringPartnerOut   ( .Partner:Goombario )
-						Call  DisablePartnerAI  ( 00000000 )
-						Wait  5`	
-						Call  SpeakToPlayer ( .Npc:Partner 00010018 00010017 00000000 000D0150 )	%Goombarius shames you if you don't remember the combination
-						Set  *MapFlag[00] .True
-						Call  PutPartnerAway ( )
-						Wait  5`
-						Call  EnablePartnerAI ( )
-						Call  DisablePlayerInput    ( .False )
-					EndThread
 				EndIf
   138:  EndSwitch
   140:  Return
@@ -569,6 +575,53 @@
    58:  EndSwitch
    60:  Return
    68:  End
+}
+
+
+#new:Script  $CheckGoombariusLyrics
+{
+	Call  FindKeyItem   ( .Item:Lyrics *Var1 )
+	If  *Var1 != FFFFFFFF
+		If  *LyricsDetection == .True
+							Thread
+								Wait  55`
+								Call  DisablePlayerInput    ( .True )
+								Call  BringPartnerOut   ( .Partner:Goombario )
+								Call  DisablePartnerAI  ( 00000000 )
+								Wait  5`	
+								Call  SpeakToPlayer ( .Npc:Partner 00010008 00010001 00000000 $GoombariusHint )
+								Call  PutPartnerAway ( )
+								Wait  5`
+								Call  EnablePartnerAI ( )
+								Call  DisablePlayerInput    ( .False )
+							EndThread
+		Else
+			Set  *LyricsDetection .True
+		EndIf
+	EndIf
+	Return
+	End
+}
+
+#new:Script  $CheckGoombariusStupid
+{
+	If  *GoombariusStupidChapter2Flag == .False
+							Thread
+								Wait  55`
+								Set  *GoombariusStupidChapter2Flag .True
+								Call  DisablePlayerInput    ( .True )
+								Call  BringPartnerOut   ( .Partner:Goombario )
+								Call  DisablePartnerAI  ( 00000000 )
+								Wait  5`	
+								Call  SpeakToPlayer ( .Npc:Partner 00010008 00010001 00000000 $GoombariusHint2 )	
+								Call  PutPartnerAway ( )
+								Wait  5`
+								Call  EnablePartnerAI ( )
+								Call  DisablePlayerInput    ( .False )
+							EndThread
+	EndIf
+	Return
+	End
 }
 
 
@@ -1002,4 +1055,41 @@ FFFFFFF2 00000012 % < chapter 4 start
 02010202 01000201 00010201 00020100 
 02000102 00000001 00020002 02010001
 02020102 02010102 00020102 01000201
+}
+
+
+
+
+#string $GoombariusHint
+{
+[Style Tattle]
+[InputOff]Mario, you're still holding on to those[BR]
+Lyrics?[BR]
+[Pause 10][InputOn]I found out where we can take them.[BR]
+[Wait][Next]
+See that purple house next to the[BR]
+item shop?[BR]
+There's a guy we can show 'em to.[BR]
+[Wait][Next]
+I know a guy named Craig.[BR]
+His list told me all the information.[BR]
+[Wait][End]
+}
+
+#string $GoombariusHint2
+{
+[Style Right]
+[InputOff]Mario, are you stupid?[BR]
+[Pause 5]I just looked up what we need to[BR]
+do to progress.[InputOn][BR]
+[Wait][Next]
+[InputOff][Pause 50]Eh, I'm just kidding this time[InputOn] around.[BR]
+[Pause 5]I know you're sick of my backseating,[BR]
+[Pause 5]but Goombarius is just so chock-full[BR]
+of elite ball knowledge.[BR]
+[Wait][Next]
+I'll ring you up if it's something[BR]
+actually important,[Pause 6] like if there's[BR]
+hot MILFs in the area.[BR]
+[Wait][End]
 }

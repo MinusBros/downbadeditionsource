@@ -4,7 +4,7 @@
 % stats
 [Index]        19b 
 [Level]        49`b 
-[MaxHP]        25`b 
+[MaxHP]        24`b 
 [Coins]         2`b 
 [Flags]       00000000 
 [StatusTable] $StatusTable_8021D3A0_0D 
@@ -84,12 +84,28 @@
 00800000 01000000 002300FF $IdleAnimations_8021D330_0D $DefenseTable_8021D394_0D 00000010 00000000 00F60000 00000000 
 }
 
+#define  .PlantVariance 1`
+#define  .BreathLikelihood  2`
+
 #new:Script $Script_Init_8021D498_0D {
     0:  Call  BindTakeTurn      ( .Actor:Self $Script_TakeTurn_KillerPiranha )
    14:  Call  BindIdle  ( .Actor:Self $Script_Idle_8021D4E4_0D )
    28:  Call  BindHandleEvent   ( .Actor:Self $Script_HandleEvent_8021D60C_0D )
+		Call  SetActorVar   ( .Actor:Self .PlantVariance 0 )
+		Call  SetActorVar   ( .Actor:Self .BreathLikelihood 0 )
 		Call  $Function_SetName_C ( 19 002900E1 )
 		Call  $Function_SetTattle_C ( 19 001C00F8 )	
+		Call     RandInt     	( 4` *Var7 )
+		Switch  *Var7
+			Case == 1`
+				Call  SetActorScale     ( .Actor:Self *Fixed[1.05] *Fixed[1.05] *Fixed[1.05] )
+			Case == 2`
+				Call  SetActorScale     ( .Actor:Self *Fixed[1.1] *Fixed[1.1] *Fixed[1.1] )
+			Case == 3`
+				Call  SetActorScale     ( .Actor:Self *Fixed[1.15] *Fixed[1.15] *Fixed[1.15] )
+			Case == 4`
+				Call  SetActorScale     ( .Actor:Self *Fixed[1.2] *Fixed[1.2] *Fixed[1.2] )
+		EndSwitch
 		If    *Byte_Settings_Difficulty == 2` %Gamer difficulty
 			Call	$Function_SetLevel	( $KillerPiranha 56` )
 		EndIf
@@ -102,7 +118,7 @@
     8:  End
 }
 
-#new:Script $Script_8021D4F4_0D {
+#new:Script $Script_ReturnHomePlant {
     0:  Call  UseBattleCamPreset    ( 00000002 )
    10:  Call  MoveBattleCamOver (  20` )
    20:  Call  SetActorFlagBits  ( .Actor:Self 00000004 .True )
@@ -123,6 +139,7 @@
 #new:Script $Script_HandleEvent_8021D60C_0D {
     0:  Call  UseIdleAnimation  ( .Actor:Self .False )
    14:  Call  EnableIdleScript  ( .Actor:Self 00000000 )
+		Call  GetLastElement    ( *VarE )
    28:  Call  GetLastEvent      ( .Actor:Self *Var0 )
    3C:  Switch  *Var0 
    48:  	CaseOR  ==  .Event:HitCombo % 9
@@ -130,6 +147,13 @@
    60:  		SetConst  *Var0  00000001 
    70:  		SetConst  *Var1  00370509 
    80:  		ExecWait  DoNormalHit 
+				If  *VarE & 00000004	%Water
+					Thread
+						Call	8026BF48	( 00000001 )
+						Call	BoostAttack	( .Actor:Self 00000001 ) %+2 atk
+						Call	8026BF48	( 00000000 )
+					EndThread					
+				EndIf   
    8C:  	EndCaseGroup
    94:  	Case  ==  .Event:BurnHit % E
    A0:  		SetConst  *Var0  00000001 
@@ -162,7 +186,8 @@
   218:  		SetConst  *Var1  00370509 
   228:  		ExecWait  DoShockHit 
   234:  		Call  SetActorSpeed ( .Actor:Self *Fixed[4.0] )
-  248:  		ExecWait  $Script_8021D4F4_0D 
+  248:  		ExecWait  $Script_ReturnHomePlant 
+				Call  AddActorVar   ( .Actor:Self .BreathLikelihood 1` )
   254:  	Case  ==  .Event:ShockDeath % 26
   260:  		SetConst  *Var0  00000001 
   270:  		SetConst  *Var1  00370509 
@@ -213,6 +238,11 @@
   518:  		SetConst  *Var0  00000001 
   528:  		SetConst  *Var1  00370501 
   538:  		ExecWait  DoRecover 
+					Thread
+						Call	8026BF48	( 00000001 )
+						Call	BoostAttack	( .Actor:Self 00000001 ) %+2 atk
+						Call	8026BF48	( 00000000 )
+					EndThread					
   544:  	Case  ==  .Event:ScareAway % 39
   550:  		SetConst  *Var0  00000001 
   560:  		SetConst  *Var1  00370509 
@@ -243,7 +273,143 @@
 }
 
 #new:Script $Script_TakeTurn_KillerPiranha {
+	
+		Call     RandInt     	( 100` *Var0 )
+		Call  GetActorVar   ( .Actor:Self .PlantVariance *Var7 )
+		Switch  *Var7
+			Case == 1`
+				Sub  *Var0 10`
+			Case == 2`
+				Sub  *Var0 20`
+			Case >  2`
+				Sub  *Var0 30`
+		EndSwitch
+		If  *Var0 < 40`
+			ExecWait  $PlantBreath
+		Else
+			ExecWait  $PlantClamp
+		EndIf
+  76C:  Return
+  774:  End
+}
+
+%This move is inspired by the Plants in Tower of Trials and Putrid Piranhas in TTYD by extension
+#new:Script $PlantBreath
+{
     0:  Call  UseIdleAnimation  ( .Actor:Self .False )
+   14:  Call  EnableIdleScript  ( .Actor:Self 00000000 )
+   28:  Call  SetTargetActor    ( .Actor:Self .Actor:Player )
+  15C:  Call  PlaySoundAtActor  ( .Actor:Self .Sound:BurrowDig )
+  170:  Call  SetAnimation      ( .Actor:Self 00000001 00370504 )
+  188:  Call  SetActorFlagBits  ( .Actor:Self 00000004 .True )
+  1A0:  Wait  7`
+  1AC:  Call  UseBattleCamPreset    ( 00000013 )
+  1BC:  Call  SetGoalToTarget   ( .Actor:Self )
+  1CC:  Call  GetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
+  1E8:  Add   *Var0  00000014 
+  1F8:  Set   *Var1  00000000 
+  208:  Call  SetBattleCamTarget    ( *Var0 *Var1 *Var2 )
+  220:  Call  SetBattleCamZoom  (  350` )
+  230:  Call  SetBattleCamOffsetZ   (  45` )
+  240:  Call  8024ECF8  ( FFFFFFFF 00000001 00000000 )
+  258:  Call  MoveBattleCamOver (  20` )
+  268:  Call  SetGoalToTarget   ( .Actor:Self )
+  278:  Call  GetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
+  2E0:  Add   *Var0  90` 
+  2F8:  Set   *Var1  00000000 
+  308:  Call  SetActorJumpGravity   ( .Actor:Self *Fixed[1.0] )
+  31C:  Call  SetActorSounds    ( .Actor:Self .ActorSound:Jump 00000000 00000000 )
+  338:  Call  SetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
+  354:  Call  JumpToGoal        ( .Actor:Self  10` .False .False .False )	
+  380:  Call  PlaySoundAtActor  ( .Actor:Self .Sound:BurrowSurface )
+  394:  Call  SetActorPos       ( .Actor:Self *Var0 *Var1 *Var2 )
+  3B0:  Call  SetActorFlagBits  ( .Actor:Self 00000004 .False )
+  3C8:  Call  SetAnimation      ( .Actor:Self 00000001 00370503 )
+  3E0:  Wait  7`
+  3EC:  Call  SetAnimation      ( .Actor:Self 00000001 0037050C )
+		Thread
+			Wait  5`
+			Loop  3`
+				Call  PlaySound ( 2061 )
+				Wait  8`
+			EndLoop
+		EndThread
+		Wait  28`
+		Call  SetAnimation      ( .Actor:Self 00000001 0037050D )
+		Wait  10`
+  19C:  Call  UseBattleCamPreset    ( 00000002 )
+  1AC:  Call  MoveBattleCamOver (  55` )
+  1E0:  Call  GetStatusFlags    ( .Actor:Self *Var4 )
+  1F4:  Call  GetActorPos       ( .Actor:Self *Var0 *Var1 *Var2 )
+  288:  If  *Var4  !&  ~Flags:StatusFlags:Shrink % 80000
+  298:  	Sub   *Var0  00000032 
+  2A8:  	Add   *Var1  00000021 
+  2B8:  Else
+  2C0:  	Sub   *Var0  00000014 
+  2D0:  	Add   *Var1  0000000D 
+  2E8:  EndIf
+  2F0:  Add   *Var2  0000000A 
+  300:  Call  SetGoalToTarget   ( .Actor:Self )
+  310:  Call  GetGoalPos        ( .Actor:Self *Var3 *Var4 *Var5 )
+  32C:  Sub   *Var3  00000028 
+  33C:  Set   *Var4  00000014 
+  3C0:  Call  PlayEffect    ( ~FX:FireBreath:Tiny *Var0 *Var1 *Var2 *Var3 *Var4 *Var5 00000012 00000001 00000018 00000000 00000000 00000000 )
+  404:  Call  $Function_8021A254_23 ( *VarF )
+  41C:  Thread
+  424:  	Call  $Function_80218F00_23 ( 00000032 00000094 )
+  438:  	Call  PlaySound ( 000003BD )
+  448:  	Wait  70`
+  454:  	Call  PlaySound ( 000007BD )
+  464:  EndThread
+  46C:  Wait  10`
+  488:  Call  EnemyTestTarget   ( .Actor:Self *VarA ~Flags:DamageType:0 00000000 00000001 00000010 )
+  4AC:  Switch  *VarA 
+  4B8:  	CaseOR  ==  .HitResult:Miss % 6
+  4C4:  	CaseOR  ==  .HitResult:Lucky % 5
+  4D0:  		Wait  10`
+  54C:  		Call  ActorExists       ( .Actor:Partner *Var0 )
+  560:  		If  *Var0  ==  .True 
+  570:  			Call  SetTargetActor    ( .Actor:Self .Actor:Partner )
+  584:  			Call  SetGoalToTarget   ( .Actor:Self )
+  594:  			Call  EnemyDamageTarget ( .Actor:Self *VarF ~Flags:DamageType:Fire 0000FFFF 00000000 00000002 00000020 )
+  5BC:  		EndIf
+  554:  		If  *VarA  ==  00000005 
+  564:  			Call  EnemyTestTarget   ( .Actor:Self *Var0 ~Flags:DamageType:TriggerLucky 00000000 00000000 00000000 )
+  588:  		EndIf
+  4DC:  		Call  SetAnimation      ( .Actor:Self 00000001 00370508 )
+  4F4:  		Wait  5`
+  59C:  		Return
+  5A4:  	EndCaseGroup
+  5AC:  	Default
+  5B4:  EndSwitch
+  5BC:  Wait  2`
+  5C8:  Call  SetGoalToTarget   ( .Actor:Self )
+  630:  Call  EnemyDamageTarget ( .Actor:Self *VarF ~Flags:DamageType:Fire 0000FFFF 00000000 12` 00000020 )
+  540:  		Wait  2`
+  54C:  		Call  ActorExists       ( .Actor:Partner *Var0 )
+  560:  		If  *Var0  ==  .True 
+  570:  			Call  SetTargetActor    ( .Actor:Self .Actor:Partner )
+  584:  			Call  SetGoalToTarget   ( .Actor:Self )
+  594:  			Call  EnemyDamageTarget ( .Actor:Self *VarF ~Flags:DamageType:Fire 0000FFFF 00000000 00000002 00000020 )
+  5BC:  		EndIf
+  658:  Switch  *VarF 
+  664:  	CaseOR  ==  .HitResult:Hit % 0
+  670:  	CaseOR  ==  .HitResult:QuakeImmune % 2
+  67C:  	CaseOR  ==  0000000A % A
+  688:  		Wait  10`
+  4DC:  		Call  SetAnimation      ( .Actor:Self 00000001 00370508 )
+  4F4:  		Wait  5`
+  714:  		Call  SetActorSpeed ( .Actor:Self *Fixed[18.0] )
+  728:  		ExecWait  $Script_ReturnHomePlant 
+  720:  	EndCaseGroup
+  728:  EndSwitch
+		Return
+		End
+}
+
+#new:Script $PlantClamp
+{
+   0:  Call  UseIdleAnimation  ( .Actor:Self .False )
    14:  Call  EnableIdleScript  ( .Actor:Self 00000000 )
    28:  Call  SetTargetActor    ( .Actor:Self .Actor:Player )
    3C:  Call  GetBattlePhase    ( *Var0 )
@@ -278,7 +444,34 @@
   258:  Call  MoveBattleCamOver (  20` )
   268:  Call  SetGoalToTarget   ( .Actor:Self )
   278:  Call  GetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
-  294:  Call  GetStatusFlags    ( .Actor:Self *Var5 )
+  294:  
+		Call     RandInt     	( 00000001 *Var8 )
+		If  *Var8 == 0`
+			Call  SetActorVar   ( .Actor:Self .PlantVariance 0 )
+		Else
+			Call  SetActorVar   ( .Actor:Self .PlantVariance 1 )
+		EndIf
+		Call  GetActorVar   ( .Actor:Self .PlantVariance *Var7 )
+		If  *Var7 == 1`
+			Add   *Var0  60` 	
+	  308:  Call  SetActorJumpGravity   ( .Actor:Self *Fixed[1.0] )
+	  31C:  Call  SetActorSounds    ( .Actor:Self .ActorSound:Jump 00000000 00000000 )
+			Set   *Var1  00000000 
+	  338:  Call  SetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
+	  354:  Call  JumpToGoal        ( .Actor:Self  10` .False .False .False )
+	  380:  Call  PlaySoundAtActor  ( .Actor:Self .Sound:BurrowSurface )
+	  394:  Call  SetActorPos       ( .Actor:Self *Var0 *Var1 *Var2 )
+	  3B0:  Call  SetActorFlagBits  ( .Actor:Self 00000004 .False )
+	  3C8:  Call  SetAnimation      ( .Actor:Self 00000001 00370503 )
+	  3E0:  Wait  8`
+	  3EC:  Call  SetAnimation      ( .Actor:Self 00000001 00370505 )
+	  15C:  Call  PlaySoundAtActor  ( .Actor:Self .Sound:BurrowDig )
+	  170:  Call  SetAnimation      ( .Actor:Self 00000001 00370504 )
+			Wait  8`
+		EndIf
+  268:  Call  SetGoalToTarget   ( .Actor:Self )
+  278:  Call  GetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
+		Call  GetStatusFlags    ( .Actor:Self *Var5 )
   2A8:  If  *Var5  &  ~Flags:StatusFlags:Shrink % 80000
   2B8:  	Add   *Var0  00000008 
   2C8:  	Add   *Var0  FFFFFFFD 
@@ -289,7 +482,7 @@
   308:  Call  SetActorJumpGravity   ( .Actor:Self *Fixed[1.0] )
   31C:  Call  SetActorSounds    ( .Actor:Self .ActorSound:Jump 00000000 00000000 )
   338:  Call  SetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
-  354:  Call  JumpToGoal        ( .Actor:Self  20` .False .False .False )
+  354:  Call  JumpToGoal        ( .Actor:Self  10` .False .False .False )
   374:  Label  7B
   380:  Call  PlaySoundAtActor  ( .Actor:Self .Sound:BurrowSurface )
   394:  Call  SetActorPos       ( .Actor:Self *Var0 *Var1 *Var2 )
@@ -322,38 +515,108 @@
   56C:  		Call  UseBattleCamPreset    ( 00000002 )
   57C:  		Call  YieldTurn ( )
   588:  		Call  SetActorSpeed     ( .Actor:Self *Fixed[4.0] )
-  59C:  		ExecWait  $Script_8021D4F4_0D 
+  59C:  		ExecWait  $Script_ReturnHomePlant 
   5A8:  		Call  EnableIdleScript  ( .Actor:Self 00000001 )
   5BC:  		Call  UseIdleAnimation  ( .Actor:Self .True )
   5D0:  		Return
   5D8:  	EndCaseGroup
   5E0:  EndSwitch
-  5E8:  Call  SetAnimation  ( .Actor:Self 00000001 00370506 )
-  600:  Wait  2`
-  60C:  Thread
-  614:  	Wait  6`
-  620:  	Call  PlaySoundAtActor  ( .Actor:Self .Sound:PiranhaBite )
-  634:  EndThread
-  63C:  Call  SetAnimation      ( .Actor:Self 00000001 00370507 )
-  654:  Wait  10`
+		Call  SetAnimation  ( .Actor:Self 00000001 00370506 )
+		Call  GetActorVar   ( .Actor:Self .PlantVariance *Var7 )
+		If  *Var7 == 1`
+			Call  SetAnimationRate  ( .Actor:Self 00000001 *Fixed[2.0] )
+	  600:  Wait  1`
+	  60C:  Thread
+	  614:  	Wait  3`
+	  620:  	Call  PlaySoundAtActor  ( .Actor:Self .Sound:PiranhaBite )
+	  634:  EndThread
+	  63C:  Call  SetAnimation      ( .Actor:Self 00000001 00370507 )
+			Wait  5`
+		Else
+	  600:  Wait  2`
+	  60C:  Thread
+	  614:  	Wait  6`
+	  620:  	Call  PlaySoundAtActor  ( .Actor:Self .Sound:PiranhaBite )
+	  634:  EndThread
+	  63C:  Call  SetAnimation      ( .Actor:Self 00000001 00370507 )
+			Wait  10`
+		EndIf
   660:  Wait  2`
   66C:  Call  SetGoalToTarget   ( .Actor:Self )
+		Call  SetAnimationRate  ( .Actor:Self 00000001 *Fixed[1.0] )
   67C:  Call  EnemyDamageTarget ( .Actor:Self *Var0 ~Flags:DamageType:0 00000000 00000000 10` 00000020 )
+		Thread
+			Call  ShakeCam  ( .Cam:Battle 00000000  5` *Fixed[0.5] )
+		EndThread
   6A4:  Switch  *Var0 
   6B0:  	CaseOR  ==  .HitResult:Hit % 0
   6BC:  	CaseOR  ==  .HitResult:QuakeImmune % 2
+				Call  YieldTurn ( )
   6C8:  		Call  UseBattleCamPreset    ( 00000002 )
   6D8:  		Wait  2`
   6E4:  		Call  SetAnimation  ( .Actor:Self 00000001 00370508 )
-  6FC:  		Wait  10`
-  708:  		Call  YieldTurn ( )
+  6FC:  		Wait  5`
   714:  		Call  SetActorSpeed ( .Actor:Self *Fixed[18.0] )
-  728:  		ExecWait  $Script_8021D4F4_0D 
+  728:  		ExecWait  $Script_ReturnHomePlant 
   734:  	EndCaseGroup
   73C:  EndSwitch
   744:  Call  EnableIdleScript  ( .Actor:Self 00000001 )
   758:  Call  UseIdleAnimation  ( .Actor:Self .True )
-  76C:  Return
-  774:  End
+		Return
+		End
 }
 
+
+
+
+
+#new:Function $Function_8021A254_23 {
+    0:  ADDIU     SP, SP, FFE8
+    4:  SW        RA, 10 (SP)
+    8:  LW        V0, C (A0)
+    C:  JAL       ~Func:get_variable
+   10:  LW        A1, 0 (V0)
+   14:  LW        V1, C (V0)
+   18:  LIF       F0, 0.03975586
+   24:  NOP
+   28:  SWC1      F0, 38 (V1)
+   2C:  SWC1      F0, 30 (V1)
+   30:  LW        V1, C (V0)
+   34:  LIF       F0, 1.875
+   3C:  NOP
+   40:  SWC1      F0, 34 (V1)
+   44:  LW        V1, C (V0)
+   48:  LIF       F0, 0.04975586
+   54:  NOP
+   58:  SWC1      F0, 3C (V1)
+   5C:  LW        RA, 10 (SP)
+   60:  LI        V0, 2
+   64:  JR        RA
+   68:  ADDIU     SP, SP, 18
+}
+
+
+#new:Function $Function_80218F00_23 {
+    0:  ADDIU     SP, SP, FFE0
+    4:  SW        S1, 14 (SP)
+    8:  COPY      S1, A0
+    C:  SW        RA, 18 (SP)
+   10:  SW        S0, 10 (SP)
+   14:  LW        S0, C (S1)
+   18:  LW        A1, 0 (S0)
+   1C:  JAL       ~Func:get_variable
+   20:  ADDIU     S0, S0, 4
+   24:  COPY      A0, S1
+   28:  LW        A1, 0 (S0)
+   2C:  JAL       ~Func:get_variable
+   30:  COPY      S0, V0
+   34:  COPY      A0, S0
+   38:  JAL       ~Func:start_rumble
+   3C:  COPY      A1, V0
+   40:  LW        RA, 18 (SP)
+   44:  LW        S1, 14 (SP)
+   48:  LW        S0, 10 (SP)
+   4C:  LI        V0, 2
+   50:  JR        RA
+   54:  ADDIU     SP, SP, 20
+}

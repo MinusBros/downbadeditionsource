@@ -42,74 +42,6 @@
 
 
 
-@	$Script_Init_80248C48
-{
-    0:  Call  BindNpcIdle       ( .Npc:Self $Script_Idle_80248A44 )
-   14:  Call  BindNpcInteract   ( .Npc:Self $Script_Interact_80248AD4 )
-		Call  BindNpcHit        ( .Npc:Self $Script_Hit_Goombarius )
-   28:  Switch  *GB_StoryProgress
-   34:  	Case  <  .Story:Ch0_GateCrushed % FFFFFF85
-   40:  	Case  <  .Story:Ch0_FellOffCliff % FFFFFF86
-   4C:  		Call  $Function_80242394    ( 00000002 00000002 )
-   60:  		Call  BindNpcIdle   ( .Npc:Self $Script_Idle_802480EC )
-   74:  	Case  <  .Story:Ch0_GoombarioJoinedParty % FFFFFF8D
-   80:  		Call  SetNpcPos ( .Npc:Self  66`  0`  -126` )
-   9C:  	Case  >=  .Story:Ch0_GoombarioJoinedParty % FFFFFF8D
-   A8:  		Call  RemoveNpc ( .Npc:Self )
-   B8:  EndSwitch
-   C0:  Return
-   C8:  End
-}
-
-#new:Script $Script_Hit_Goombarius
-{
-    0:  Call  GetOwnerEncounterTrigger  ( *Var0 )
-   10:  Switch  *Var0
-   1C:  	Case  ==  .EncounterTrigger:Hammer % 4
-				Call  SetNpcAnimation   ( 00000002 00010007 )
-				Wait  12`
-				Call  SetNpcAnimation   ( 00000002 00010002 )
-  138:  EndSwitch
-	Return
-	End
-}
-
-
-@	$Script_Idle_80248A44
-{
-		Exec  $CheckGoombariusHit
-    0:  Call  800445D4  ( *Var0 )
-   10:  Switch  *Var0
-   1C:  	Case  ==  00000064
-   28:  		ExecWait  $Script_NpcAI_80247CC4
-   34:  	CaseOR  ==  00000065
-   40:  	CaseOR  ==  00000066
-   4C:  	CaseOR  ==  00000003
-   58:  	CaseOR  ==  00000067
-   64:  		ExecWait  $Script_NpcAI_80247CC4
-   70:  	EndCaseGroup
-   78:  EndSwitch
-   80:  Return
-   88:  End
-}
-
-
-#new:Script	$CheckGoombariusHit
-{
-		Label 0
-		Call  GetPlayerActionState  ( *Var1 )
-		If  *Var1  ==  .ActionState:Hammer
-			Call  SetSelfEnemyFlagBits  ( 00000001 00000000 )
-		Else
-			Call  SetSelfEnemyFlagBits  ( 00000001 00000001 )
-		EndIf
-		Wait  1`
-		Goto 0
-		Return
-		End
-}
-
-
 #import AutoSave.mpat
 
 @	$Script_Main
@@ -182,6 +114,8 @@
 }
 
 
+
+
 @	$Script_80243B74
 {
 		Switch  *GB_StoryProgress
@@ -233,6 +167,10 @@
 @	$Script_8025492C
 {
 		Call  SetMusicTrack ( 00000000 .Song:ChapterEnd 00000002 00000008 )  %Sailor Mercury song
+		Call FindItem  ( .Item:EstusFlask *VarE ) 
+		If  *VarE == FFFFFFFF
+			Call AddItem ( .Item:EstusFlask *Var0 )
+		EndIf
 		Set   *ShopState  1`
     C:  Call  HidePlayerShadow  ( .False )
    1C:  Call  802D2520      ( 00010002 00000000 00000000 00000000 00000000 00000000 )
@@ -241,6 +179,470 @@
    70:  Return
    78:  End
 }
+
+
+%The first cutscene with Eldstar
+
+@	$Script_Idle_8024D420
+{
+    0:  Call  FadeOutMusic      ( 00000000 000001F4 )
+   14:  Call  SetNpcFlagBits    ( 00000002 00800000 .True )
+   2C:  Call  SetNpcFlagBits    ( 00000001 00800000 .True )
+   44:  Call  SetNpcFlagBits    ( .NpcID:Goompapa_03 00800000 .True )
+   5C:  Call  SetNpcFlagBits    ( .NpcID:Goomama_04 00800000 .True )
+   74:  Call  SetNpcFlagBits    ( .NpcID:Goompa_00 00800000 .True )
+   8C:  Call  SetNpcFlagBits    ( .NpcID:Gooma_05 00800000 .True )
+   A4:  Call  GetPlayerPos      ( *Var0 *Var1 *Var2 )
+   BC:  Call  UseSettingsFrom   ( .Cam:Default *Var0 *Var1 *Var2 )
+   D8:  Call  SetPanTarget      ( .Cam:Default *Var0 *Var1 *Var2 )
+   F4:  Call  SetCamDistance    ( .Cam:Default *Fixed[-375.0] )
+  108:  Call  SetCamPitch       ( .Cam:Default *Fixed[20.0] *Fixed[-9.0] )
+  120:  Call  SetCamSpeed       ( .Cam:Default *Fixed[90.0] )
+  134:  Call  PanToTarget       ( .Cam:Default 00000000 00000001 )
+  14C:  Call  $Function_80242BA8 ( )
+  158:  Call  $Function_8024295C    ( 00000000 00000000 00000000 000000FF 00000000 )
+  178:  Call  $Function_80242F08 ( )
+  184:  Call  $Function_80242BC0    ( 0000001E 0000001E 0000001E 00000000 00000000 00000000 00000000 )
+  1AC:  Call  SetGroupEnabled   ( ~Model:Root 00000000 )
+  1C0:  Call  SetGroupEnabled   ( ~Model:kinopi 00000001 )
+  1D4:  Call  EnableModel       ( ~Model:o561 .False )
+  1E8:  Call  DisablePlayerInput    ( .True )
+  1F8:  Call  FullyRestoreHPandFP ( )
+  204:  Call  $Function_8024293C ( )
+  210:  Call  InterpPlayerYaw   (  143`  0` )
+  224:  Call  SetPlayerAnimation    ( 00080009 )
+  234:  Call  GetPlayerPos      ( FFFFFF24 00000021 FFFFFEAA )
+  24C:  Wait  80`
+  258:  Call  PlaySoundAtNpc    ( .NpcID:WorldEldstar_12 .Sound:StarSpiritAppearA 00000000 )
+  270:  Call  PlayEffect        ( ~FX:Sparkles:Star FFFFFF3A 00000073 FFFFFEF0 0000000A 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 )
+  2B4:  Call  SetNpcPos ( .NpcID:WorldEldstar_12  -198`  140`  -272` )
+  2D0:  Set   *MapVar[1]  00000078
+  2E0:  SetF  *MapVar[0]  00000000
+  2F0:  Call  BindNpcAI ( .NpcID:WorldEldstar_12 $Script_NpcAI_8024E558 )
+  304:  Thread
+  30C:  	Call  MakeLerp  ( 00000000 00000078 00000050 .Easing:Linear )
+  328:  	Label  0
+  334:  	Call  UpdateLerp ( )
+  340:  	Call  802CFD30  ( 0000000C 00000007 *Var0 00000000 00000000 00000000 )
+  364:  	Wait  1`
+  370:  	If  *Var1  ==  00000001
+  380:  		Goto  0
+  38C:  	EndIf
+  394:  EndThread
+  39C:  Thread
+  3A4:  	Call  MakeLerp  ( 00000000 00000B40 00000050 .Easing:QuadraticOut )
+  3C0:  	Label  1
+  3CC:  	Call  UpdateLerp ( )
+  3D8:  	Call  SetNpcRotation    ( .NpcID:WorldEldstar_12 00000000 *Var0 00000000 )
+  3F4:  	Wait  1`
+  400:  	If  *Var1  ==  00000001
+  410:  		Goto  1
+  41C:  	EndIf
+  424:  EndThread
+  42C:  Thread
+  434:  	Call  MakeLerp  ( 0000008C 0000003C 00000050 .Easing:QuadraticOut )
+  450:  	Label  2
+  45C:  	Call  UpdateLerp ( )
+  468:  	Call  SetNpcPos ( .NpcID:WorldEldstar_12  -198` *Var0  -272` )
+  484:  	Wait  1`
+  490:  	If  *Var1  ==  00000001
+  4A0:  		Goto  2
+  4AC:  	EndIf
+  4B4:  EndThread
+  4BC:  Wait  90`
+  4C8:  Call  GetPlayerPos  ( *Var0 *Var1 *Var2 )
+  4E0:  Call  UseSettingsFrom   ( .Cam:Default *Var0 *Var1 *Var2 )
+  4FC:  Call  SetPanTarget  ( .Cam:Default *Var0 *Var1 *Var2 )
+  518:  Call  SetCamDistance    ( .Cam:Default *Fixed[-250.0] )
+  52C:  Call  SetCamPitch   ( .Cam:Default *Fixed[30.0] *Fixed[-22.0] )
+  544:  Call  SetCamSpeed   ( .Cam:Default *Fixed[6.0] )
+  558:  Call  SetCamPosB    ( .Cam:Default *Fixed[-160.0] *Fixed[-310.0] )
+  570:  Call  PanToTarget   ( .Cam:Default 00000000 00000001 )
+  588:  Call  WaitForCam    ( .Cam:Default *Fixed[1.0] )
+		Call FindItem  ( .Item:EstusFlask *VarE ) 
+		If  *VarE == FFFFFFFF
+			Call AddItem ( .Item:EstusFlask *Var0 )
+		EndIf
+  59C:  Call  SpeakToPlayer ( .NpcID:WorldEldstar_12 00120002 00120001 00000000 000B0009 ) % Mario... Can you hear me, Mario...? I'm Eldstar, a ...
+  5BC:  Call  MakeLerp      ( 00000078 0000003C 00000014 .Easing:Linear )
+  5D8:  Label  5
+  5E4:  Call  UpdateLerp ( )
+  5F0:  Set   *MapVar[1]  *Var0
+  600:  Wait  1`
+  60C:  If  *Var1  ==  00000001
+  61C:  	Goto  5
+  628:  EndIf
+  630:  SetF  *MapVar[0]  00000032
+  640:  Call  GetPlayerPos  ( *Var0 *Var1 *Var2 )
+  658:  Call  UseSettingsFrom   ( .Cam:Default *Var0 *Var1 *Var2 )
+  674:  Call  SetPanTarget  ( .Cam:Default *Var0 *Var1 *Var2 )
+  690:  Call  SetCamDistance    ( .Cam:Default *Fixed[-375.0] )
+  6A4:  Call  SetCamPitch   ( .Cam:Default *Fixed[20.0] *Fixed[-9.0] )
+  6BC:  Call  SetCamSpeed   ( .Cam:Default *Fixed[90.0] )
+  6D0:  Call  SetCamPosB    ( .Cam:Default *Fixed[-190.0] *Fixed[-310.0] )
+  6E8:  Call  PanToTarget   ( .Cam:Default 00000000 00000001 )
+  700:  Call  WaitForCam    ( .Cam:Default *Fixed[1.0] )
+  714:  Wait  5`
+  720:  Thread
+  728:  	Call  MakeLerp  ( 0000003C 00000000 00000028 .Easing:Linear )
+  744:  	Label  6
+  750:  	Call  UpdateLerp ( )
+  75C:  	Call  802CFD30  ( 0000000C 00000007 *Var0 00000000 00000000 00000000 )
+  780:  	Wait  1`
+  78C:  	If  *Var1  ==  00000001
+  79C:  		Goto  6
+  7A8:  	EndIf
+  7B0:  EndThread
+  7B8:  Call  BindNpcAI     ( .NpcID:WorldEldstar_12 $Script_NpcAI_8024E548 )
+  7CC:  Call  GetNpcPos     ( .NpcID:WorldEldstar_12 *Var0 *Var1 *Var2 )
+  7E8:  Add   *Var1  00000014
+  7F8:  Wait  10`
+  804:  Call  PlaySoundAtNpc    ( .NpcID:WorldEldstar_12 .Sound:StarSpiritAppearA 00000000 )
+  81C:  Call  PlayEffect    ( ~FX:Sparkles:Star *Var0 *Var1 *Var2 0000000A 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 )
+  860:  Call  SetNpcPos     ( .NpcID:WorldEldstar_12  0`  -1000`  0` )
+  87C:  Wait  55`
+  888:  Exec  $Script_80243B30
+  894:  Thread
+  89C:  	Call  $Function_80242F08 ( )
+  8A8:  	Call  $Function_80242BC0    ( 000000FF 000000FF 000000FF 00000000 00000000 00000000 00000032 )
+  8D0:  EndThread
+  8D8:  Wait  105`
+  8E4:  Call  SetPlayerAnimation    ( 00080024 )
+  8F4:  Wait  25`
+  900:  Call  SetGroupEnabled   ( ~Model:Root 00000001 )
+  914:  Call  $Function_80242F28 ( )
+  920:  Call  EnableModel       ( ~Model:o561 .False )
+  934:  Call  EnableGroup       ( ~Model:2 .False )
+  948:  Call  EnableGroup       ( ~Model:4 .False )
+  95C:  Call  SetPlayerJumpscale    ( *Fixed[1.0] )
+  96C:  Call  PlayerJump        ( ~Vec3d:JumpDest_8024DD8C  8` )
+  988:  Call  InterpPlayerYaw   (  143`  0` )
+  99C:  Call  SetPlayerAnimation    ( 00010002 )
+  9AC:  Wait  10`
+  9B8:  Call  SetPlayerAnimation    ( 0001002A )
+  9C8:  Wait  15`
+  9D4:  Call  InterpPlayerYaw   (  143`  3` )
+  9E8:  Wait  8`
+  9F4:  Call  InterpPlayerYaw   (  323`  3` )
+  A08:  Wait  8`
+  A14:  Call  InterpPlayerYaw   (  143`  3` )
+  A28:  Wait  8`
+  A34:  Call  InterpPlayerYaw   (  323`  3` )
+  A48:  Wait  8`
+  A54:  Call  InterpPlayerYaw   (  143`  3` )
+  A68:  Wait  8`
+  A74:  Call  InterpPlayerYaw   (  323`  3` )
+  A88:  Wait  8`
+  A94:  Call  SetPlayerAnimation    ( 0001002A )
+  AA4:  Call  SetNpcPos ( .NpcID:Toad_06  -197`  39`  -188` )
+  AC0:  Call  SetNpcAnimation   ( .NpcID:Toad_06 00830002 )
+  AD4:  Call  SetNpcFlagBits    ( .NpcID:Toad_06 00000200 .True )
+  AEC:  Thread
+  AF4:  	Call  PlaySoundAtCollider   ( ~Collider:deilit7 .Sound:BasicDoorOpen 00000000 )
+  B0C:  	Call  MakeLerp  ( 00000000 0000005A 0000000A .Easing:Linear )
+  B28:  	Label  A
+  B34:  	Call  UpdateLerp ( )
+  B40:  	Call  RotateModel   ( ~Model:o275 *Var0 00000000 00000001 00000000 )
+  B60:  	Wait  1`
+  B6C:  	If  *Var1  ==  00000001
+  B7C:  		Goto  A
+  B88:  	EndIf
+  B90:  	Wait  10`
+  B9C:  	Call  MakeLerp      ( 0000005A 00000000 0000000A .Easing:Linear )
+  BB8:  	Label  B
+  BC4:  	Call  UpdateLerp ( )
+  BD0:  	Call  RotateModel   ( ~Model:o275 *Var0 00000000 00000001 00000000 )
+  BF0:  	Wait  1`
+  BFC:  	If  *Var1  ==  00000001
+  C0C:  		Goto  B
+  C18:  	EndIf
+  C20:  	Call  PlaySoundAtCollider   ( ~Collider:deilit7 .Sound:BasicDoorClose 00000000 )
+  C38:  EndThread
+  C40:  Call  NpcMoveTo ( .NpcID:Toad_06  -192`  -230`  15` )
+  C5C:  Call  SetPlayerAnimation    ( 00010002 )
+  C6C:  Wait  10`
+  C78:  Call  SpeakToPlayer     ( .NpcID:Toad_06 00830008 00830001 00000000 000B000A ) % Oh...Mario! I'm so happy to see you awake!
+  C98:  Wait  5`
+  CA4:  Call  NpcMoveTo ( .NpcID:Toad_06  -160`  -310`  20` )
+  CC0:  Call  SetNpcAnimation   ( .NpcID:Toad_06 00830001 )
+  CD4:  Wait  10`
+  CE0:  Call  SpeakToPlayer     ( .NpcID:Toad_06 00830004 00830001 00000000 000B000B ) % You haven't opened your eyes for days and days! Ev ...
+  D00:  Call  SetPlayerAnimation    ( 00080007 )
+  D10:  Wait  25`
+  D1C:  Call  SpeakToPlayer     ( .NpcID:Toad_06 00830004 00830001 00000000 000B000C ) % This place? This is Goomba Village. It's a tiny vi ...
+  D3C:  Call  SetPlayerAnimation    ( 0008002E )
+  D4C:  Wait  30`
+		Call  SetPlayerAnimation    ( 0008002F )
+		Wait  20`
+		Call  SetPlayerAnimation    ( 00080030 )
+		Exec  $MarioSmoking
+		Wait  10`
+  D58:  Call  SpeakToPlayer     ( .NpcID:Toad_06 00830004 00830001 00000000 000B000D ) % The Goombas in the family are just the nicest folk ...
+  D88:  Wait  10`
+  D94:  Call  AdjustCam ( .Cam:Default *Fixed[4.0]  0` *Fixed[-300.0] *Fixed[20.0] *Fixed[-10.0] )
+		Set  *MapFlag[05] .True
+  DC4:  Call  PlaySoundAtPlayer ( .Sound:EmoteIdea 00000000 )
+  DD8:  Call  ShowEmote ( .NpcID:Goompa_00 .Emote:Exclamation  0`  30` .False  0`  0`  0`  0` )
+  E08:  Call  SetPlayerAnimation    ( 00080016 )
+  E18:  Wait  20`
+  E24:  Call  SetPlayerAnimation    ( 00080007 )
+  E34:  Wait  40`
+  E40:  Call  SpeakToPlayer     ( .NpcID:Toad_06 00830004 00830001 00000000 000B000E ) % Huh...? A Star with a mustache? You're saying a st ...
+  E24:  Call  SetPlayerAnimation    ( 00010036 )
+  E34:  Wait  20`
+		Call  SetPlayerAnimation    ( 00010002 )
+  E70:  Wait  3`
+  E7C:  Call  SpeakToPlayer     ( .NpcID:Toad_06 00830004 00830001 00000000 000B000F ) % No, I saw nothing like that. And I sure didn't see ...
+		Call  SpeakToPlayer     ( .NpcID:Toad_06 00830004 00830001 00000000 000B0010 ) % Although maybe not... It could have been some sort ...
+  E9C:  Wait  20`
+		Call  SetPlayerAnimation    ( 0008002D )
+  EC4:  Call  PlaySoundAtPlayer ( .Sound:EmoteQuestion 00000000 )
+  ED8:  Call  ShowEmote ( .NpcID:Goompa_00 .Emote:Question  0`  60` .False  0`  0`  0`  0` )
+  F08:  Wait  45`
+  F6C:  Call  SetPlayerAnimation    ( 0001002B )
+		Call  PlaySound     ( 366 )
+  F7C:  Call  SpeakToPlayer     ( .NpcID:Toad_06 00830004 00830001 00000000 000B0011 ) % Who knows? In any case, I'm glad to see you've rec ...
+		Call  SetPlayerAnimation    ( 00010002 )
+  FA8:  Call  GetPlayerPos      ( *Var0 *Var1 *Var2 )
+  FC0:  Call  UseSettingsFrom   ( .Cam:Default *Var0 *Var1 *Var2 )
+  FDC:  Call  SetPanTarget      ( .Cam:Default *Var0 *Var1 *Var2 )
+  FF8:  Call  SetCamDistance    ( .Cam:Default *Fixed[-375.0] )
+ 100C:  Call  SetCamPitch       ( .Cam:Default *Fixed[20.0] *Fixed[-9.0] )
+ 1024:  Call  SetCamSpeed       ( .Cam:Default *Fixed[6.0] )
+ 1038:  Call  PanToTarget       ( .Cam:Default 00000000 00000001 )
+ 1050:  Call  WaitForCam        ( .Cam:Default *Fixed[1.0] )
+ 1064:  Call  SetPlayerAnimation    ( .PlayerAnim:MidairStill )
+ 1074:  Call  SetPlayerJumpscale    ( *Fixed[2.0] )
+ 1084:  Call  GetPlayerPos      ( *Var0 *Var1 *Var2 )
+ 109C:  Call  PlayerJump        ( *Var0 *Var1 *Var2  8` )
+ 10B8:  Call  SetPlayerAnimation    ( 00010002 )
+ 10C8:  Call  BindNpcInteract   ( .NpcID:Toad_06 $Script_Interact_8024D3F0 )
+ 10DC:  Set   *GB_StoryProgress  .Story:Ch0_MetInnkeeper
+ 10EC:  Wait  1`
+ 10F8:  Call  DisablePlayerInput    ( .False )
+ 1108:  Return
+ 1110:  End
+}
+
+
+#new:Script  $MarioSmoking
+{
+	Wait  10`
+	Loop
+		If  *MapFlag[05] == .True	
+			Wait  1`
+			BreakLoop
+		EndIf
+		Call  PlayEffect    ( ~FX:SmokeImpact:Small -144` 44` -345` 0000000C 00000006 00000000 0000000A 00000000 00000000 00000000 00000000 00000000 )
+		Wait  24`
+	EndLoop
+	Return
+	End
+}
+
+
+@	$Script_Init_80248C48
+{
+    0:  Call  BindNpcIdle       ( .Npc:Self $Script_Idle_80248A44 )
+   14:  Call  BindNpcInteract   ( .Npc:Self $Script_Interact_80248AD4 )
+		Call  BindNpcHit        ( .Npc:Self $Script_Hit_Goombarius )
+   28:  Switch  *GB_StoryProgress
+   34:  	Case  <  .Story:Ch0_GateCrushed % FFFFFF85
+   40:  	Case  <  .Story:Ch0_FellOffCliff % FFFFFF86
+   4C:  		Call  $Function_80242394    ( 00000002 00000002 )
+   60:  		Call  BindNpcIdle   ( .Npc:Self $Script_Idle_802480EC )
+   74:  	Case  <  .Story:Ch0_GoombarioJoinedParty % FFFFFF8D
+   80:  		Call  SetNpcPos ( .Npc:Self  66`  0`  -126` )
+   9C:  	Case  >=  .Story:Ch0_GoombarioJoinedParty % FFFFFF8D
+   A8:  		Call  RemoveNpc ( .Npc:Self )
+   B8:  EndSwitch
+   C0:  Return
+   C8:  End
+}
+
+#new:Script $Script_Hit_Goombarius
+{
+    0:  Call  GetOwnerEncounterTrigger  ( *Var0 )
+   10:  Switch  *Var0
+   1C:  	Case  ==  .EncounterTrigger:Hammer % 4
+				Call  SetNpcAnimation   ( 00000002 00010007 )
+				Wait  12`
+				Call  SetNpcAnimation   ( 00000002 00010002 )
+  138:  EndSwitch
+	Return
+	End
+}
+
+
+@	$Script_Idle_80248A44
+{
+		Exec  $CheckGoombariusHit
+    0:  Call  800445D4  ( *Var0 )
+   10:  Switch  *Var0
+   1C:  	Case  ==  00000064
+   28:  		ExecWait  $Script_NpcAI_80247CC4
+   34:  	CaseOR  ==  00000065
+   40:  	CaseOR  ==  00000066
+   4C:  	CaseOR  ==  00000003
+   58:  	CaseOR  ==  00000067
+   64:  		ExecWait  $Script_NpcAI_80247CC4
+   70:  	EndCaseGroup
+   78:  EndSwitch
+   80:  Return
+   88:  End
+}
+
+
+#new:Script	$CheckGoombariusHit
+{
+		Label 0
+		Call  GetPlayerActionState  ( *Var1 )
+		If  *Var1  ==  .ActionState:Hammer
+			Call  SetSelfEnemyFlagBits  ( 00000001 00000000 )
+		Else
+			Call  SetSelfEnemyFlagBits  ( 00000001 00000001 )
+		EndIf
+		Wait  1`
+		Goto 0
+		Return
+		End
+}
+
+
+@	 $Script_Init_80249544
+{
+    0:  Call  BindNpcInteract   ( .Npc:Self $Script_Interact_8024919C )
+   14:  Switch  *GB_StoryProgress
+   20:  	Case  <  .Story:Ch0_MetGoompa % FFFFFF84
+   2C:  		Call  BindNpcIdle   ( .Npc:Self $Script_Idle_80248D18 )
+   40:  		Call  SetNpcPos     ( .Npc:Self  5`  0`  -154` )
+   5C:  	Case  <  .Story:Ch0_GateCrushed % FFFFFF85
+   68:  		Call  BindNpcIdle   ( .Npc:Self $Script_Idle_80248D18 )
+   7C:  		Call  SetNpcPos     ( .Npc:Self  215`  0`  215` )
+   98:  	Case  <  .Story:Ch0_FellOffCliff % FFFFFF86
+   A4:  		Call  $Function_80242394    ( 00000001 00000003 )
+   B8:  		Call  BindNpcIdle   ( .Npc:Self $Script_Idle_802480EC )
+   CC:  	Case  <  .Story:Ch0_GoombarioJoinedParty % FFFFFF8D
+   D8:  		Call  SetNpcPos ( .Npc:Self  94`  0`  -109` )
+   F4:  	Case  <  .Story:Ch5_StarSpritDeparted % 27
+				Exec  $CheckGoombariaHit
+				Call  BindNpcHit        ( .Npc:Self $Script_Hit_Goombaria )
+  100:  	Case  <  .Story:Ch7_StarSpritDeparted % 59
+  10C:  		Call  RemoveNpc ( .Npc:Self )
+  11C:  		Return
+  124:  	Case  >=  .Story:Ch7_StarSpritDeparted % 59
+				Exec  $CheckGoombariaHit
+				Call  BindNpcHit        ( .Npc:Self $Script_Hit_Goombaria )
+  130:  	Default
+				Exec  $CheckGoombariaHit
+				Call  BindNpcHit        ( .Npc:Self $Script_Hit_Goombaria )
+  138:  EndSwitch
+  140:  Return
+  148:  End
+}
+
+%Interact with Goombaria
+@	$Script_Interact_8024919C
+{
+    0:  Call  HasKeyItem    ( .Item:Dolly *Var0 )
+   14:  If  *Var0  !=  00000000
+   24:  	ExecWait  $Script_80248EBC
+   30:  	Return
+   38:  EndIf
+   40:  Switch  *GB_StoryProgress
+   4C:  	Case  <  .Story:Ch0_MetGoompa % FFFFFF84
+   58:  		Switch  *AreaByte[2]
+   64:  			Case  ==  00000000
+   70:  				Call  SpeakToPlayer ( 00000001 009E000B 009E0001 00000000 000B0088 ) % Mario, you look better. I'm so glad... I was reall ...
+   90:  				Set   *AreaByte[2]  00000001
+   A0:  			Case  ==  00000001
+   AC:  				Call  SpeakToPlayer ( 00000001 009E000C 009E0002 00000000 000B0089 ) % I was the one who found you, you know, Mario. Me!  ...
+   CC:  				Set   *AreaByte[2]  00000002
+   DC:  			Case  ==  00000002
+   E8:  				Call  SpeakToPlayer ( 00000001 009E000B 009E0001 00000000 000B008A ) % I was the one who found you, you know, Mario. Me!  ...
+  108:  				Set   *AreaByte[2]  00000001
+  118:  		EndSwitch
+  120:  	Case  <  .Story:Ch0_GateCrushed % FFFFFF85
+  12C:  		Call  SpeakToPlayer ( 00000001 009E000B 009E0004 00000000 000B008B ) % I wanted to go with you, too, you know, but Daddy  ...
+  14C:  	Case  <  .Story:Ch0_FellOffCliff % FFFFFF86
+  158:  		Call  SpeakToPlayer ( 00000001 009E000F 009E000F 00000000 000B008C ) % Goompa! Come out here! Mario's in trouble!
+  178:  	Case  <  .Story:Ch0_DefeatedGoombaKing % FFFFFF90
+  184:  		Call  SpeakToPlayer ( 00000001 009E000C 009E0002 00000000 000B008D ) % It's not fair! Goombario always gets to do all the ...
+				Call  EndSpeech     ( 00000001 009E0010 009E0010 00000000 )
+				Call  EndSpeech     ( 00000001 009E000B 009E0004 00000000 )
+  1A4:  	Case  <  .Story:Ch3_StarSpiritRescued % FFFFFFF1
+  1B0:  		Call  SpeakToPlayer ( 00000001 009E000B 009E0004 00000000 000B008E ) % Mario! Have you been beating up lots and lots of b ...
+				Call  EndSpeech     ( 00000001 009E0010 009E0010 00000000 )
+				Call  EndSpeech     ( 00000001 009E000F 009E000F 00000000 )
+  1D0:  	Case  <  .Story:Ch5_StarSpritDeparted % 27
+  1DC:  		Call  GetCurrentPartnerID   ( *Var0 )
+  1EC:  		If  *Var0  !=  .Partner:Goombario % 1
+  1FC:  			Call  SpeakToPlayer ( 00000001 009E000B 009E0004 00000000 000B008F ) % Mario! I wanna go with you like Goombario gets to! ...
+					Call  EndSpeech     ( 00000001 009E0008 009E0008 00000000 )
+  21C:  		Else
+  224:  			Call  SpeakToPlayer ( 00000001 009E000B 009E0004 00000000 000B008F ) % Mario! I wanna go with you like Goombario gets to! ...
+					Call  EndSpeech     ( 00000001 009E0008 009E0008 00000000 )
+  244:  			Call  DisablePartnerAI  ( 00000000 )
+  254:  			Call  SpeakToNpc    ( .Npc:Partner 00010008 00010001 00000000 00000001 000B0090 ) % You're just a little too young right now, Goombari ...
+  278:  			Call  SpeakToNpc    ( 00000001 009E000F 009E000F 00000000 .Npc:Partner 000B0091 ) % Shut up, Goombario! Stop smiling! I wanna go, too!
+  29C:  			Call  EnablePartnerAI ( )
+  2A8:  		EndIf
+  2B0:  	Case  <  .Story:PostGame
+  2BC:  		Call  GetCurrentPartnerID   ( *Var0 )
+  2CC:  		If  *Var0  !=  .Partner:Goombario % 1
+  2DC:  			Call  SpeakToPlayer ( 00000001 009E000B 009E0001 00000000 000B0092 ) % Everyone in the world is counting on you, huh, Mar ...
+					Call  EndSpeech     ( 00000001 009E000D 009E0003 00000000 )
+  2FC:  		Else
+  304:  			Call  SpeakToPlayer ( 00000001 009E000B 009E0001 00000000 000B0093 ) % Goombario, do you actually do anything? I never he ...
+					Call  EndSpeech     ( 00000001 009E000F 009E000F 00000000 )
+  324:  			Call  DisablePartnerAI  ( 00000000 )
+  334:  			Call  SpeakToNpc    ( .Npc:Partner 00010011 00010011 00000000 00000001 000B0094 ) % Of course you don't hear!! My role is to assist Ma ...
+  358:  			Call  SpeakToNpc    ( 00000001 009E0010 009E0010 00000000 .Npc:Partner 000B0095 ) % Huh...? Really...? You fibber...
+  37C:  			Call  EnablePartnerAI ( )
+  388:  		EndIf
+			Case  >=  .Story:PostGame
+				Call  SpeakToPlayer ( 00000001 009E000B 009E0004 00000000 000B013E ) % Post-game dialogue
+				Call  EndSpeech     ( 00000001 009E000C 009E0002 00000000 )
+				Call  EndSpeech     ( 00000001 009E0010 009E0010 00000000 )
+				Call  EndSpeech     ( 00000001 009E000B 009E0004 00000000 )
+				Call  EndSpeech     ( 00000001 009E000F 009E000F 00000000 )
+  390:  EndSwitch
+  398:  Return
+  3A0:  End
+}
+
+
+
+#new:Script $Script_Hit_Goombaria
+{
+    0:  Call  GetOwnerEncounterTrigger  ( *Var0 )
+   10:  Switch  *Var0
+   1C:  	Case  ==  .EncounterTrigger:Hammer % 4
+				Call  SetNpcAnimation   ( 00000001 009E000A )
+				Wait  12`
+				Call  SetNpcAnimation   ( 00000001 009E0005 )
+  138:  EndSwitch
+	Return
+	End
+}
+
+#new:Script	$CheckGoombariaHit
+{
+		Label 0
+		Call  GetPlayerActionState  ( *Var1 )
+		If  *Var1  ==  .ActionState:Hammer
+			Call  SetSelfEnemyFlagBits  ( 00000002 00000000 )
+		Else
+			Call  SetSelfEnemyFlagBits  ( 00000001 00000001 )
+		EndIf
+		Wait  1`
+		Goto  0
+		Return
+		End
+}
+
+
+
 
 
 
@@ -682,13 +1084,15 @@
   420:  		Else
   428:  			Call  SpeakToPlayer ( .NpcID:Goompapa_03 00A00004 00A00001 00000000 000B006C ) % Goombario, how goes it, son? I can't wait to hear  ...
   448:  		EndIf
-  450:  	Case  >=  .Story:Ch7_StarSpritDeparted % 59
+  450:  	Case  <  .Story:PostGame % 59
   45C:  		Call  GetCurrentPartnerID   ( *Var0 )
   46C:  		If  *Var0  !=  .Partner:Goombario % 1
   47C:  			Call  SpeakToPlayer ( .NpcID:Goompapa_03 00A00004 00A00001 00000000 000B006D ) % It must be pretty gloomy around the castle, huh? I ...
   49C:  		Else
   4A4:  			Call  SpeakToPlayer ( .NpcID:Goompapa_03 00A00004 00A00001 00000000 000B006E ) % Goombario, do your best to help Mario, OK? I'll ma ...
   4C4:  		EndIf
+			Case  >=  .Story:PostGame
+				Call  SpeakToPlayer ( .NpcID:Goompapa_03 00A00004 00A00001 00000000 000B013C ) % Post-game dialogue
   4CC:  EndSwitch
   4D4:  ExecWait  $Script_80248868
   4E0:  If  *VarC  !=  00000000
@@ -1395,6 +1799,7 @@
   154:  Call  InterpNpcYaw  ( 00000002  90`  0` )
   16C:  Call  InterpNpcYaw  ( 00000001  90`  0` )
   184:  Wait  10`
+		Call  SetMusicTrack ( 00000000 .Song:FlowerGateAppears 00000001 00000008 ) %Parakarius theme
   190:  Call  SetNpcAnimation   ( .NpcID:WorldParakarry_13 00040002 )
   1A4:  Call  NpcFlyTo      ( .NpcID:WorldParakarry_13  46`  15`  66`  50`  0` .Easing:Linear )
   1CC:  Call  SetNpcAnimation   ( .NpcID:WorldParakarry_13 00040001 )

@@ -1,8 +1,127 @@
-@	$Script_Main_EnterWalk
+@	$EntryList
 {
-   [10]  Call  SetSpriteShading  ( .Shading:mim_01 )
+	~Vec4f:Entry0 %    0.0    0.0 -530.0  180.0
+	~Vec4f:Entry1 % -530.0    0.0    0.0   90.0
+	~Vec4f:Entry2 %    0.0    0.0  530.0    0.0
+	~Vec4f:Entry3 %  530.0    0.0    0.0  270.0
+	~Vec4f:Entry4
 }
 
+@ $Header
+{
+	[MainScript]  $Script_Main_EnterWalk
+	[EntryList]   $EntryList
+	[EntryCount]  00000005
+	[Background]  80200000
+	[MapTattle]   001900AE
+}
+
+#import SwapToGoombarius.mpat
+
+@	$Script_Main_EnterWalk
+{
+    0:  Set   *GB_WorldLocation  .Location:ForeverForest
+   10:  Call  SetSpriteShading  ( .Shading:mim_01 )
+   20:  Call  SetCamPerspective ( .Cam:Default 00000003  25`  16`  650` )
+   40:  Call  SetCamBGColor     ( .Cam:Default  0`  0`  0` )
+   5C:  Call  SetCamEnabled     ( .Cam:Default .True )
+   70:  Call  SetCamLeadPlayer  ( .Cam:Default .False )
+   84:  Set   *AreaByte[2]  *GB_MIM_CurrentMapID
+   94:  Call  GetMapID  ( *GB_MIM_CurrentMapID )
+   A4:  ExecWait  $Script_802441E0
+		Wait  1`
+		Call  GetEntryID        ( *Var0 )
+		If  *Var0 == ~Entry:Entry4
+			Exec $IHaveaQuestionForGod
+		Else
+			Call  MakeNpcs  ( .True $NpcGroupList_80245258 )
+			ExecWait  $Script_MakeEntities
+			Exec  $Script_80242FC0
+		EndIf
+   D0:  Set   *Var0  $Script_80243170
+   E0:  Exec  EnterWalk
+  104:  Bind  $Script_802431F0 .Trigger:WallHammer ~Collider:o473 00000001 00000000
+  120:  Call  $Function_80240000 ( )
+  12C:  Thread
+  134:  	Label  0
+  140:  	Call  WaitForCam    ( .Cam:Default *Fixed[1.0] )
+  154:  	Call  $Function_80240068 ( )
+  160:  	If  *Var0  <  0000015E
+  170:  		Call  SetCamSpeed   ( .Cam:Default *Fixed[1.0] )
+  184:  	Else
+  18C:  		Call  SetCamSpeed   ( .Cam:Default *Fixed[3.0] )
+  1A0:  	EndIf
+  1A8:  	Goto  0
+  1B4:  EndThread
+  1BC:  Return
+  1C4:  End
+}
+
+
+#new:Script  $IHaveaQuestionForGod
+{
+		Call  DisablePlayerInput    ( .True )
+		Wait  40`
+		Call  SetMusicTrack     ( 00000000 .Song:UnusedFanfare 00000000 00000008 )
+		Call  PlayerMoveTo  ( 260` -230`  70` )
+		Call  PlayerMoveTo  ( 0` 33`  70` )
+		Call  PlayerMoveTo  ( 0` 32`  10` )
+		Wait  16`
+		Call  SpeakToPlayer ( .Npc:Player 00080028 00010002 00000005 $MarioQuestion )
+		Wait  10`
+		Thread
+				Wait  5`
+	   5C:  	Call  SetCamType    ( .Cam:Default 00000006 .True )
+	   74:  	Call  SetCamSpeed   ( .Cam:Default *Fixed[0.30] )
+	   88:  	Call  GetPlayerPos  ( *Var0 *Var1 *Var2 )
+	   B0:  	Call  UseSettingsFrom   ( .Cam:Default *Var0 *Var1 *Var2 )
+	   CC:  	Call  SetPanTarget  ( .Cam:Default *Var0 *Var1 *Var2 )
+	   E8:  	Call  SetCamDistance    ( .Cam:Default  1000` )
+	   FC:  	Call  PanToTarget   ( .Cam:Default 00000000 00000001 )
+	  114:  	Call  WaitForCam    ( .Cam:Default *Fixed[1.0] )
+		EndThread
+		Call  SpeakToPlayer ( .Npc:Player 0008001F 0008001F 00000005 $MarioWhy )
+		Wait 65`
+		Set  *ReturnPipeLock .True
+		Set  *EscapeSequence .False
+		Exec  $NukeBossChecks		
+		Call  $ScriptApi_GivePartner ( .Partner:Goombario -1` )  %Give Goombarius back for post-game
+		Wait  15`
+		ExecWait  $SwapToGoombarius
+		Wait  15`
+		Call  GotoMapSpecial    ( "kmr_20" 00000005 00000004 )  %Go to Mario's house
+		Wait  100`
+		Return
+		End
+}
+
+
+@	$SwapToGoombarius
+{
+			Call  $PartnerSwap    ( 00000001 )
+			Thread
+				Set   *MapVar[0]  00000000
+				Wait  1`
+				Set   *MapVar[0]  00000001
+			EndThread
+			Loop
+				Wait  1`
+				If  *MapVar[0]  ==  00000001
+				BreakLoop
+				EndIf
+			EndLoop
+		Wait  32`
+		Return
+		End
+}
+
+@	$Script_80242FC0
+{
+    0:  Call  SetMusicTrack     ( 00000000 .Song:ForeverForest 00000000 00000008 )
+   1C:  Call  PlayAmbientSounds ( .AmbientSounds:Spooky )
+   2C:  Return
+   34:  End
+}
 
 @	$Script_MakeEntities
 {
@@ -40,4 +159,21 @@
    C0:  Call  DisablePlayerInput    ( .False )
    D0:  Return
    D8:  End
+}
+
+
+#string $MarioQuestion
+{
+[Style Tattle]
+[InputOff]I have a question.....[Pause 15] for God.[BR]
+[Pause 60][End]
+}
+
+
+#string $MarioWhy
+{
+[Style Right]
+[BR]
+[InputOff][Size 28][Shake]WHYYYYYYYYY!!!???[BR]
+[Pause 60][End]
 }

@@ -731,10 +731,37 @@
 	.Status:End
 }
 
+#string $DarkKoopaRelent
+{
+[Style Right]
+[DitherFade percent=80]Is that...? [Pause 10]He's one of us. [BR]
+[Pause 5]Maybe we should relent or...[BR]
+something, dude.
+[Wait][End]
+}
 
 
 @	$Script_TakeTurn_8021D014
 {
+ 	Call  GetCurrentPartnerID   ( *Var0 )
+    If  *Var0  ==  .Partner:Kooper % 9
+		Call	RandInt			( 48` *Var[0] )	
+		If  *Var0 > 24`
+  338:  			Call  UseBattleCamPreset    ( 0000000E )
+  348:  			Call  BattleCamTargetActor  ( .Actor:Self )
+  358:  			Call  MoveBattleCamOver     (  40` )
+				Wait  12`
+   94:  		Call  PlaySoundAtActor  ( .Actor:Self 00000263 )
+   A8:  		Call  GetActorPos   ( .Actor:Self *Var0 *Var1 *Var2 )
+   C4:  		Add   *Var1  0000001E 
+   D4:  		Call  ShowEmote     ( 00000000 .Emote:Question  -45`  30` 00000002 *Var0 *Var1 *Var2  5` )
+  104:  		Wait  25`
+				Call  ActorSpeak        ( $DarkKoopaRelent .Actor:Self 00000001 FFFFFFFF FFFFFFFF ) 
+				Call  UseBattleCamPreset    ( 00000002 )
+				Wait  15`
+				Return
+		EndIf
+    EndIf
     0:  Call  GetBattlePhase    ( *Var0 )
    10:  If  *Var0  ==  00000001
    20:  	Call  SetActorVar   ( .Actor:Self 00000008 00000000 )
@@ -1250,6 +1277,7 @@
   14C:  	Call  SetActorFlagBits  ( .Actor:Self 00000800 .False )
   164:  	Call  SetPartEventBits  ( .Actor:Self 00000001 00001000 .True )
   180:  EndIf
+		Call  SetActorVar   ( .Actor:Self 7` 0` )
 		Call     RandInt     	( 4` *Var7 )
 		Switch  *Var7
 			Case == 1`
@@ -1266,6 +1294,7 @@
   1AC:  Call  UseIdleAnimation  ( .Actor:Self .True )
 		If    *Byte_Settings_Difficulty == 2` %Gamer difficulty
 			Call	$Function_SetLevel	( $BuzzyBeetle 34` )
+			Call  SetActorVar   ( .Actor:Self 7` 1` )
 		EndIf
   1C0:  Return
   1C8:  End
@@ -1386,6 +1415,12 @@
   1F0:  		Call  SetIdleAnimations ( .Actor:Self 00000001 $IdleAnimations_80228AD0 )
   208:  		Call  BindIdle  ( .Actor:Self $Script_Idle_80228D7C )
   21C:  		Call  SetActorFlagBits  ( .Actor:Self 00000400 .False )
+				Call  GetActorVar   ( .Actor:Self 7` *Var5 )
+				If   *Var5 > 0`
+					ExecWait  $Script_TakeTurn_8022AF34
+					Return
+				EndIf
+				Call  SetActorVar   ( .Actor:Self 7` 1` )
   234:  	EndIf
   23C:  	Call  EnableIdleScript  ( .Actor:Self 00000001 )
   250:  	Call  UseIdleAnimation  ( .Actor:Self .True )

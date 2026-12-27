@@ -18,9 +18,9 @@
 #new:Actor $SteelBristle
 {
 % stats
-[Index]        69b
-[Level]        31`b 
-[MaxHP]        21`b
+[Index]        F5b  %Bristle ID
+[Level]        49`b 
+[MaxHP]        16`b
 [Coins]         5`b
 [Flags]       00000000
 [StatusTable] $StatusTable_Bristle 
@@ -85,7 +85,7 @@
 
 #new:DefenseTable $DefenseTable_Bristle
 {
-.Element:Normal 00000009
+.Element:Normal 00000007
 .Element:Fire   00000063
 .Element:Blast  00000063
 .Element:Quake  FFFFFFFF % weakness
@@ -120,6 +120,11 @@
 		EndSwitch
 	% Can't jump, can't hammer!!
 	Call     SetPartEventFlags 	( .Actor:Self 00000002 00010010 )
+		If    *Byte_Settings_Difficulty == 2` %Gamer difficulty
+			Call	$Function_SetLevel	( $SteelBristle 57` )
+		EndIf
+		Call  $Function_SetName_C ( F5 002900D5 )
+		Call  $Function_SetTattle_C ( F5 001C00F4 )	
 	Return
 	End
 }
@@ -255,6 +260,8 @@
 %jump = faster speed of 26
 %delay = slow speed of 8
 
+%I added a 1/3 chance to target the partner instead
+
 #new:Script $Script_TakeTurn_Bristle
 {
 	% Go to player
@@ -324,9 +331,14 @@
 			%this doesn't need to be long since this is the slow move
 			Wait     16`
 	EndSwitch	
-	Call     GetActorPos 	( .Actor:Player *Var[0] *Var[1] *Var[2] )
-	Add      *Var[0]  00000014 
-	Call     SetGoalPos 	( .Actor:Self *Var[0] *Var[1] *Var[2] )
+	Call     RandInt     	( 2` *Var6 )
+	If  *Var6 == 0`
+		Call     SetGoalPos 	( .Actor:Self 320` *Var[1] *Var[2] )
+	Else
+		Call     GetActorPos 	( .Actor:Player *Var[0] *Var[1] *Var[2] )
+		Add      *Var[0]  00000014 
+		Call     SetGoalPos 	( .Actor:Self *Var[0] *Var[1] *Var[2] )
+	EndIf
 	Call	 GetActorVar		( .Actor:Self 00000002 *VarC )
 	Switch *VarC
 		Case == 00000000
@@ -339,12 +351,24 @@
 			Call     SetActorSpeed 	( .Actor:Self *Fixed[18.0] )		
 	EndSwitch
 	Call     RunToGoal   	( .Actor:Self 00000000 .True )
+	If  *Var6 == 0`
+		Call  SetActorPos       ( .Actor:Self -300` *Var1 *Var2 )
+		Wait  10`
+		Call     SetTargetActor   ( .Actor:Self .Actor:Partner )
+		Call     GetActorPos 	( .Actor:Partner *Var[0] *Var[1] *Var[2] )
+		Sub      *Var[0]  00000014 
+		Call     SetGoalPos 	( .Actor:Self *Var[0] *Var[1] *Var[2] )
+		Call     RunToGoal   	( .Actor:Self 00000000 .True )
+	EndIf
 	Call     SetGoalToTarget 	( .Actor:Self )
 	% Damage the sucker
-	Call     EnemyDamageTarget 	( .Actor:Self *Var[0] 00000000 00000000 00000000 00000007 00000020 )
+	Call     EnemyDamageTarget 	( .Actor:Self *Var[0] 00000000 00000000 00000000 11` 00000020 )
 	Call     UseBattleCamPreset 	( 00000002 )
 	Call     PlaySoundAtActor   ( .Actor:Self 0000030F)
 	Wait     00000002
+	If  *Var6 == 0`
+		Goto 	1
+	EndIf
 	% Return home
 	If *Var[B] == .HitResult:Immune
 		Goto 	1

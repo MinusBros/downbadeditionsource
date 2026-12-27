@@ -57,6 +57,7 @@
 		Set   *Byte_Settings_BGM2 1`  %Default to Superstar Saga music
 		Set   *Byte_Settings_BGM3 1`
 		Set   *Byte_Settings_BGM4 1`
+		Set   *Byte_Settings_BGM5 1`
 		Set *ShopState 00000000  %In case you Return Pipe inside a shop
 		ExecWait  $NukeBossChecks  %This is only for retrying boss fights
 		Set  *DidDojoFight  0`    %Fix Master dialogue and music
@@ -188,8 +189,29 @@
    14:  If  *GB_StoryProgress  <  .Story:Epilogue % 60
    24:  	Call  BindNpcInteract   ( .Npc:Self $Script_Interact_Salesman )
    2C:  EndIf
+		If  *GF_BoughtReturnPipe == .False
+			Call	AddCoin ( 0 )
+			Set  *Var2  100`
+			If *Var0 >= *Var2
+				Exec  $SalesmanNotice
+			EndIf
+		EndIf
    68:  Return
    70:  End
+}
+
+
+#new:Script  $SalesmanNotice
+{
+		Loop
+			Call  ShowEmote ( .Npc:PipeSalesman .Emote:Exclamation  1`  60` .True  0`  0`  0`  0` )
+			Wait  60`
+			If  *MapFlag[0C] == .True
+				BreakLoop
+			EndIf
+		EndLoop
+		Return
+		End
 }
 
 #import CountItems.mpat
@@ -202,6 +224,7 @@
 		Call	SpeakToPlayer ( .Npc:Self 00890104 00890101 00000000 $HelloAgain )
 		Return
 	EndIf
+	Set    *MapFlag[0C] .True
 	Call	DisablePlayerInput ( .True )
 	Call	ShowCoinCounter ( .True )
 	If  *GF_BoughtReturnPipe == .False
@@ -217,6 +240,7 @@
 		Set  *Var2  500`
 	EndIf
 	If *Var0 < *Var2 % Not enough money
+		Wait    15`
 		Call	ContinueSpeech ( .Npc:Self 00890106 00890101 00000000 $YoureBroke )
 		Call	ShowCoinCounter ( .False )
 		Call	DisablePlayerInput ( .False )
@@ -662,6 +686,42 @@
 	00000000 00000000 00000000
 }
 
+#new:ShopInventory $ShopInventory_PostGame2
+{
+	.Item:FrightJar      27` 002400A5 % Makes a scary spirit appear and chase some enemies ...
+	.Item:SleepySheep    27` 00240026 % If it works, makes all enemies sleep for a little  ...
+	.Item:POWBlock       22`  002400A4 % Flips shell enemies and inflicts 2 damage points o ...
+	.Item:FireFlower     32` 002400A3 % A flower that burns all enemies with fireballs. At ...
+	.Item:TastyTonic     18`  002400A2 % NEW
+	.Item:HoneySyrup     27` 002400A1 % Sweet honey syrup. Restores 5 FP.
+	.Item:Mushroom       22`  002400A0 % A regular Mushroom. Restores 5 HP.
+	00000000 00000000 00000000
+}
+
+#new:ShopInventory $ShopInventory_PostGame3
+{
+	.Item:FrightJar      29` 002400A5 % Makes a scary spirit appear and chase some enemies ...
+	.Item:SleepySheep    29` 00240026 % If it works, makes all enemies sleep for a little  ...
+	.Item:POWBlock       24`  002400A4 % Flips shell enemies and inflicts 2 damage points o ...
+	.Item:FireFlower     35` 002400A3 % A flower that burns all enemies with fireballs. At ...
+	.Item:TastyTonic     20`  002400A2 % NEW
+	.Item:HoneySyrup     29` 002400A1 % Sweet honey syrup. Restores 5 FP.
+	.Item:Mushroom       25`  002400A0 % A regular Mushroom. Restores 5 HP.
+	00000000 00000000 00000000
+}
+
+#new:ShopInventory $ShopInventory_PostGame4
+{
+	.Item:FrightJar      30` 002400A5 % Makes a scary spirit appear and chase some enemies ...
+	.Item:SleepySheep    30` 00240026 % If it works, makes all enemies sleep for a little  ...
+	.Item:POWBlock       25`  002400A4 % Flips shell enemies and inflicts 2 damage points o ...
+	.Item:FireFlower     36` 002400A3 % A flower that burns all enemies with fireballs. At ...
+	.Item:TastyTonic     20`  002400A2 % NEW
+	.Item:HoneySyrup     30` 002400A1 % Sweet honey syrup. Restores 5 FP.
+	.Item:Mushroom       25`  002400A0 % A regular Mushroom. Restores 5 HP.
+	00000000 00000000 00000000
+}
+
 @	$ShopItemPositions_8024E374
 {
 	~Short:Model:syouhin1 ~Short:Collider:mono1
@@ -690,29 +750,42 @@
 
 %What if we added real time inflation?
 
+%216000 = 1 hour according to .framecounter
+
+
 @	$Script_8024E3A8
 {
-		Switch *GB_StoryProgress
-			Case  <  .Story:Ch0_MetStarSpirits
+		Call    $ReadAddress ( 8010F290 2 *Var1 2BC .False ) %Read play time of file
+		Div  *Var1  60`		%Divide the frame counter
+		Div  *Var1  60`		%Now we divide into minutes
+		Div  *Var1  60`		%And then into hours
+		Switch *Var1
+			Case  <  2`	%Prologue, less than 2 hours
 				Call  MakeShop      ( $ShopItemPositions_8024E374 $ShopInventory_8024E26C $ShopPriceList_8024E2C0 00010000 )
-			Case  <  .Story:Ch1_StarSpritDeparted
+			Case  <  6`	 %After Chapter 1
 				Call  MakeShop      ( $ShopItemPositions_8024E374 $ShopInventory_Ch1 $ShopPriceList_8024E2C0 00010000 )
-			Case  <  .Story:Ch2_StarSpritDeparted
+			Case  <  10` %After Chapter 2
 				Call  MakeShop      ( $ShopItemPositions_8024E374 $ShopInventory_Ch2 $ShopPriceList_8024E2C0 00010000 )
-			Case  <  .Story:Ch3_StarSpiritRescued
+			Case  <  14` %After Chapter 3
 				Call  MakeShop      ( $ShopItemPositions_8024E374 $ShopInventory_Ch3 $ShopPriceList_8024E2C0 00010000 )
-			Case  <  .Story:Ch4_StarSpritDeparted
+			Case  <  18` %After Chapter 4
 				Call  MakeShop      ( $ShopItemPositions_8024E374 $ShopInventory_Ch4 $ShopPriceList_8024E2C0 00010000 )
-			Case  <  .Story:Ch5_StarSpritDeparted
+			Case  <  22` %After Chapter 5
 				Call  MakeShop      ( $ShopItemPositions_8024E374 $ShopInventory_Ch5 $ShopPriceList_8024E2C0 00010000 )
-			Case  <  .Story:Ch6_StarSpiritRescued
+			Case  <  26` %After Chapter 6
 				Call  MakeShop      ( $ShopItemPositions_8024E374 $ShopInventory_Ch6 $ShopPriceList_8024E2C0 00010000 )
-			Case  <  .Story:Ch7_StarSpritDeparted
+			Case  <  30` %After Chapter 7
 				Call  MakeShop      ( $ShopItemPositions_8024E374 $ShopInventory_Ch7 $ShopPriceList_8024E2C0 00010000 )
-			Case  <  .Story:PostGame
+			Case  <  34` %After Chapter 8
 				Call  MakeShop      ( $ShopItemPositions_8024E374 $ShopInventory_Ch8 $ShopPriceList_8024E2C0 00010000 )
-			Case  >= .Story:PostGame
+			Case  <  38` %Post-game
 				Call  MakeShop      ( $ShopItemPositions_8024E374 $ShopInventory_PostGame $ShopPriceList_8024E2C0 00010000 )
+			Case  <  42`
+				Call  MakeShop      ( $ShopItemPositions_8024E374 $ShopInventory_PostGame2 $ShopPriceList_8024E2C0 00010000 )
+			Case  <  46`
+				Call  MakeShop      ( $ShopItemPositions_8024E374 $ShopInventory_PostGame3 $ShopPriceList_8024E2C0 00010000 )
+			Case  >  50`
+				Call  MakeShop      ( $ShopItemPositions_8024E374 $ShopInventory_PostGame4 $ShopPriceList_8024E2C0 00010000 )
 		EndSwitch
     0:  Switch  *GB_StoryProgress
 			Case  .Story:Ch7_StarSpritDeparted  to  .Story:Ch8_ReachedPeachsCastle
@@ -1417,6 +1490,7 @@
 								Call  SetMessageValue   ( *PiecesofHeart 5 )
 								Call  ShowMessageAtScreenPos    ( 001F00E9  160`  40` ) %You now have X pieces of heart
 							EndIf
+							ExecWait  $ProblemSolved
 				Return
 			EndIf
 		EndIf
@@ -1765,7 +1839,7 @@
 		EndIf
 		%Move this script up here and don't bother with the choice dialogue
    E0:  If  *GB_MAC00_DojoRank  >  00000004	
-   F0:  	Call  ContinueSpeech        ( 00000003 00A20009 00A20002 00000000 00020043 ) % Cough cough... Mario, you have already proven your ...
+			Call  SpeakToPlayer ( 00000003 00A20009 00A20002 00000000 00020043 )  % Cough cough... Mario, you have already proven your ...  
   110:  	Call  DisablePlayerInput    ( .False )
   120:  	Return
   128:  EndIf

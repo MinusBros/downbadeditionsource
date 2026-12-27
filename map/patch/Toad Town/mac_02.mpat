@@ -146,7 +146,7 @@
 	If  *GF_MAC02_Item_OddKey == .True
 		Call  GetPlayerPos  ( *Var0 *Var1 *Var2 )
 		If  *Var0  >  -400`
-			Wait  8`
+			Wait  40`
 			Call  WaitForPlayerInputEnabled ( )		%This is a better method
 			Call  DisablePlayerInput        ( .True )
 			Wait  8`
@@ -194,6 +194,74 @@
 }
 
 
+%Toad Kid near entrance
+@	$Script_Interact_8024C29C
+{
+    0:  Switch  *GB_StoryProgress
+    C:  	Case  <  .Story:Ch2_StarSpritDeparted % FFFFFFCB
+   18:  		Set   *Var0  00040064
+   28:  	Case  <  .Story:Ch3_StarSpiritRescued % FFFFFFF1
+   34:  		Set   *Var0  00040065
+   44:  	Case  <  .Story:Ch4_StarSpritDeparted % 7
+   50:  		Set   *Var0  00040066
+   60:  	Case  <  .Story:Ch5_StarSpritDeparted % 27
+   6C:  		Set   *Var0  00040067
+   7C:  	Case  <  .Story:Ch6_StarSpiritRescued % 39
+   88:  		Set   *Var0  00040068
+   98:  	Case  <  .Story:Ch7_StarSpritDeparted % 59
+   A4:  		Set   *Var0  00040069
+   B4:  	Case  <  .Story:PostGame
+   C0:  		Set   *Var0  0004006A
+   B4:  	Case  <  .Story:Epilogue % 60
+   C0:  		Set   *Var0  000400B3
+   D0:  EndSwitch
+   D8:  Call  SpeakToPlayer ( .NpcID:ToadKid_06 00860304 00860301 00000000 *Var0 ) % variable string ID
+   F8:  Return
+  100:  End
+}
+
+
+
+
+%Green Toad near Blue House
+@	$Script_Interact_8024C0B4
+{
+    0:  Switch  *GB_StoryProgress
+    C:  	Case  <  .Story:Ch2_StarSpritDeparted % FFFFFFCB
+   18:  		If  *GF_MAC03_BombedRock  ==  .False
+   28:  			Set   *Var0  00040057
+   38:  		Else
+   40:  			Set   *Var0  00040058
+   50:  		EndIf
+   58:  	Case  <  .Story:Ch3_StarSpiritRescued % FFFFFFF1
+   64:  		Set   *Var0  00040059
+   74:  	Case  <  .Story:Ch3_StarSpritDeparted % FFFFFFF3
+   80:  		Set   *Var0  0004005A
+   90:  	Case  <  .Story:Ch4_GotTayceTsCake % FFFFFFFD
+   9C:  		Set   *Var0  0004005B
+   AC:  	Case  <  .Story:Ch4_StarSpritDeparted % 7
+   B8:  		Set   *Var0  0004005C
+   C8:  	Case  <  .Story:Ch5_DefeatedFuzzipede % A
+   D4:  		Set   *Var0  0004005D
+   E4:  	Case  <  .Story:Ch5_StarSpritDeparted % 27
+   F0:  		Set   *Var0  0004005E
+  100:  	Case  <  .Story:Ch6_ArrivedAtFlowerFields % 2B
+  10C:  		Set   *Var0  0004005F
+  11C:  	Case  <  .Story:Ch6_StarSpiritRescued % 39
+  128:  		Set   *Var0  00040060
+  138:  	Case  <  .Story:Ch7_InvitedToStarbornValley % 3D
+  144:  		Set   *Var0  00040061
+  154:  	Case  <  .Story:Ch7_StarSpritDeparted % 59
+  160:  		Set   *Var0  00040062
+  170:  	Case  <  .Story:PostGame
+  17C:  		Set   *Var0  00040063
+  170:  	Case  <  .Story:Epilogue % 60
+  17C:  		Set   *Var0  000400BA	%Post-game dialogue
+  18C:  EndSwitch
+  194:  Call  SpeakToPlayer ( .NpcID:Toad_05 00830104 00830101 00000000 *Var0 ) % variable string ID
+  1B4:  Return
+  1BC:  End
+}
 
 
 @	$Script_Init_8024C090
@@ -201,15 +269,30 @@
 		If  *GB_StoryProgress  ==  .Story:PostGame
 			Call  SetNpcPos ( .Npc:Self  0`  -1000`  0` )		%Mai T. is in Doki Doki Castle now, so remove her from the map
 		EndIf
+		
+			If  *GB_StoryProgress >= .Story:Ch3_StarSpritDeparted
+				If  *MaiTSapSoupTutorial == .False
+					Set  *MapFlag[0D] .True
+					Exec $MaiTProblem
+				EndIf
+			EndIf
+		
+			If  *GB_StoryProgress >= .Story:Ch6_ReturnedToToadTown
+				If  *MaiTDayzeeTearTutorial == .False
+					Set  *MapFlag[0D] .True
+					Exec $MaiTProblem
+				EndIf
+			EndIf
     0:  Call  BindNpcInteract   ( .Npc:Self $Script_Interact_8024BE98 )
    14:  Return
    1C:  End
 }
 
-%Mai T.
+%Mai T. She's gone in post-game
 
 @	$Script_Interact_8024BE98
 {
+		Set  *MapFlag[0D] .False
 		If    *CathyHasCookedBefore == .True
 			If  *MaiTFangirlMoment == .False
 				Set  *MaiTFangirlMoment .True
@@ -255,13 +338,193 @@
   1B0:  		Set   *Var0  00040056
   1C0:  EndSwitch
   1C8:  Call  SpeakToPlayer ( .NpcID:ThreeSisters_04 00840504 00840501 00000000 *Var0 ) % variable string ID
+  
+%Mai T will offer Dayzee Tears and Sap Soup for Mario since they're pretty rare enemy drops and will make recipe-making easier
+		Switch  *GB_StoryProgress
+			Case  <  .Story:Ch3_StarSpritDeparted
+			Case  <  .Story:Ch6_ReturnedToToadTown
+				ExecWait $MaiTIngredientTutorial
+				Call  SpeakToPlayer ( .NpcID:ThreeSisters_04 00840504 00840501 00000000 $MaiTOffer )
+				Call	ShowCoinCounter ( .True )
+				Call  ShowChoice    ( $SapSoupSelection )
+				Switch  *Var0
+					Case == 0`
+						Set  *Var5  .Item:SapSoup
+						ExecWait $MaiTShop
+					Case == 1`
+						Call     ContinueSpeech ( .NpcID:ThreeSisters_04 00840504 00840501 00000000 $MaiTBye )
+				EndSwitch
+			Case  <  .Story:Epilogue
+				ExecWait $MaiTIngredientTutorial
+				Call  SpeakToPlayer ( .NpcID:ThreeSisters_04 00840504 00840501 00000000 $MaiTOffer )
+				Call	ShowCoinCounter ( .False )
+				Call  ShowChoice    ( $DayzeeTearSelection )
+				Switch  *Var0
+					Case == 0`
+						Set  *Var5  .Item:SapSoup
+						ExecWait $MaiTShop
+					Case == 1`
+						Set  *Var5  .Item:DayzeeTear
+						ExecWait $MaiTShop
+					Case == 2`
+						Call     ContinueSpeech ( .NpcID:ThreeSisters_04 00840504 00840501 00000000 $MaiTBye )
+				EndSwitch
+		EndSwitch
   1E8:  Return
   1F0:  End
 }
 
+#new:Script  $MaiTProblem
+{
+		Loop
+			Call  ShowEmote ( .NpcID:ThreeSisters_04 .Emote:Exclamation  1`  60` .True  0`  0`  0`  0` )
+			Wait  60`
+			If  *MapFlag[0D] == .False
+				BreakLoop
+			EndIf
+		EndLoop
+		Return
+		End
+}
+
+#new:Script  $MaiTShop
+{
+							Call	AddCoin ( 0 )
+							If *Var0 < 20`	%Not enough money
+								Wait  1`
+							EndIf
+							Call  $Function_CountItems
+							If *Var0 == .False %(Max inventory)
+								Call     ContinueSpeech ( .NpcID:ThreeSisters_04 00840504 00840501 00000000 $MaiTBye )	
+								Call	ShowCoinCounter ( .False )
+								Call	DisablePlayerInput ( .False )
+								Return
+							EndIf
+		Call     ContinueSpeech ( .NpcID:ThreeSisters_04 00840504 00840501 00000000 $MaiTHereYouGo )
+		Call	AddCoin ( -20` )
+		Call	ShowCoinCounter ( .False )
+		Call	ShowGotItem ( *Var5 .True 00000000 )
+		Call  AddItem   ( *Var5 0 )		
+		Return
+		End
+}
 
 
+#new:Script  $MaiTIngredientTutorial
+{
+	If  *MaiTHasIngredients == .False
+		Call  SpeakToPlayer ( .NpcID:ThreeSisters_04 00840504 00840501 00000000 $MaiTHasIngredients )
+		Set  *MaiTHasIngredients .True
+	EndIf
+	If  *GB_StoryProgress >= .Story:Ch3_StarSpritDeparted
+		If  *MaiTSapSoupTutorial == .False
+			Set  *MaiTSapSoupTutorial .True
+			Call  SpeakToPlayer ( .NpcID:ThreeSisters_04 00840504 00840501 00000000 $MaiTSapSoupTutorial )
+		EndIf
+	EndIf
+	If  *GB_StoryProgress >= .Story:Ch6_ReturnedToToadTown
+		If  *MaiTDayzeeTearTutorial == .False
+			Set  *MaiTDayzeeTearTutorial .True
+			Call  SpeakToPlayer ( .NpcID:ThreeSisters_04 00840504 00840501 00000000 $MaiTDayzeeTearTutorial )
+		EndIf
+	EndIf
+	Return
+	End
+}
 
+
+#string $MaiTHasIngredients
+{
+[Style Right]
+That reminds me, Mario-san.[BR]
+[Pause 8]I have some ingredients that might[BR]
+help you bake with Cathy.[BR]
+[Pause 5][Wave]You wanna hear?[/fx][BR]
+[Wait][Next]
+Oh what am I saying?[BR]
+[Wave]Of course you do. [HEART][/fx][BR]
+[Wait][End]
+}
+
+#string $MaiTSapSoupTutorial
+{
+[Style Right]
+So you know those [SaveColor][Color:25]Plant Gangs[RestoreColor]?[BR]
+[Pause 10]They have a rare chance of giving[BR]
+you some[ItemIcon itemID=0x177][SaveColor][Color:22]     Sap Soup[RestoreColor] when you beat[BR]
+them.[BR]
+[Wait][Next]
+It's not that tasty on its own,[BR]
+[Pause 3]which is why I wanna see you bake[BR]
+something sweet out of it with Cathy[BR]
+when you get the chance, okie?[BR]
+[Wait][End]
+}
+
+
+#string $MaiTDayzeeTearTutorial
+{
+[Style Right]
+Mario-san, you know all about[BR]
+Dayzees, don't ya?[BR]
+[Pause 10]Well, much like Plant Gangs, they[BR]
+also have something they can drop.[BR]
+[Wait][Next]
+Dayzees have a chance to drop a[BR]
+[SaveColor][Color:01]Dayzee Tear[RestoreColor]. [ItemIcon itemID=0x18A][BR][BR]
+[Wait][Next]
+If you cook it on its own, it can[BR]
+make some delicious syrup with[BR]
+rejuvenating properties.[BR]
+[Wait][Next]
+You can also cook it with a[BR]
+Mushroom or Egg if you'd like.[BR]
+[Wait][End]
+}
+
+
+#string  $MaiTOffer
+{
+[Style Right]
+Want some ingredients, Mario-san?[BR]
+[Yield][End]
+}
+
+
+#string  $SapSoupSelection
+{
+	[Style Choice pos=110,90 size=115,46]
+	[StartChoice]
+	[Option 0]Sap Soup[BR]
+	[Option 1]Piss off[BR]
+	[EndChoice cancel=1][End]
+}
+
+#string  $DayzeeTearSelection
+{
+	[Style Choice pos=107,90 size=124,66]
+	[StartChoice]
+	[Option 0]Sap Soup[BR]
+	[Option 1]Dayzee Tear[BR]
+	[Option 2]Piss off[BR]
+	[EndChoice cancel=2][End]
+}
+
+
+#string $MaiTHereYouGo
+{
+[Next]
+OK! Here you go![BR]
+That'll be 20 coins![BR]
+[Wait][End]
+}
+
+#string $MaiTBye
+{
+[Next]
+OK! I'll be here![BR]
+[Wait][End]
+}
 
 %Roshambo Toad
 @	$Script_Interact_8024BA9C
@@ -306,7 +569,7 @@
   1EC:  	Case  <  .Story:PostGame % 60
   1F8:  		Set   *Var0  00040049
   1EC:  	Case  <  .Story:Epilogue % 60
-  1F8:  		Set   *Var0  00040049		%Post-game dialogue
+  1F8:  		Set   *Var0  000400B5		%Post-game dialogue
   208:  EndSwitch
   210:  Call  SpeakToPlayer ( .NpcID:Toad_03 00830A04 00830A01 00000000 *Var0 ) % variable string ID
   230:  Return
@@ -458,6 +721,9 @@
 			Set  *Var1 00650505
 		EndIf
     0:  Switch  *GB_StoryProgress
+			Case  <  .Story:Ch1_StarSpritDeparted
+				Call  SpeakToPlayer ( .NpcID:Toad_08 *Var1 00650501 00000000 $NagitoadEarly )	%Nagitoad is the only NPC to react to the LZS glitch
+				Return
     C:  	Case  <  .Story:Ch2_StarSpritDeparted % FFFFFFCB
    18:  		If  *GF_MAC03_BombedRock  ==  .False
    28:  			Set   *Var0  00040078
@@ -487,7 +753,7 @@
 			Case  <  .Story:PostGame
 				Set   *Var0  00040084
   170:  	Case  <  .Story:Epilogue % 60
-  17C:  		Set   *Var0  00040084		%Post-game dialogue
+  17C:  		Set   *Var0  $NagitoadPostGame		%Post-game dialogue
   18C:  EndSwitch
   194:  Call  SpeakToPlayer ( .NpcID:Toad_08 *Var1 00650501 00000000 *Var0 ) % Randomize talking animation too
   1B4:  Return
@@ -507,6 +773,31 @@
 		EndLoop
 		Return
 		End
+}
+
+
+
+#new:String $NagitoadEarly
+{
+[Style Right]
+Woooow! Hehehe![BR]
+[Pause 5]You must have been really eager to[BR]
+meet up with me, is that not right,[BR]
+mustache freak?[BR]
+[Wait][Next]
+You're not even supposed to be over[BR]
+here this early.[BR]
+[Pause 10]I guess that gives you a unique talent:[BR]
+[Pause 3][SaveColor][Color:1E][Wave]The Ultimate Speedrunner![/fx][RestoreColor][BR]
+[Wait][Next]
+Hmmm, but you should really consider[BR]
+treading back on the path of your[BR]
+true story, my friend.[BR]
+[Pause 10]Don't wanna break your save.[BR]
+[Wait][Next]
+[Shake]You'll fall into a grave amount of[BR]
+despair! Wahahaha![BR]
+[Wait][End]
 }
 
 
@@ -640,6 +931,7 @@
 		End
 }
 
+#import KeyItemPopUp.mpat
 
 
 @	$Script_Interact_8024C800
@@ -668,17 +960,18 @@
 						Call  SpeakToPlayer ( .NpcID:Bubulb_02 00990003 00990002 00000000 0004009B )	
 						Wait  1`
 					Else
-						Wait  10`
+						Wait  5`
 				  130:  Set   *Var0  $???_HotDog
 				  140:  Set   *Var1  00000000
-						ExecWait  $AskForHotDog
+						ExecWait  $Script_CheckForItem
 						Switch  *Var0
 							Case  ==  00000000
-							Case  ==  FFFFFFFF
 								Call  SpeakToPlayer ( .NpcID:Bubulb_02 00990003 00990002 00000000 000400A1 )
 								Call  SpeakToPlayer ( .NpcID:Bubulb_02 00990003 00990002 00000000 0004009C )
 								Return
-							Case  ==  00000196
+							Case  ==  FFFFFFFF
+							CaseOR  ==  .Item:HotDog
+							CaseOR  ==  .Item:HottestDog
 								Call  SpeakToPlayer ( .NpcID:Bubulb_02 00990003 00990002 00000000 0004009D )
 								Call  SetPlayerAnimation    ( 00060005 )
 								Wait  15`
@@ -700,7 +993,9 @@
 								Call  SetNpcDecoration  ( .Npc:Self 00000000 FFFFFFFF )
 								ExecWait  $ProblemSolved
 								Return
+							EndCaseGroup
 						EndSwitch
+						Wait  5`
 						Call  SpeakToPlayer ( .NpcID:Bubulb_02 00990003 00990002 00000000 0004009C )
 					EndIf
 					Return
@@ -722,7 +1017,7 @@
   214:  		Case  <  .Story:PostGame % 60
   220:  			Set   *Var0  0004008E
   214:  		Case  <  .Story:Epilogue % 60
-  220:  			Set   *Var0  0004008E		%Post-game dialogue
+  220:  			Set   *Var0  000400BB		%Post-game dialogue
   248:  	EndSwitch
   250:  	Call  SpeakToPlayer ( .NpcID:Bubulb_02 00990003 00990002 00000000 *Var0 ) % variable string ID
   270:  EndIf
@@ -735,7 +1030,9 @@
 
 #new:Unknown $???_HotDog
 {
-	.Item:HotDog 00000000
+	.Item:HotDog 
+	.Item:HottestDog 
+	00000000
 }
 
 #new:Script $AskForHotDog
@@ -757,7 +1054,7 @@
 							Call	ShowCoinCounter ( .True )	
 							Call	AddCoin ( 0 )
 							Set  *Var2  10`
-							If *Var0 < *Var2	%Not enough money, but he's nice he gives one anyway
+							If *Var0 < *Var2	%Not enough money, but he's nice, so he gives one anyway
 								Call  SpeakToPlayer ( .NpcID:Bubulb_02 00990003 00990002 00000000 000400B6 )
 								Goto  GiveItem
 								Return
@@ -1149,39 +1446,42 @@
 	*GF_MAC02_DiscoveredRecipe_48 *GF_MAC02_DiscoveredRecipe_49 *GF_MAC02_DiscoveredRecipe_4A *GF_MAC02_DiscoveredRecipe_4B     %75 total
 	*GF_MAC02_DiscoveredRecipe_4C *GF_MAC02_DiscoveredRecipe_4D *GF_MAC02_DiscoveredRecipe_4E *GF_MAC02_DiscoveredRecipe_4F
 	*GF_MAC02_DiscoveredRecipe_50 *GF_MAC02_DiscoveredRecipe_51 *GF_MAC02_DiscoveredRecipe_52 *GF_MAC02_DiscoveredRecipe_53  %83 recipes 
-	*GF_MAC02_DiscoveredRecipe_54 *GF_MAC02_DiscoveredRecipe_55 *GF_MAC02_DiscoveredRecipe_56 *GF_MAC02_DiscoveredRecipe_57
-	*GF_MAC02_DiscoveredRecipe_58  %88 recipes
-	00000000
+	*GF_MAC02_DiscoveredRecipe_54 *GF_MAC02_DiscoveredRecipe_55 *GF_MAC02_DiscoveredRecipe_56 *GF_MAC02_DiscoveredRecipe_57  %87 recipes
+	*GF_MAC02_DiscoveredRecipe_58 *GF_MAC02_DiscoveredRecipe_59 *GF_MAC02_DiscoveredRecipe_5A *GF_MAC02_DiscoveredRecipe_5B  %91 recipes
+	*GF_MAC02_DiscoveredRecipe_5C *GF_MAC02_DiscoveredRecipe_5D *GF_MAC02_DiscoveredRecipe_5E *GF_MAC02_DiscoveredRecipe_5F  %95 recipes
+	*GF_MAC02_DiscoveredRecipe_60 *GF_MAC02_DiscoveredRecipe_61 00000000
 }
 
-%Current recipes: 88
+%Current recipes: 97
 
-@	$RecipesDiscovedIDs  %51 original recipes
+
+@	$RecipesDiscovedIDs  
 {
 	.Item:FriedShroom .Item:HotShroom .Item:SpicySoup .Item:NuttyCake
-	.Item:SuperSoda   .Item:KoopaTea  .Item:Cake      .Item:FriedEgg
-	.Item:Spaghetti   .Item:TastyTonic .Item:HoneyShroom .Item:MapleShroom
-	.Item:HoneySuper  .Item:MapleSuper .Item:ApplePie  .Item:BigCookie
-	.Item:EggMissile  .Item:FirePop    .Item:ElectroPop  .Item:HoneyCandy
-	.Item:LemonCandy  .Item:LimeCandy  .Item:KookyCookie .Item:Koopasta
-	.Item:ShroomCake  .Item:ThunderRage .Item:VoltShroom .Item:BlandMeal
-	.Item:YummyMeal   .Item:BoiledEgg   .Item:CocoPop    .Item:DizzyDial
-    .Item:DeluxeFeast .Item:FireFlower  .Item:SpecialShake .Item:HealthyJuice
-	.Item:SweetShroom .Item:StrangeCake .Item:YoshiCookie  .Item:SleepySheep
-	.Item:SnowmanDoll .Item:PotatoSalad .Item:FrozenFries .Item:ShroomSteak 
-	.Item:JellyShroom1 .Item:JellySuper   .Item:HoneyUltra .Item:MapleUltra  
-	.Item:JellyUltra  .Item:JellyPop    .Item:Mistake							%51 recipes
-	% NEW %
-	.Item:StarCake .Item:SuperShroomCake .Item:UltraShroomCake .Item:HealthySalad 	
-	.Item:CathTea  .Item:DayzeeSyrup     .Item:CoconutBomb     .Item:ChocoCake
-	.Item:HottestDog .Item:OmeletteMeal  .Item:RoastHorsetail  .Item:RoastBump
-	.Item:VolcanoShroom  .Item:InkySauce  .Item:InkPasta     .Item:SpicyPasta      
-	.Item:PeachSyrup     .Item:FruitParfait .Item:FreshJuice .Item:KoopaBun			%20 recipes here, so 71
-	.Item:LoveEgg .Item:Hamburger .Item:LoveNoodles .Item:SpaceFood					%4 more, so 75
-	.Item:TrialStew  .Item:MangoDelight .Item:SnowBunny .Item:CathyLunch
-	.Item:CathyDinner .Item:SkyJuice .Item:BooTea   .Item:ShroomCrepe   	%83 recipes
-	.Item:WeedBrownie .Item:FruitPunch .Item:HighMiracle .Item:SpeedySoup   %87 recipes
-	.Item:HighMaxCake	%88 recipes
+	.Item:SuperSoda   .Item:KoopaTea  .Item:RoastHorsetail .Item:Cake   
+	.Item:FriedEgg .Item:RoastBump .Item:PeachSyrup .Item:Spaghetti   
+	.Item:TastyTonic .Item:CathTea .Item:BooTea .Item:Hamburger 
+	.Item:SkyJuice  .Item:GoldenMeal .Item:SpaceFood .Item:HoneyShroom  
+	.Item:MapleShroom  .Item:HoneySuper  .Item:MapleSuper .Item:ApplePie  
+	.Item:FruitParfait .Item:HottestDog .Item:VolcanoShroom .Item:BigCookie   
+	.Item:EggMissile .Item:FirePop   .Item:ElectroPop  .Item:HoneyCandy   
+	.Item:LemonCandy .Item:LimeCandy  .Item:SapDango .Item:IciclePop 
+	.Item:SnowBunny  .Item:CandyCane .Item:ShavedIce .Item:HeartfulCake 
+	.Item:KookyCookie .Item:HealthySalad .Item:OmeletteMeal .Item:Koopasta 
+	.Item:InkySauce .Item:InkPasta .Item:SpicyPasta   .Item:ShroomCake 
+	.Item:OddDinner .Item:ThunderRage  .Item:VoltShroom .Item:SuperShroomCake 
+	.Item:BlandMeal .Item:CathyLunch .Item:YummyMeal  .Item:CathyDinner  
+	.Item:LoveNoodles .Item:LoveEgg  .Item:BoiledEgg   .Item:KoopaBun 
+	.Item:MangoDelight .Item:LovePudding .Item:CocoPop  .Item:CoconutBomb 
+	.Item:DizzyDial .Item:ChocoCake .Item:DeluxeFeast  .Item:FireFlower  
+	.Item:SpecialShake .Item:HealthyJuice .Item:FruitPunch .Item:SweetShroom
+	.Item:StrangeCake .Item:WeedBrownie .Item:YoshiCookie   .Item:SleepySheep 
+	.Item:FreshJuice .Item:DayzeeSyrup .Item:SnowmanDoll .Item:StarCake 
+	.Item:MeteorMeal .Item:PotatoSalad .Item:FrozenFries  .Item:ShroomSteak
+	.Item:UltraShroomCake .Item:ShroomCrepe .Item:JellyShroom1  .Item:JellySuper  
+	.Item:HoneyUltra .Item:MapleUltra .Item:JellyUltra   .Item:JellyPop 
+	.Item:SpeedySoup  .Item:HighMiracle .Item:HighMaxCake   .Item:TrialStew   
+	.Item:Mistake						
 	00000000
 }
 
@@ -1271,8 +1571,8 @@
 .Item:DriedFruit .Item:StrangeLeaf .Item:FireFlower
 .Item:CakeMix .Item:FireFlower .Item:FirePop
 .Item:Egg FFFFFFFF .Item:FriedEgg
-.Item:DriedShroom FFFFFFFF .Item:FriedShroom
 .Item:Mushroom FFFFFFFF .Item:FriedShroom
+.Item:DriedShroom FFFFFFFF .Item:FriedShroom
 .Item:SuperShroom FFFFFFFF .Item:FriedShroom
 .Item:DriedShroom .Item:Mushroom .Item:FriedShroom
 .Item:DriedShroom .Item:FireFlower .Item:FriedShroom
@@ -1300,9 +1600,7 @@
 .Item:LifeShroom .Item:JamminJelly .Item:JellySuper
 .Item:VoltShroom .Item:JamminJelly .Item:JellySuper
 .Item:UltraShroom .Item:JamminJelly .Item:JellyUltra
-.Item:CakeMix .Item:KoopaLeaf .Item:KookyCookie
 .Item:CakeMix .Item:StinkyHerb .Item:KookyCookie
-.Item:CakeMix .Item:MapleSyrup .Item:KookyCookie
 .Item:KoopaLeaf .Item:DriedPasta .Item:Koopasta
 .Item:KoopaLeaf FFFFFFFF .Item:KoopaTea
 .Item:Lemon .Item:CakeMix .Item:LemonCandy
@@ -1437,7 +1735,9 @@
 %New Stuff%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 .Item:BooLeaf		FFFFFFFF 			.Item:BooTea			%Boo Tea
-.Item:FriedShroom .Item:SpicySoup       .Item:CathyLunch		%Cathy Lunch
+.Item:CakeMix .Item:KoopaLeaf .Item:CandyCane					%Candy Cane
+.Item:FriedShroom .Item:SlimyShroom       .Item:CathyLunch	    %Cathy Lunch
+.Item:FriedShroom .Item:SpicySoup       .Item:CathyLunch		
 .Item:FriedShroom .Item:FriedEgg 		.Item:CathyLunch
 .Item:FriedShroom .Item:HealthySalad 		.Item:CathyLunch
 .Item:FriedShroom .Item:LifeShroom 		.Item:CathyLunch
@@ -1447,6 +1747,7 @@
 .Item:FriedShroom .Item:VoltShroom 		.Item:CathyLunch
 .Item:Spaghetti .Item:HealthySalad .Item:CathyLunch
 .Item:SuperShroom .Item:Horsetail   .Item:CathyLunch
+.Item:FriedShroom .Item:GoldenMeal  .Item:CathyLunch
 .Item:FriedShroom .Item:Hamburger   .Item:CathyDinner 			%Cathy Dinner
 .Item:FriedShroom .Item:InkySauce  .Item:CathyDinner
 .Item:FriedShroom .Item:Spaghetti  .Item:CathyDinner
@@ -1478,6 +1779,10 @@
 .Item:Melon     .Item:PeachyPeach  .Item:FruitParfait
 .Item:Melon     .Item:KeelMango    .Item:FruitParfait
 .Item:Melon		.Item:Coconut		.Item:FruitPunch		%Fruit Punch
+.Item:GoldBar   FFFFFFFF		.Item:GoldenMeal		%Golden Meal
+.Item:GoldBarX3  FFFFFFFF		.Item:GoldenMeal
+.Item:GoldBar   .Item:Egg		.Item:GoldenMeal		
+.Item:GoldBarX3  .Item:Egg		.Item:GoldenMeal
 .Item:PowerSteak FFFFFFFF  		.Item:Hamburger   	 	%Hamburger
 .Item:Horsetail .Item:KoopaLeaf .Item:HealthySalad 		 %Healthy Salad
 .Item:GoldenLeaf .Item:KoopaLeaf .Item:HealthySalad
@@ -1485,9 +1790,14 @@
 .Item:StrangeLeaf .Item:KoopaLeaf .Item:HealthySalad
 .Item:StrangeLeaf .Item:Horsetail .Item:HealthySalad
 .Item:StinkyHerb .Item:Horsetail .Item:HealthySalad
-.Item:HighMaxShroom .Item:CakeMix	.Item:HighMaxCake
+.Item:RuinPowder .Item:CakeMix   .Item:HeartfulCake		%Heartful Cake
+.Item:RuinPowder .Item:PeachyPeach .Item:HeartfulCake
+.Item:RuinPowder .Item:ShroomCake  .Item:HeartfulCake
+.Item:RuinPowder .Item:ChocoCake  .Item:HeartfulCake
+.Item:HighMaxShroom .Item:CakeMix	.Item:HighMaxCake		%High Max Cake
 .Item:HighMaxShroom .Item:MiracleJelly .Item:HighMiracle 		%High Miracle
 .Item:HotSauce .Item:HotDog .Item:HottestDog		%Hottest Dog
+.Item:HoneySyrup .Item:SnowmanDoll		.Item:IciclePop		%Icicle Pop
 .Item:HotSauce .Item:TastyTonic    .Item:InkySauce 		%Inky Sauce
 .Item:HotSauce .Item:KoopaTea    .Item:InkySauce         
 .Item:HotSauce .Item:SuperSoda   .Item:InkySauce 
@@ -1502,6 +1812,8 @@
 .Item:InkySauce .Item:Spaghetti     .Item:InkPasta
 .Item:InkySauce .Item:Koopasta     .Item:InkPasta 
 .Item:KoopaLeaf .Item:KeelMango    .Item:KoopaBun 	  %Koopa Bun
+.Item:KoopaLeaf .Item:PowerSteak   .Item:KoopaPilaf		%Koopa Pilaf
+.Item:KoopaLeaf .Item:HotSauce    .Item:KoopaPilaf
 .Item:Egg       .Item:RuinPowder    .Item:LoveEgg		%Love Egg
 .Item:Egg       .Item:ShootingStar  .Item:LoveEgg   
 .Item:BoiledEgg .Item:ShootingStar  .Item:LoveEgg
@@ -1510,15 +1822,49 @@
 .Item:DriedPasta .Item:ShootingStar .Item:LoveNoodles
 .Item:DriedPasta .Item:BigStarPoint .Item:LoveNoodles 
 .Item:Spaghetti  .Item:RuinPowder   .Item:LoveNoodles
+.Item:MangoDelight .Item:Egg 		.Item:LovePudding  %Love Pudding
+.Item:MangoDelight .Item:LoveEgg	.Item:LovePudding
+.Item:MangoDelight .Item:CocoaBean	.Item:LovePudding
+.Item:MangoDelight .Item:ShootingStar	.Item:LovePudding
+.Item:MangoDelight .Item:RuinPowder	  .Item:LovePudding
 .Item:KeelMango  .Item:CakeMix  	.Item:MangoDelight  	%Mango Delight
 .Item:KeelMango  .Item:Egg 			.Item:MangoDelight
+.Item:ShootingStar .Item:FriedShroom  .Item:MeteorMeal
+.Item:ShootingStar .Item:HotShroom    .Item:MeteorMeal
+.Item:ShootingStar .Item:ShroomSteak  .Item:MeteorMeal
+.Item:BlackApple  .Item:FriedEgg   .Item:OddDinner		%Odd Dinner
+.Item:BlackApple  .Item:FriedShroom   .Item:OddDinner
+.Item:BlackApple  .Item:Hamburger   .Item:OddDinner
+.Item:BlackApple  .Item:HotDog   .Item:OddDinner
+.Item:BlackApple  .Item:InkySauce   .Item:OddDinner
+.Item:BlackApple  .Item:Spaghetti   .Item:OddDinner
+.Item:BlackApple  .Item:InkPasta   .Item:OddDinner
+.Item:BlackApple  .Item:Koopasta   .Item:OddDinner
+.Item:BlackApple  .Item:SpicyPasta   .Item:OddDinner
+.Item:BlackApple  .Item:OmeletteMeal   .Item:OddDinner
+.Item:BlackApple  .Item:ShroomSteak   .Item:OddDinner
+.Item:BlackApple  .Item:SpicySoup   .Item:OddDinner
+.Item:BlackApple  .Item:VolcanoShroom   .Item:OddDinner
+.Item:BlackApple  .Item:HealthySalad   .Item:OddDinner
+.Item:BlackApple  .Item:RoastHorsetail   .Item:OddDinner
+.Item:BlackApple  .Item:LoveNoodles   .Item:OddDinner
+.Item:BlackApple  .Item:SpeedySoup   .Item:OddDinner
+.Item:BlackApple  .Item:RoastBump   .Item:OddDinner
+.Item:BlackApple  .Item:HotShroom   .Item:OddDinner
+.Item:BlackApple  .Item:GoldenMeal   .Item:OddDinner
 .Item:Horsetail .Item:Egg  .Item:OmeletteMeal 			%Omelette Meal
 .Item:BoiledEgg .Item:Mushroom  .Item:OmeletteMeal 
 .Item:BoiledEgg .Item:SuperShroom  .Item:OmeletteMeal 
 .Item:BoiledEgg .Item:UltraShroom  .Item:OmeletteMeal 
 .Item:BoiledEgg .Item:LifeShroom  .Item:OmeletteMeal 
+.Item:Egg       .Item:DayzeeTear  .Item:OmeletteMeal
 .Item:PeachyPeach FFFFFFFF  .Item:PeachSyrup       	 %Peach Syrup
 .Item:Horsetail FFFFFFFF  .Item:RoastHorsetail 			%Roast Horsetail
+.Item:SapSoup .Item:Egg .Item:SapDango			%Sap Dango
+.Item:SapSoup .Item:CakeMix .Item:SapDango
+.Item:SnowmanDoll  .Item:MapleSyrup  .Item:ShavedIce  %Shaved Ice
+.Item:SnowmanDoll  .Item:JamminJelly  .Item:ShavedIce  
+.Item:SnowmanDoll  .Item:MiracleJelly  .Item:ShavedIce
 .Item:Egg .Item:UltraShroom 	.Item:ShroomCrepe		%Shroom Crepe, AKA the new Sweet/Cream Shroom
 .Item:LoveEgg .Item:UltraShroom .Item:ShroomCrepe
 .Item:LoveEgg .Item:MapleSuper 	.Item:ShroomCrepe
@@ -1533,20 +1879,31 @@
 .Item:KoopaLeaf  .Item:SnowmanDoll		.Item:SnowBunny			%Snow Bunny
 .Item:GoldenLeaf .Item:SnowmanDoll 		.Item:SnowBunny  
 .Item:DriedBouquet .Item:DriedShroom .Item:SpaceFood	  %SpaceFood
-.Item:DriedBouquet .Item:Mushroom .Item:SpaceFood
+.Item:DriedBouquet .Item:Apple      .Item:SpaceFood
 .Item:DriedBouquet .Item:CakeMix .Item:SpaceFood
 .Item:DriedBouquet .Item:Coconut .Item:SpaceFood
+.Item:DriedBouquet .Item:DriedFruit .Item:SpaceFood
 .Item:DriedBouquet .Item:DriedPasta .Item:SpaceFood
-.Item:DriedBouquet .Item:FruitParfait .Item:SpaceFood
-.Item:DriedBouquet .Item:LifeShroom .Item:SpaceFood
 .Item:DriedBouquet .Item:Egg 		.Item:SpaceFood
+.Item:DriedBouquet .Item:FriedShroom .Item:SpaceFood
+.Item:DriedBouquet .Item:FruitParfait .Item:SpaceFood
+.Item:DriedBouquet .Item:Goomnut .Item:SpaceFood
+.Item:DriedBouquet .Item:HighMaxShroom .Item:SpaceFood
+.Item:DriedBouquet .Item:Horsetail .Item:SpaceFood
+.Item:DriedBouquet .Item:HotShroom .Item:SpaceFood
+.Item:DriedBouquet .Item:KoopaLeaf .Item:SpaceFood
+.Item:DriedBouquet .Item:Lemon .Item:SpaceFood
+.Item:DriedBouquet .Item:Lime .Item:SpaceFood
+.Item:DriedBouquet .Item:LifeShroom .Item:SpaceFood
+.Item:DriedBouquet .Item:Melon .Item:SpaceFood
+.Item:DriedBouquet .Item:Mushroom .Item:SpaceFood
+.Item:DriedBouquet .Item:ShroomSteak .Item:SpaceFood
+.Item:DriedBouquet .Item:SpicySoup .Item:SpaceFood
 .Item:DriedBouquet .Item:SuperShroom .Item:SpaceFood
 .Item:DriedBouquet .Item:StrangeLeaf .Item:SpaceFood
-.Item:DriedBouquet .Item:WhackasBump .Item:SpaceFood
+.Item:DriedBouquet .Item:UltraShroom .Item:SpaceFood
 .Item:DriedBouquet .Item:VoltShroom .Item:SpaceFood
-.Item:DriedBouquet .Item:HoneySyrup .Item:SpaceFood
-.Item:DriedBouquet .Item:MapleSyrup .Item:SpaceFood
-.Item:DriedBouquet .Item:StrangeLeaf      .Item:SpaceFood
+.Item:DriedBouquet .Item:WhackasBump .Item:SpaceFood
 .Item:HotSauce  .Item:DriedPasta  .Item:SpicyPasta  	%Spicy Pasta
 .Item:HotSauce  .Item:Spaghetti  .Item:SpicyPasta
 .Item:HotSauce  .Item:Koopasta  .Item:SpicyPasta
@@ -1580,23 +1937,31 @@
 .Item:Koopasta .Item:HealthySalad .Item:BlandMeal
 .Item:FriedShroom .Item:RoastBump .Item:BlandMeal
 .Item:FriedShroom .Item:InkPasta .Item:BlandMeal
+.Item:Mushroom   .Item:DayzeeTear .Item:BlandMeal
+.Item:HotShroom .Item:ShroomSteak .Item:DeluxeFeast
+.Item:GoldenLeaf .Item:WhackasBump .Item:DeluxeFeast
+.Item:HealthySalad .Item:ShroomSteak .Item:DeluxeFeast
+.Item:Spaghetti  .Item:UltraShroom  .Item:DeluxeFeast
+.Item:ShroomSteak .Item:HotShroom  .Item:DeluxeFeast
+.Item:SlimyShroom FFFFFFFF .Item:FriedShroom
+.Item:GoldenLeaf .Item:Melon .Item:HealthyJuice
+.Item:GoldenLeaf .Item:SpecialShake .Item:HealthyJuice
+.Item:CakeMix .Item:DriedSyrup .Item:HoneyCandy
+.Item:Mushroom .Item:DriedSyrup .Item:HoneyShroom
+.Item:SlimyShroom .Item:HoneySyrup .Item:HoneySuper
+.Item:Egg .Item:JamminJelly .Item:KookyCookie
+.Item:Egg .Item:MiracleJelly .Item:KookyCookie
+.Item:HotSauce	FFFFFFFF		.Item:SpicySoup
+.Item:SlimyShroom .Item:HoneySuper .Item:SuperShroomCake
+.Item:DriedSyrup  FFFFFFFF   .Item:SuperSoda
+.Item:IcedPotato .Item:Pebble      .Item:SnowmanDoll
+.Item:Melon .Item:BigCookie .Item:YoshiCookie
 .Item:UltraShroom .Item:PeachyPeach .Item:YummyMeal
 .Item:UltraShroom .Item:Horsetail .Item:YummyMeal
 .Item:RoastBump .Item:FriedShroom .Item:YummyMeal
 .Item:HealthySalad .Item:HotShroom .Item:YummyMeal
 .Item:FriedShroom .Item:ShroomSteak .Item:YummyMeal
 .Item:DriedPasta  .Item:UltraShroom .Item:YummyMeal
-.Item:HotShroom .Item:ShroomSteak .Item:DeluxeFeast
-.Item:GoldenLeaf .Item:WhackasBump .Item:DeluxeFeast
-.Item:HealthySalad .Item:ShroomSteak .Item:DeluxeFeast
-.Item:Spaghetti  .Item:UltraShroom  .Item:DeluxeFeast
-.Item:ShroomSteak .Item:HotShroom  .Item:DeluxeFeast
-.Item:HotSauce	FFFFFFFF		.Item:SpicySoup
-.Item:DriedSyrup  FFFFFFFF   .Item:SuperSoda
-.Item:GoldenLeaf .Item:Melon .Item:HealthyJuice
-.Item:GoldenLeaf .Item:SpecialShake .Item:HealthyJuice
-.Item:IcedPotato .Item:Pebble      .Item:SnowmanDoll
-.Item:Melon .Item:BigCookie .Item:YoshiCookie
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %Point Swap things
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -2051,14 +2416,14 @@ FFFFFFFF FFFFFFFF % End of table
 
 #new:String $RecipeCountHint
 {
-	[DelayOff][Style Sign]Recipes: [Color:23][Var 0][Color:0A]/88[BR]
+	[DelayOff][Style Sign]Recipes: [Color:23][Var 0][Color:0A]/97[BR]
 	Missing recipe: [Var 1][BR]
 	[DelayOn][WAIT][END] 
 }
 
 #new:String $RecipeCountHintOneIng
 {
-	[DelayOff][Style Sign]Recipes: [Color:23][Var 0][Color:0A]/88[BR]
+	[DelayOff][Style Sign]Recipes: [Color:23][Var 0][Color:0A]/97[BR]
 	Missing recipe: [Var 1][BR]
 	Cook with [Var 2] alone.[BR]
 	[DelayOn][WAIT][END] 
@@ -2066,7 +2431,7 @@ FFFFFFFF FFFFFFFF % End of table
 
 #new:String $RecipeCountHintTwoIng
 {
-	[DelayOff][Style Sign]Recipes: [Color:23][Var 0][Color:0A]/88[BR]
+	[DelayOff][Style Sign]Recipes: [Color:23][Var 0][Color:0A]/97[BR]
 	Missing recipe: [Var 1][BR]
 	Cook with [Var 2] and[BR]
 	[Var 3][BR]
@@ -2075,7 +2440,7 @@ FFFFFFFF FFFFFFFF % End of table
 
 #new:String $RecipeCountComplete
 {
-	[DelayOff][Style Sign]Recipes: [Color:1D][Var 0][Color:0A]/88[BR]
+	[DelayOff][Style Sign]Recipes: [Color:1D][Var 0][Color:0A]/97[BR]
 	[DelayOn][WAIT][END] 
 }
 
@@ -2476,4 +2841,22 @@ FFFFFFF2 00000012 % < chapter 4 start
 	~Movement:NPC_Toad_08
 	~AnimationTable:NPC_Toad_08 % .Sprite:Toad
 	00000000 00000000 00000000 001A003A % This Toad is constantly running his mouth. When I' ...
+}
+
+
+#new:String  $NagitoadPostGame
+{
+[Style Right]
+Hey, guys! It's me! Nagitoad![BR]
+[Pause 10]Now that the clouds of despair[BR]
+have evaporated from the hope of[BR]
+mushrooms...[BR]
+[Wait][Next]
+[PrintRising]I'm going to plot my next scheme.[BR]
+[Pause 10]I will create my own game on the [BR]
+Nintendo DS![/fx][BR]
+[Wait][Next]
+[BR]
+[Size 24][Shake]Hahahahaha!
+[Wait][End]
 }

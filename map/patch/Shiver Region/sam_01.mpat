@@ -1074,17 +1074,198 @@
 }
 
 
-%This is Penguin_06. Change 009A0004 to 009A0104.
+
+#import KeyItemPopUp.mpat
+
+@	$Script_Init_802481AC
+{
+    0:  Call  BindNpcInteract   ( .Npc:Self $Script_Interact_802472B8 )
+		If  *GB_StoryProgress  >=  .Story:Ch7_DefeatedJrTroopa
+			If  *AlexeiCompleted == .False
+				Exec $AlexeiProblem
+			EndIf
+		EndIf
+   14:  Return
+   1C:  End
+}
+
+
+
+#new:Script  $AlexeiProblem
+{
+		Wait  18`
+		Loop
+			Call  ShowEmote ( .NpcID:Penguin_06 .Emote:Frustration  1`  60` .True  0`  0`  0`  0` )
+			Wait  30`
+			If  *AlexeiCompleted == .True
+				BreakLoop
+			EndIf
+			Wait  30`
+		EndLoop
+		Return
+		End
+}
+
+
+%This is Penguin_06 (Alexei). Change 009A0004 to 009A0104.
+
 
 @	$Script_Interact_802472B8
 {
-   [30]  				Call  SpeakToPlayer ( .Npc:Self 009A0104 009A0101 00000000 0012004C ) % People who travel to here from other towns must th ...
-   [6C]  				Call  SpeakToPlayer ( .Npc:Self 009A0104 009A0101 00000000 0012004D ) % People who travel to here from other towns must th ...
-   [C8]  				Call  SpeakToPlayer ( .Npc:Self 009A0104 009A0101 00000000 0012004E ) % Herringway? Why, he's a mystery novelist who lives ...
-  [104]  				Call  SpeakToPlayer ( .Npc:Self 009A0104 009A0101 00000000 0012004F ) % Herringway? Why, he's a mystery novelist who lives ...
-  [160]  				Call  SpeakToPlayer ( .Npc:Self 009A0104 009A0101 00000000 00120050 ) % Boy, thank goodness the Mayor is doing OK. He real ...
-  [19C]  				Call  SpeakToPlayer ( .Npc:Self 009A0104 009A0101 00000000 00120051 ) % Boy, thank goodness the Mayor is doing OK. He real ...
-  [1E0]  		Call  SpeakToPlayer ( .Npc:Self 009A0104 009A0101 00000000 00120052 ) % So, Mario, you're finally going to fight against B ...
+    0:  Switch  *GB_StoryProgress
+    C:  	Case  <  .Story:Ch7_MayorMurderMystery % 3F
+   18:  		Switch  *MapVar[1]
+   24:  			Case  ==  00000000
+   30:  				Call  SpeakToPlayer ( .Npc:Self 009A0104 009A0101 00000000 0012004C ) % People who travel to here from other towns must th ...
+   50:  				Set   *MapVar[1]  00000001
+   60:  			Case  ==  00000001
+   6C:  				Call  SpeakToPlayer ( .Npc:Self 009A0104 009A0101 00000000 0012004D ) % People who travel to here from other towns must th ...
+   8C:  				Set   *MapVar[1]  00000000
+   9C:  		EndSwitch
+   A4:  	Case  <  .Story:Ch7_MayorMurderSolved % 43
+   B0:  		Switch  *MapVar[1]
+   BC:  			Case  ==  00000000
+   C8:  				Call  SpeakToPlayer ( .Npc:Self 009A0104 009A0101 00000000 0012004E ) % Herringway? Why, he's a mystery novelist who lives ...
+   E8:  				Set   *MapVar[1]  00000001
+   F8:  			Case  ==  00000001
+  104:  				Call  SpeakToPlayer ( .Npc:Self 009A0104 009A0101 00000000 0012004F ) % Herringway? Why, he's a mystery novelist who lives ...
+  124:  				Set   *MapVar[1]  00000000
+  134:  		EndSwitch
+  13C:  	Case  <  .Story:Ch7_StarSpiritRescued % 57
+  148:  		Switch  *MapVar[1]
+  154:  			Case  ==  00000000
+  160:  				Call  SpeakToPlayer ( .Npc:Self 009A0104 009A0101 00000000 00120050 ) % Boy, thank goodness the Mayor is doing OK. He real ...
+  180:  				Set   *MapVar[1]  00000001
+  190:  			Case  ==  00000001
+  19C:  				Call  SpeakToPlayer ( .Npc:Self 009A0104 009A0101 00000000 00120051 ) % Boy, thank goodness the Mayor is doing OK. He real ...
+  1BC:  				Set   *MapVar[1]  00000000
+  1CC:  		EndSwitch
+  1D4:  	Case  >=  .Story:Ch7_StarSpiritRescued % 57
+  1E0:  		Call  SpeakToPlayer ( .Npc:Self 009A0104 009A0101 00000000 00120052 ) % So, Mario, you're finally going to fight against B ...
+  200:  EndSwitch
+  
+		If  *GB_StoryProgress  >=  .Story:Ch7_DefeatedJrTroopa
+			If  *AlexeiCompleted == .False
+				Wait  12`
+				If  *AlexeiAsked == .False
+					
+					Call  SpeakToPlayer ( .Npc:Self 009A0104 009A0101 00000000 $AlexeiTrouble )
+				Else
+					Call  SpeakToPlayer ( .Npc:Self 009A0104 009A0101 00000000 $AlexeiTrouble2 )
+				EndIf
+					Set   *Var0  $???_CheckSapDango
+					Set   *Var1  0
+					ExecWait $Script_CheckForItem	
+					Switch *Var0
+						Case   == FFFFFFFF  %If you refuse to give the item, say a funny line
+							Call  SpeakToPlayer ( .Npc:Self 009A0107 009A0101 00000000 $AlexeiNoFood )
+						Case   != .Item:SapDango
+							Call  SpeakToPlayer ( .Npc:Self 009A0107 009A0101 00000000 $AlexeiNoFood2 )
+						Case   == .Item:SapDango			%If you give him the item
+							Set  *AlexeiCompleted .True
+							Call  SpeakToPlayer ( .Npc:Self 009A0104 009A0101 00000000 $AlexeiThankYou )
+								Call  SetNpcAnimation   ( .Npc:Self 00990107 )
+								Loop  4`
+									Call  PlaySoundAtNpc    ( .Npc:Self 00002095 00000000 )
+									Wait  9`
+								EndLoop
+							Call  SpeakToPlayer ( .Npc:Self 009A0104 009A0101 00000000 $AlexeiThankYou2 )
+							Set   *Var0  .Item:SourceOfDefence
+							Set   *Var1  2
+							Call  ShowGotItem   ( *Var0 .True 00000000 )
+							If  *HaveSourceofDefence == .False
+								Set  *HaveSourceofDefence .True
+								Call  AddBadge  ( .Item:SourceOfDefence *Var0 )
+							EndIf
+							Add *SourcesofDefence 1`
+							If  *SourcesofDefence > 1`
+								Call  SetMessageValue   ( *SourcesofDefence 5 )
+								Call  ShowMessageAtScreenPos    ( 001F00FC  160`  40` ) %You now have X sources of defence!
+							EndIf
+							ExecWait  $ProblemSolved
+							Return
+					EndSwitch
+					Set  *AlexeiAsked .True
+			EndIf
+		EndIf
+  208:  Return
+  210:  End
+}
+
+
+#new:Unknown $???_CheckSapDango
+{
+	.Item:SapDango
+	FFFFFFFF
+}
+
+#string $AlexeiTrouble
+{
+[Style Right]
+By the way, I am very serious about[BR]
+taste-testing dango.[BR]
+[Pause 7]Other penguin tell me that there[BR]
+is cute baker in Kinoko Town?[BR]
+[Wait][Next]
+She make dango for me using[BR]
+[SaveColor][Color:22]Soup of Sap[RestoreColor] and [SaveColor][Color:00]Mix of Cake[RestoreColor].[BR]
+[Pause 7]Me try, da. Pretty please?[BR]
+[Wait][End]
+}
+
+#string $AlexeiTrouble2
+{
+[Style Right]
+I am still hungry for dango,[BR]
+comrade.[BR]
+[Wait][Next]
+Baker make dango for me using[BR]
+[SaveColor][Color:22]Soup of Sap[RestoreColor] and [SaveColor][Color:00]Mix of Cake[RestoreColor].[BR]
+[Pause 7]Me try, da. Pretty please?[BR]
+[Wait][End]
+}
+
+#string $AlexeiThankYou
+{
+[Style Right]
+Oh! Okhrenet'![BR]
+[Pause 5]You really bring dango for me?[BR]
+You sweet, beautiful man.[BR]
+[Wait][Next]
+I will savour every bite.[BR]
+Dango shall be good, da.[BR]
+[Wait][End]
+}
+
+#string $AlexeiNoFood
+{
+[Style Right]
+You do not bring me dango.[BR]
+Nyet, nyet. You are despicable man.[BR]
+[Pause 10]Return when you obtain nosh.[BR]
+[Wait][End]
+}
+
+#string $AlexeiNoFood2
+{
+[Style Right]
+This not dango.[BR]
+I spit on this. Ptooie.[BR]
+Supply me correct nosh next time.[BR]
+[Wait][End]
+}
+
+#string $AlexeiThankYou2
+{
+[Style Right]
+Vkusnyy![Pause 5][PrintGrowing] Er um...[/fx][Pause 3] [PrintRising]delicious, rather![/fx][BR]
+[Pause 10]You bring good treat to me, so you[BR]
+make me happy. Very happy.[BR]
+[Wait][Next]
+[Pause 6][PrintRising]OK![/fx][Pause 5] I give you nice thing so you go[BR]
+about your day and enjoy it the non-[BR]
+penguin way, comrade.[BR]
+[Wait][End]
 }
 
 %This is Penguin_08. Change 009A0004 to 009A0104.

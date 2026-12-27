@@ -1,0 +1,342 @@
+% Automatically dumped from section 10
+
+#new:Actor $Ninji {
+% stats
+[Index]        1Fb 
+[Level]        14`b 
+[MaxHP]         7`b 
+[Coins]         1`b 
+[Flags]       00000000 
+[StatusTable] $StatusTable_Ninji
+% ai
+[PartsCount]    1`s 
+[PartsTable]  $PartsTable_Ninji 
+[Script]      $Script_Init_Ninji 
+% move effectiveness
+[Escape]       60`b 
+[Item]         80`b 
+[AirLift]      85`b 
+[Hurricane]    80`b % Bow's "Spook" as well
+[UpAndAway]    95`b 
+[PowerBounce] 100`b 
+[SpinSmash]     0`b % weight (0-4)
+% ui positions
+[Size]         28`b  24`b % width height
+[HealthBar]     0`b   0`b % dx dy
+[StatusTurn]  -10`b  20`b % dx dy
+[StatusIcon]   10`b  20`b % dx dy
+}
+
+
+#new:DefenseTable $DefenseTable_Ninji {
+.Element:Normal 00000000
+.Element:Shock  00000000
+.Element:End
+}
+
+#new:StatusTable $StatusTable_Ninji{
+.Status:Normal      0`
+.Status:Default     0`
+.Status:Sleep      70`
+.Status:Poison     50`
+.Status:Frozen      0`
+.Status:Dizzy      90`
+.Status:Fear      100`
+.Status:Static     50`
+.Status:Paralyze   90`
+.Status:Shrink     75`
+.Status:Stop       90`
+.Status:DefaultTurnMod    0`
+.Status:SleepTurnMod      0`
+.Status:PoisonTurnMod     0`
+.Status:FrozenTurnMod     0`
+.Status:DizzyTurnMod      0`
+.Status:FearTurnMod       0`
+.Status:StaticTurnMod     0`
+.Status:ParalyzeTurnMod   1`
+.Status:ShrinkTurnMod     0`
+.Status:StopTurnMod       0`
+.Status:End
+}
+
+#new:PartsTable $PartsTable_Ninji {
+00800000 01000000 001800FF $IdleAnimations_Ninji $DefenseTable_Ninji 00000000 00000000 FFF60000 00000000 
+}
+
+#new:IdleAnimations $IdleAnimations_Ninji {
+.Status:Normal    00CD0001
+.Status:Stone     00CD0000
+.Status:Sleep     00CD0012
+.Status:Poison    00CD0001
+.Status:Stop      00CD0000
+.Status:Static    00CD0001
+.Status:Paralyze  00CD0000
+.Status:Dizzy     00CD0013
+.Status:Fear      00CD0013
+.Status:End
+}
+
+#new:IdleAnimations $IdleAnimations_JumpStart {
+.Status:Normal    00CD0006
+.Status:Stone     00CD0000
+.Status:Sleep     00CD0012
+.Status:Poison    00CD0001
+.Status:Stop      00CD0000
+.Status:Static    00CD0001
+.Status:Paralyze  00CD0000
+.Status:Dizzy     00CD0013
+.Status:Fear      00CD0013
+.Status:End
+}
+
+#new:IdleAnimations $IdleAnimations_JumpEnd {
+.Status:Normal    00CD0007
+.Status:Stone     00CD0000
+.Status:Sleep     00CD0012
+.Status:Poison    00CD0001
+.Status:Stop      00CD0000
+.Status:Static    00CD0001
+.Status:Paralyze  00CD0000
+.Status:Dizzy     00CD0013
+.Status:Fear      00CD0013
+.Status:End
+}
+
+#new:Script $Script_Init_Ninji {
+    0:  Call  BindTakeTurn      ( .Actor:Self $Script_TakeTurn_Ninji )
+   14:  Call  BindIdle  ( .Actor:Self $Script_Idle_Ninji )
+   28:  Call  BindHandleEvent   ( .Actor:Self $Script_HandleEvent_Ninji )
+   3C:  Return
+   44:  End
+}
+
+#new:Script $Script_Idle_Ninji {
+    0:  Label  0
+		Wait  12`
+		Thread
+			Call  SetIdleAnimations ( .Actor:Self 00000001 $IdleAnimations_JumpStart )
+			Wait  18`
+			Call  SetIdleAnimations ( .Actor:Self 00000001 $IdleAnimations_JumpEnd )
+		EndThread
+   84:  Call  SetActorIdleJumpGravity   ( .Actor:Self *Fixed[0.25] )
+   98:  Call  SetIdleGoalToHome ( .Actor:Self )
+   A8:  Call  GetIdleGoal       ( .Actor:Self *Var0 *Var1 *Var2 )
+   E8:  Call  SetIdleGoal       ( .Actor:Self *Var0 *Var1 *Var2 )
+  104:  Call  IdleJumpToGoal    ( .Actor:Self  22` 00000001 )
+   E8:  Wait  1`
+   F4:  Goto  0
+  100:  Return
+  108:  End
+}
+
+
+
+#new:Script $Script_HandleEvent_Ninji {
+		
+    0:  Call  UseIdleAnimation  ( .Actor:Self .False )
+   14:  Call  GetLastEvent      ( .Actor:Self *Var0 )
+   28:  Switch  *Var0 
+   34:  	CaseOR  ==  .Event:HitCombo % 9
+   40:  	CaseOR  ==  .Event:Hit % A
+				Call  GetLastElement    ( *VarE )
+				If  *VarE & 40 %Hammer
+					Call  SetAnimation      ( .Actor:Self 00000001 00CD000A )
+					Call  SetPartEventBits  ( .Actor:Self 00000001 00000020 .True )
+					Wait  30`
+					Call  SetPartEventBits  ( .Actor:Self 00000001 00000020 .False )
+					Call  UseIdleAnimation  ( .Actor:Self .True )
+					Return
+				Else
+	   4C:  		SetConst  *Var0  00000001 
+	   5C:  		SetConst  *Var1  00CD0005 
+	   6C:  		ExecWait  DoNormalHit 				
+				EndIf
+   78:  	EndCaseGroup
+   80:  	Case  ==  .Event:BurnHit % E
+   8C:  		SetConst  *Var0  00000001 
+   9C:  		SetConst  *Var1  00CD0005 
+   AC:  		SetConst  *Var2  00CD0005 
+   BC:  		ExecWait  DoBurnHit 
+   C8:  	Case  ==  .Event:BurnDeath % 24
+   D4:  		SetConst  *Var0  00000001 
+   E4:  		SetConst  *Var1  00CD0005 
+   F4:  		SetConst  *Var2  00CD0005 
+  104:  		ExecWait  DoBurnHit 
+  110:  		SetConst  *Var0  00000001 
+  120:  		SetConst  *Var1  00CD0005 
+  130:  		ExecWait  DoDeath 
+  13C:  		Return
+  144:  	Case  ==  .Event:SpinSmashHit % B
+  150:  		SetConst  *Var0  00000001 
+  160:  		SetConst  *Var1  00CD0005 
+  170:  		ExecWait  DoSpinSmashHit 
+  17C:  	Case  ==  .Event:SpinSmashDeath % 21
+  188:  		SetConst  *Var0  00000001 
+  198:  		SetConst  *Var1  00CD0005 
+  1A8:  		ExecWait  DoSpinSmashHit 
+  1B4:  		SetConst  *Var0  00000001 
+  1C4:  		SetConst  *Var1  00CD0005 
+  1D4:  		ExecWait  DoDeath 
+  1E0:  		Return
+  1E8:  	Case  ==  .Event:ShockHit % 2F
+  1F4:  		SetConst  *Var0  00000001 
+  204:  		SetConst  *Var1  00CD0005 
+  214:  		ExecWait  DoShockHit 
+  220:  		SetConst  *Var0  00000001 
+  230:  		SetConst  *Var1  00CD0005 
+  240:  		ExecWait  DoJumpBack 
+  24C:  		Call  SetActorSpeed ( .Actor:Self *Fixed[8.0] )
+  3D0:  		SetConst  *Var0  00000001 
+  3E0:  		SetConst  *Var1  00CD0003 
+  3F0:  		ExecWait  DoReturnHome 
+  26C:  	Case  ==  .Event:ShockDeath % 26
+  278:  		SetConst  *Var0  00000001 
+  288:  		SetConst  *Var1  00CD0005 
+  298:  		ExecWait  DoShockHit 
+  2A4:  		SetConst  *Var0  00000001 
+  2B4:  		SetConst  *Var1  00CD0005 
+  2C4:  		ExecWait  DoDeath 
+  2D0:  		Return
+  2D8:  	CaseOR  ==  00000017 % 17
+  2E4:  	CaseOR  ==  .Event:Immune % 19
+  2F0:  	CaseOR  ==  .Event:AirLiftFailed % 1F
+  2FC:  		SetConst  *Var0  00000001 
+  30C:  		SetConst  *Var1  00CD0001 
+  31C:  		ExecWait  DoImmune 
+  328:  	EndCaseGroup
+  330:  	Case  ==  .Event:Death % 20
+  33C:  		SetConst  *Var0  00000001 
+  34C:  		SetConst  *Var1  00CD0005 
+  35C:  		ExecWait  DoNormalHit 
+  368:  		Wait  10`
+  374:  		SetConst  *Var0  00000001 
+  384:  		SetConst  *Var1  00CD0005 
+  394:  		ExecWait  DoDeath 
+  3A0:  		Return
+  3A8:  	Case  ==  .Event:RecoverStatus % 31
+  3B4:  		SetConst  *Var0  00000001 
+  3C4:  		SetConst  *Var1  00CD0006 
+  3D4:  		ExecWait  DoRecover 
+  3E0:  	Case  ==  .Event:ScareAway % 39
+  3EC:  		SetConst  *Var0  00000001 
+  3FC:  		SetConst  *Var1  00CD0005 
+  40C:  		SetConst  *Var2  00CD0003 
+  41C:  		ExecWait  DoScareAway 
+  428:  		Return
+  430:  	Case  ==  .Event:BeginAirLift % 3A
+  43C:  		SetConst  *Var0  00000001 
+  44C:  		SetConst  *Var1  00CD0004 
+  45C:  		ExecWait  DoAirLift 
+  468:  	Case  ==  .Event:BlowAway % 16
+  474:  		SetConst  *Var0  00000001 
+  484:  		SetConst  *Var1  00CD0004 
+  494:  		ExecWait  DoBlowAway 
+  4A0:  		Return
+  4A8:  	Default
+  4B0:  EndSwitch
+  4B8:  Call  UseIdleAnimation  ( .Actor:Self .True )
+  4CC:  Return
+  4D4:  End
+}
+
+#new:Script $Script_NinjiAttack {
+    0:  Call  UseIdleAnimation  ( .Actor:Self .False )
+   14:  Call  EnableIdleScript  ( .Actor:Self 00000000 )
+   28:  Call  SetTargetActor    ( .Actor:Self .Actor:Player )
+   3C:  Call  UseBattleCamPreset    ( 0000003F )
+   4C:  Call  BattleCamTargetActor  ( .Actor:Self )
+   5C:  Call  MoveBattleCamOver (  20` )
+   6C:  Call  8024ECF8  ( FFFFFFFF 00000001 00000000 )
+   84:  Call  SetAnimation      ( .Actor:Self 00000001 00CD0003 )
+   9C:  Call  SetActorSpeed     ( .Actor:Self *Fixed[4.0] )
+   B0:  Call  SetGoalToTarget   ( .Actor:Self )
+   C0:  Call  GetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
+   DC:  Add   *Var0  00000032 
+   EC:  Set   *Var1  00000000 
+   FC:  Call  SetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
+  118:  Call  RunToGoal ( .Actor:Self  0` .False )
+  130:  Call  EnemyTestTarget   ( .Actor:Self *Var0 ~Flags:DamageType:0 00000000 00000001 00000010 )
+  154:  Switch  *Var0 
+  160:  	CaseOR  ==  .HitResult:Miss % 6
+  16C:  	CaseOR  ==  .HitResult:Lucky % 5
+  178:  		Set   *VarA  *Var0 
+  188:  		Call  SetActorSounds    ( .Actor:Self .ActorSound:Jump 000002EF 00000000 )
+  1A4:  		Call  SetActorSounds    ( .Actor:Self .ActorSound:Walk 000020BA 000003B4 )
+  1C0:  		Call  SetActorSounds    ( .Actor:Self .ActorSound:WalkIncrement 0000000A 00000000 )
+  1DC:  		Call  SetActorSpeed ( .Actor:Self *Fixed[6.0] )
+  1F0:  		Call  SetAnimation  ( .Actor:Self 00000001 00CD0004 )
+  208:  		Call  SetGoalToTarget   ( .Actor:Self )
+  218:  		Call  RunToGoal     ( .Actor:Self  0` .False )
+  230:  		Call  SetAnimation  ( .Actor:Self 00000001 00CD0005 )
+  248:  		Call  SetActorSpeed ( .Actor:Self *Fixed[6.0] )
+  25C:  		Call  SetActorJumpGravity   ( .Actor:Self *Fixed[0.5] )
+  270:  		Call  GetActorPos   ( .Actor:Self *Var0 *Var1 *Var2 )
+  28C:  		Sub   *Var0  0000001E 
+  29C:  		Call  SetGoalPos    ( .Actor:Self *Var0 *Var1 *Var2 )
+  2B8:  		Call  JumpToGoal    ( .Actor:Self  8` .False .True .False )
+  2D8:  		If  *VarA  ==  .HitResult:Lucky % 5
+  2E8:  			Call  EnemyTestTarget   ( .Actor:Self *VarA ~Flags:DamageType:TriggerLucky 00000000 00000000 00000000 )
+  30C:  		EndIf
+  314:  		Call  ResetAllActorSounds   ( .Actor:Self )
+  324:  		Sub   *Var0  00000014 
+  334:  		Call  SetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
+  350:  		Call  JumpToGoal        ( .Actor:Self  8` .False .True .False )
+  370:  		Wait  15`
+  37C:  		Call  UseBattleCamPreset    ( 00000002 )
+  38C:  		Call  SetActorYaw       ( .Actor:Self  180` )
+  3A0:  		Call  AddActorDecoration    ( .Actor:Self 00000001 00000000 .Decoration:Sweat )
+  3BC:  		Call  SetActorSpeed     ( .Actor:Self *Fixed[4.0] )
+  3D0:  		SetConst  *Var0  00000001 
+  3E0:  		SetConst  *Var1  00CD0004 
+  3F0:  		ExecWait  DoReturnHome 
+  3FC:  		Call  RemoveActorDecoration ( .Actor:Self 00000001 00000000 )
+  414:  		Call  SetActorYaw       ( .Actor:Self  0` )
+  428:  		Call  SetAnimation      ( .Actor:Self 00000001 00CD0001 )
+  440:  		Call  EnableIdleScript  ( .Actor:Self 00000001 )
+  454:  		Call  UseIdleAnimation  ( .Actor:Self .True )
+  468:  		Return
+  470:  	EndCaseGroup
+  478:  EndSwitch
+  480:  Thread
+  488:  	Wait  3`
+  494:  	Call  PlaySoundAtActor  ( .Actor:Self .Sound:ActorHop )
+  4A8:  EndThread
+  4B0:  Call  SetActorSounds    ( .Actor:Self .ActorSound:Walk 000020BA 000003B4 )
+  4CC:  Call  SetActorSounds    ( .Actor:Self .ActorSound:WalkIncrement 0000000A 00000000 )
+  4E8:  Call  SetActorSpeed     ( .Actor:Self *Fixed[6.0] )
+  4FC:  Call  SetAnimation      ( .Actor:Self 00000001 00CD0004 )
+  514:  Call  SetGoalToTarget   ( .Actor:Self )
+  524:  Call  GetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
+  540:  Add   *Var0  0000000A 
+  550:  Set   *Var1  00000000 
+  560:  Call  SetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
+  57C:  Call  RunToGoal ( .Actor:Self  0` .False )
+  594:  Call  SetAnimation      ( .Actor:Self 00000001 00CD0005 )
+  5AC:  Wait  2`
+  5B8:  Call  SetGoalToTarget   ( .Actor:Self )
+  5C8:  Call  EnemyDamageTarget ( .Actor:Self *Var0 ~Flags:DamageType:0 00000000 00000000 00000002 00000020 )
+  5F0:  Call  ResetAllActorSounds   ( .Actor:Self )
+  600:  Call  UseBattleCamPreset    ( 00000002 )
+  610:  Call  MoveBattleCamOver (  15` )
+  620:  Call  GetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
+  63C:  Add   *Var0  0000001E 
+  64C:  Set   *Var1  00000000 
+  65C:  Call  SetActorJumpGravity   ( .Actor:Self *Fixed[1.8] )
+  670:  Call  SetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
+  68C:  Call  JumpToGoal        ( .Actor:Self  10` .False .True .False )
+  6AC:  Call  SetAnimation      ( .Actor:Self 00000001 00CD0001 )
+  6C4:  Wait  8`
+  6D0:  Call  SetActorSpeed     ( .Actor:Self *Fixed[6.0] )
+  6F0:  Call  EnableIdleScript  ( .Actor:Self 00000001 )
+  704:  Call  UseIdleAnimation  ( .Actor:Self .True )
+  718:  Return
+  720:  End
+}
+
+
+#new:Script $Script_TakeTurn_Ninji {
+   24:  ExecWait  $Script_NinjiAttack 
+   4C:  Return
+   54:  End
+}
+

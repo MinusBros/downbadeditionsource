@@ -1,4 +1,8 @@
+%This is the kitchen
+
 #define .NpcID:Toad_01              01
+
+#import CountItems.mpat
 
 
 @	$Script_Main
@@ -724,9 +728,55 @@
 @	$Script_Interact_80241248
 {
     0:  Call  SpeakToPlayer ( .Npc:Self 00840505 00840501 00000000 00000031 ) % Oh, hello there, Mario! I'm Tayce T. I really love ...
+
+
+%Mai T will offer Dayzee Tears and Sap Soup for Mario since they're pretty rare enemy drops and will make recipe-making easier
+		Switch  *GB_StoryProgress
+			Case  <  .Story:Epilogue
+				Call  SpeakToPlayer ( 0` 00840504 00840501 00000000 $MaiTOffer )
+				Call	ShowCoinCounter ( .True )
+				Call  ShowChoice    ( $DayzeeTearSelection )
+				Switch  *Var0
+					Case == 0`
+						Set  *Var5  .Item:SapSoup
+						ExecWait $MaiTShop
+					Case == 1`
+						Set  *Var5  .Item:DayzeeTear
+						ExecWait $MaiTShop
+					Case == 2`
+						Call     ContinueSpeech ( 0 00840504 00840501 00000000 $MaiTBye )
+				EndSwitch
+		EndSwitch
    20:  Return
    28:  End
 }
+
+
+#new:Script  $MaiTShop
+{
+							Call	AddCoin ( 0 )
+							If *Var0 < 20`	%Not enough money
+								Wait  1`
+							EndIf
+							Call  $Function_CountItems
+							If *Var0 == .False %(Max inventory)
+								Call     ContinueSpeech ( 0` 00840504 00840501 00000000 $MaiTBye )	
+								Call	ShowCoinCounter ( .False )
+								Call	DisablePlayerInput ( .False )
+								Return
+							EndIf
+		Call     ContinueSpeech ( 0` 00840504 00840501 00000000 $MaiTHereYouGo )
+		Call	AddCoin ( -20` )
+		Call	ShowCoinCounter ( .False )
+		Call	ShowGotItem ( *Var5 .True 00000000 )
+		Call  AddItem   ( *Var5 0 )		
+		Return
+		End
+}
+
+
+
+
 
 
 %This is now a mustache Toad who speaks French. He's the chef
@@ -770,4 +820,154 @@
 	~Movement:NPC_Toad_01
 	~AnimationTable:NPC_Toad_01 % .Sprite:Toad
 	00000000 00000000 00000000 001A015C % Rationàle T.
+}
+
+@	$NpcGroupList_802416E4
+{
+	00000002 $NpcGroup_80241304 00000000
+	1 $Luigi 0
+	00000000 00000000 00000000
+}
+
+
+
+#define .Npc:Luigi  20
+
+
+#new:NpcGroup  $Luigi
+{
+	.Npc:Luigi $LuigiSettings ~Vec3f:Luigi
+	00002009 $Script_Init_Luigi 0` 0` 270`
+	~NoDrops
+	~Movement:Luigi
+	~AnimationTable:Luigi
+	0` 0` 0` $LuigiTattle
+}
+
+
+#new:Script  $Script_Init_Luigi
+{
+	Call  BindNpcInteract   ( .Npc:Self $Script_Interact_Luigi )
+	Return
+	End
+}
+
+
+#new:Script $Script_Interact_Luigi
+{
+		Call  SpeakToPlayer ( .Npc:Self 00820014 00820004 00000000 $LuigiInteract )
+		Return
+		End
+}
+
+%No move
+#new:NpcSettings $LuigiSettings
+{
+	00000000 00230018 00000000 00000000 0 00000000 00000000 00000000
+	00000000 00000000 00630010
+}
+
+
+
+
+
+#new:AISettings $LuigiAISettings {
+    1.5 % move speed
+    60` % move time
+    30` % wait time
+    0.0 % alert radius
+    0.0
+    -1`
+    0.0 % chase speed
+    0`
+    0`
+    0.0 % chase radius
+    0.0
+    1`
+}
+
+#new:Script $Script_Luigi_Move {
+    0:  Call  DoBasicAI ( $LuigiAISettings )
+   10:  Return
+   18:  End
+}
+
+
+
+#string $LuigiInteract
+{
+[Style Right]
+Oh, hey, Bro![BR]
+What are you doing out here?[BR]
+[Pause 10]I love [SaveColor][Color:09]Doki Doki Castle[RestoreColor].[BR]
+It's got everything I need.[BR]
+[Wait][Next]
+Just wish someone could make me[BR]
+lotsa Spaghetti. That'd be nice.[BR]
+[Pause 15]At least we don't have to-a worry[BR]
+about no stinkin' Koopa Hotels.[BR]
+[Wait][Next]
+You're always-a worrying about[BR]
+there being too many toasters.[BR]
+[Pause 5]Actually, that's kinda a unique thing[BR]
+to worry about, eh?[BR]
+[Wait][Next]
+Hmmm.[BR]
+[Wait][End]
+}
+
+
+#string $LuigiTattle
+{
+[Style Tattle]
+[EnableCDownNext]
+Luigi decided to visit Doki Doki[BR]
+Castle, huh?[BR]
+[Pause 15]What a way to ruin my fun.[BR]
+[Wait][Next]
+Only I'm allowed to take a[BR]
+family vacation here.[BR]
+[Pause 30]Eh, I'm tired.[BR]
+[Wait][Next]
+I'll let it slide for today.[BR]
+After all, I did have quite a[BR]
+bit of character arc recently.[BR]
+[Wait][End]
+}
+
+
+
+#string  $MaiTOffer
+{
+[Style Right]
+Want some ingredients, Mario-san?[BR]
+[Yield][End]
+}
+
+
+
+#string  $DayzeeTearSelection
+{
+	[Style Choice pos=107,90 size=124,66]
+	[StartChoice]
+	[Option 0]Sap Soup[BR]
+	[Option 1]Dayzee Tear[BR]
+	[Option 2]Piss off[BR]
+	[EndChoice cancel=2][End]
+}
+
+
+#string $MaiTHereYouGo
+{
+[Next]
+OK! Here you go![BR]
+That'll be 20 coins![BR]
+[Wait][End]
+}
+
+#string $MaiTBye
+{
+[Next]
+OK! I'll be here![BR]
+[Wait][End]
 }

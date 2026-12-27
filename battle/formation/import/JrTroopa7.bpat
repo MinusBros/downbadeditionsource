@@ -295,3 +295,35 @@
    68:  JR        RA
    6C:  ADDIU     SP, SP, 18
 }
+
+
+
+% Call  $RecoverFP    ( amount )
+#new:Function $RecoverFP
+{
+    0:  ADDIU     SP, SP, FFE8
+    4:  SW        RA, 14 (SP)
+    8:  SW        S0, 10 (SP)
+    C:  LW        V0, C (A0)
+   10:  JAL       ~Func:get_variable
+   14:  LW        A1, 0 (V0)
+   18:  LA        V1, 8010F290
+   20:  LB        A0, 5 (V1) % fp
+   24:  LB        A1, 6 (V1) % fpMax
+   28:  ADDU      A0, A0, V0
+        COPY      S0, V1
+        % Check if FP is below 0
+        BLTZL     A0 .o3C
+        CLEAR     A0
+   2C:  SLT       V0, A1, A0 % check FP cap
+   30:  BEQ       V0, R0, .o3C
+        NOP
+   38:  COPY      A0, A1
+        .o3C
+   3C:  SB        A0, 5 (S0)
+   40:  LW        RA, 14 (SP)
+   44:  LW        S0, 10 (SP)
+   48:  LI        V0, 2
+   4C:  JR        RA
+   50:  ADDIU     SP, SP, 18
+}

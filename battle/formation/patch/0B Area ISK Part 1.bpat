@@ -814,11 +814,13 @@
 			Case == 4`
 				Call  SetActorScale     ( .Actor:Self *Fixed[1.1] *Fixed[1.1] *Fixed[1.1] )
 		EndSwitch
+		Call  SetActorVar   ( .Actor:Self 7` 0` )
   188:  Call  HPBarToHome       ( .Actor:Self )
   198:  Call  EnableIdleScript  ( .Actor:Self 00000001 )
   1AC:  Call  UseIdleAnimation  ( .Actor:Self .True )
 		If    *Byte_Settings_Difficulty == 2` %Gamer difficulty
 			Call	$Function_SetLevel	( $BuzzyBeetle 13` )
+			Call  SetActorVar   ( .Actor:Self 7` 1` )
 		EndIf
   1C0:  Return
   1C8:  End
@@ -879,6 +881,12 @@
   1F0:  		Call  SetIdleAnimations ( .Actor:Self 00000001 $IdleAnimations_8021E5E0 )
   208:  		Call  BindIdle  ( .Actor:Self $Script_Idle_8021E88C )
   21C:  		Call  SetActorFlagBits  ( .Actor:Self 00000400 .False )
+				Call  GetActorVar   ( .Actor:Self 7` *Var5 )
+				If   *Var5 > 0`
+					ExecWait  $Script_TakeTurn_80220A44
+					Return
+				EndIf
+				Call  SetActorVar   ( .Actor:Self 7` 1` )
   234:  	EndIf
   23C:  	Call  EnableIdleScript  ( .Actor:Self 00000001 )
   250:  	Call  UseIdleAnimation  ( .Actor:Self .True )
@@ -1288,13 +1296,17 @@
 
 @	$Script_BeforeBattle_80223FE0
 {
+		Set  *ISK07_FunnyPokeyCheck .False
 		Call  SetMusicTrack ( 00000000 .Song:RuinsBasement 00000002 00000008 )
+		Call	$Function_SetEscape ( 00000000 ) %disable escape
     0:  Call  SetSpriteShading  ( FFFFFFFF )
    10:  Call  SetCamBGColor     ( .Cam:Battle  0`  0`  0` )
    2C:  Call  $Function_80218BA0 ( )
 		Thread
 			Wait  60`
 			Call  WaitForState      ( .BattleState:Victory )
+			Call  SetBattleFlagBits ( 00800000 .True )
+			Set  *ISK07_FunnyPokeyCheck .True
 			Call  SetMusicTrack ( 00000000 .Song:RuinsBasement 00000001 00000008 )
 			Wait  15`
 			Call  SetBattleState    ( .BattleState:Celebration )

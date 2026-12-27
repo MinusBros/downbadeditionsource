@@ -34,7 +34,7 @@
 	Set   *GB_WorldLocation  .Location:ShootingStarSummit
 	Call  SetSpriteShading   ( .Shading:hos_01 )
 	Call  MakeNpcs  ( .False $NpcGroupList_LoveHotel )
-	Call  SetCamPerspective  ( .Cam:Default 00000003  25`  16`  650` )
+	Call  SetCamPerspective  ( .Cam:Default 00000003 00000019 00000010 00001000 )
 	Call  SetCamBGColor      ( .Cam:Default 00000005 00000000 00000005 )
 	Call  SetCamEnabled      ( .Cam:Default .True )
 	Call  SetCamLeadPlayer   ( .Cam:Default .False )
@@ -104,6 +104,32 @@
 		End
 }
 
+
+#new:Script $Script_Init_BobOmb
+{
+		If  *GB_StoryProgress < .Story:Ch1_ReturnedToToadTown
+			Call  RemoveNpc ( .Npc:Self )
+		EndIf
+    0:  Call  BindNpcInteract   ( .Npc:Self $Script_Interact_BobOmb )
+   68:  Return
+   70:  End
+}
+
+#new:Script  $Script_Interact_BobOmb
+{
+		Switch  *GB_StoryProgress
+			Case  <  .Story:Ch3_StarSpritDeparted
+				Set   *Var0  $BobOmb1
+			Case  <  .Story:Ch6_ReturnedToToadTown 
+				Set   *Var0  $BobOmb2
+		Case  >=  .Story:Ch6_ReturnedToToadTown 
+				Set   *Var0  $BobOmb3
+		EndSwitch
+		Call  SpeakToPlayer ( .Npc:Self 00910204 00910201 00000000 *Var0 ) % variable string ID
+		Return
+		End
+}
+
 #new:Script $Script_Init_NotDone
 {
     0:  Call  BindNpcInteract   ( .Npc:Self $Script_Interact_NotDone )
@@ -125,7 +151,7 @@
 	~NoDrops
 	~Movement:Toad
 	~AnimationTable:Toad
-	00000000 00000000 00000000 $NotDoneTattle
+	00000000 00000000 00000000 $PurpleToadTattle
 	%
 	%
 	.Npc:BubUlb $NpcSettings2 ~Vec3f:BubUlb
@@ -133,6 +159,13 @@
 	~NoDrops
 	~Movement:BubUlb
 	~AnimationTable:BubUlb
+	00000000 00000000 00000000 $NotDoneTattle
+	%
+	.Npc:BobOmb $NpcSettings_Basic ~Vec3f:BobOmb
+	00012D09 $Script_Init_BobOmb 00000000 00000000 110`
+	~NoDrops
+	~Movement:BobOmb
+	~AnimationTable:BobOmb
 	00000000 00000000 00000000 $NotDoneTattle
 	%
 	%
@@ -290,10 +323,11 @@
 
 #new:Script $Script_Exit_Entry1
 {
+	Set  *HOS19_EntryID 1`
 	SetGroup 0000001B
 	Call     UseExitHeading ( 60` ~Entry:Entry1 )
 	Exec     ExitWalk
-	Call  GotoMap   ( "hos_17" ~Entry:hos_17:Entry0 )
+	Call  GotoMap   ( "hos_19" ~Entry:hos_19:Entry0 )
 	Wait  100`
 	Return
 	End
@@ -301,10 +335,11 @@
 
 #new:Script $Script_Exit_Entry2
 {
+	Set  *HOS19_EntryID 2`
 	SetGroup 0000001B
 	Call     UseExitHeading ( 60` ~Entry:Entry2 )
 	Exec     ExitWalk
-	Call  GotoMap   ( "hos_17" ~Entry:hos_17:Entry0 )
+	Call  GotoMap   ( "hos_19" ~Entry:hos_19:Entry0 )
 	Wait  100`
 	Return
 	End
@@ -323,10 +358,11 @@
 
 #new:Script $Script_Exit_Entry4
 {
+	Set  *HOS19_EntryID 4`
 	SetGroup 0000001B
 	Call     UseExitHeading ( 60` ~Entry:Entry4 )
 	Exec     ExitWalk
-	Call  GotoMap   ( "hos_17" ~Entry:hos_17:Entry0 )
+	Call  GotoMap   ( "hos_19" ~Entry:hos_19:Entry0 )
 	Wait  100`
 	Return
 	End
@@ -334,10 +370,11 @@
 
 #new:Script $Script_Exit_Entry5
 {
+	Set  *HOS19_EntryID 5`
 	SetGroup 0000001B
 	Call     UseExitHeading ( 60` ~Entry:Entry5 )
 	Exec     ExitWalk
-	Call  GotoMap   ( "hos_17" ~Entry:hos_17:Entry0 )
+	Call  GotoMap   ( "hos_19" ~Entry:hos_19:Entry0 )
 	Wait  100`
 	Return
 	End
@@ -705,6 +742,32 @@ to wait, Mario.
 [Wait][End]
 }
 
+
+#new:String $PurpleToadTattle
+{
+[Style Tattle]
+[EnableCDownNext]
+His name's Solaire T.[BR]
+[Pause 5]His arm broke during an accident[BR]
+so now he has a prosthetic,[BR]
+metallic arm instead.[BR]
+[Wait][Next]
+[DitherFade percent=90]Now I don't have any arms,[/fx][Pause 5] so[BR]
+I guess the next best comparison[BR]
+I can go to is if I broke my foot.[BR]
+[Wait][Next]
+Dang,[Pause 6] that really would suck.[BR]
+[Pause 12]I'd hate to be in this guy's[BR]
+position, but somehow he doesn't[BR]
+seem all that torn up.[BR]
+[Wait][Next]
+Hmmm,[Pause 5] maybe I should break my[BR]
+legs on purpose then.[BR]
+[Pause 15][Wave]I could have some hot mechanical[BR]
+legs to impress! [HEART][/fx][BR]
+[Wait][End]
+}
+
 #new:String $LoveHotelIsntFinished
 {
 [Style Right]
@@ -721,7 +784,7 @@ few months or so, [SaveColor][Color:02]sir[RestoreColor].[BR]
 
 #new:String $BubUlb1
 {
-[Style Right]
+[Style Left]
 Nature? [Pause 15]No.[Pause 10] [SaveColor][Color:07]Naturen't[RestoreColor].[BR]
 [Pause 12]I am now a Bub-Ulb who values love [BR]
 above all else.[BR]
@@ -736,6 +799,56 @@ Nature grew a little tiresome anyways,[BR]
 so I've moved on.[BR]
 [Wait][End]
 }
+
+#new:String $BobOmb1
+{
+[Style Right]
+I need to control my [SaveColor][Color:07]rage[RestoreColor]. [BR]
+When I was defeated in the [BR]
+[SaveColor][Color:09]Love's Ladder[RestoreColor] challenge, [BR]
+[Pause 11][Shake]I was ready to blow my load.[/fx][BR]
+[Wait][Next]
+[Wave]Buuuut...[/fx] [Pause 5]Thankfully the bellhop was[BR]
+prepared to stop me like [PrintRising]his life was[BR]
+about to end.[/fx] [BR]
+[Wait][Next]
+[Wave]Hmph.[/fx] [PrintGrowing]Trying to stop a Bob-omb from [BR]
+exploding.[/fx] [Pause 15]He made the argument that it[BR]
+would cause a national incident, so [BR]
+whatever.[Pause 5] Guess I'll abstain for now.[BR]
+[Wait][End]
+}
+
+
+#new:String $BobOmb2
+{
+[Style Right]
+As a Bob-Omb,[Pause 2] I say that explosion[BR]
+is an expression of art. [BR]
+[PrintRising]Look at fireworks.[/fx] You can make all[BR]
+kinds of [SaveColor][Color:06]combustion designs[RestoreColor] with that. [BR]
+[Wait][Next]
+[Pause 3]Hmmm,[Pause 3] that also means it's an auditory[BR]
+medium too. [BR]
+[Pause 5]See?[Pause 5] I'm already convincing you. [BR]
+[Pause 5]Ah?[Pause 5] Ah?[BR]
+[Wait][End]
+}
+
+
+#new:String $BobOmb3
+{
+[Style Right]
+When I'm not being angry and [BR]
+exploding, I'm counting back my days[BR]
+with my wind-up key.[BR]
+[Wait][Next]
+My key has a metronome sound to it,[BR]
+so it's great white noise when I'm[BR]
+trying to chillax.[BR]
+[Wait][End]
+}
+
 
 
 

@@ -4,12 +4,95 @@
 #define .NpcID:GrooveGuy_03         03
 
 
+
+@	$Script_Main_EnterWalk
+{
+    0:  Set   *GB_WorldLocation  .Location:ShyGuysToybox
+   10:  Call  SetSpriteShading  ( .Shading:None )
+   20:  Call  SetCamPerspective ( .Cam:Default 00000003  25`  16`  4096` )
+   40:  Call  SetCamBGColor     ( .Cam:Default  0`  0`  0` )
+   5C:  Call  SetCamEnabled     ( .Cam:Default .True )
+   70:  Call  MakeNpcs  ( .True $NpcGroupList_80245124 )
+   84:  ExecWait  $Script_MakeEntities
+   90:  ExecWait  $Script_80242E68
+   9C:  Exec  $Script_80242480
+   A8:  Call  SetCamLeadPlayer  ( .Cam:Default .False )
+   BC:  Call  SetGroupEnabled   ( ~Model:popo 00000000 )
+   D0:  If  *GB_StoryProgress  >=  .Story:Ch4_GaveCakeToGourmetGuy % FFFFFFFE
+   E0:  	Call  RotateModel   ( ~Model:o331 00000069 00000000 00000001 00000000 )
+  100:  	Call  RotateModel   ( ~Model:o332 00000069 00000000 00000001 00000000 )
+  120:  	Call  RotateModel   ( ~Model:o333 00000069 00000000 00000001 00000000 )
+  140:  	Call  RotateModel   ( ~Model:o328 00000069 00000000 00000001 00000000 )
+  160:  	Call  RotateModel   ( ~Model:o329 00000069 00000000 00000001 00000000 )
+  180:  	Call  RotateModel   ( ~Model:o330 00000069 00000000 00000001 00000000 )
+  1A0:  	Call  ModifyColliderFlags   ( 00000000 ~Collider:tt1 7FFFFE00 )
+  1B8:  	Call  ModifyColliderFlags   ( 00000000 ~Collider:tt2 7FFFFE00 )
+  1D0:  EndIf
+  1D8:  Set   *Var0  $Script_80242568
+    0:  Call  GetLoadType   ( *Var1 )
+   10:  If  *Var1  ==  00000001
+   20:  	Exec  EnterSavePoint
+			Wait  1`
+   38:  	Return
+   40:  EndIf
+  1E8:  Exec  EnterWalk
+  1F4:  Wait  1`
+  200:  Return
+  208:  End
+}
+
 @	$Script_MakeEntities
 {
-    [0]  Call  MakeEntity        ( .Entity:YellowBlock ~Vec4d:Entity80245150 .Item:StarPoint 80000000 )
-   [38]  Call  MakeEntity        ( .Entity:YellowBlock ~Vec4d:Entity80245188 .Item:StarPoint 80000000 )
-   [C4]  Call  MakeEntity        ( .Entity:HiddenYellowBlock ~Vec4d:Entity80245214 .Item:KookyCookie 80000000 )
-   [FC]  Call  MakeEntity        ( .Entity:HiddenYellowBlock ~Vec4d:Entity8024524C .Item:HustleDrink 80000000 )
+    0:  Call  MakeEntity        ( .Entity:YellowBlock ~Vec4d:Entity80245150 .Item:Coin 80000000 )
+   28:  Call  AssignBlockFlag   ( *GF_OMO05_ItemBlock_CoinA )
+   38:  Call  MakeEntity        ( .Entity:YellowBlock ~Vec4d:Entity80245188 .Item:Coin 80000000 )
+   60:  Call  AssignBlockFlag   ( *GF_OMO05_ItemBlock_CoinB )
+   70:  If  *GF_OMO05_Item_Cookbook  ==  .False
+   80:  	If  *GB_StoryProgress  >  .Story:Ch4_GotTayceTsCake % FFFFFFFD
+   90:  		Call  MakeItemEntity    ( .Item:Cookbook ~Vec3d:Item802451E0 00000000 *GF_OMO05_Item_Cookbook )
+   B4:  	EndIf
+   BC:  EndIf
+   C4:  Call  MakeEntity        ( .Entity:HiddenYellowBlock ~Vec4d:Entity80245214 .Item:DizzyDial 80000000 )
+   EC:  Call  AssignBlockFlag   ( *GF_OMO05_HiddenItem_DizzyDial )
+   FC:  Call  MakeEntity        ( .Entity:HiddenYellowBlock ~Vec4d:Entity8024524C .Item:SuperSoda 80000000 )
+  124:  Call  AssignBlockFlag   ( *GF_OMO05_HiddenItem_SuperSoda )
+		Call  MakeItemEntity ( .Item:StarPiece ~Vec3d:StarPiece .ItemSpawnMode:Fixed_NeverVanish *GF_OMO05_StarPiece )  %New hidden Star Piece to the left of Gourmet Guy
+  134:  Return
+  13C:  End
+}
+
+
+%Fart Salco will come back after Chapter 4
+@	$Script_Init_8024484C
+{
+		Switch  *GB_StoryProgress
+			Case  .Story:Ch4_StarSpritDeparted  to  .Story:Ch8_ReachedPeachsCastle
+	   48:  	Call  SetNpcAnimation   ( .Npc:Self 00C1000D )
+	   5C:  	Call  SetNpcAnimation   ( .NpcID:GourmetGuy_02 00C1000A )
+	   70:  	Call  SetNpcFlagBits    ( .NpcID:GourmetGuy_02 00000002 .True )
+	   88:  	Call  SetNpcPos ( .NpcID:GourmetGuy_02  -285`  50`  90` )
+	   A4:  	Call  SetNpcAnimation   ( .NpcID:GourmetGuy_01 00C10009 )
+	   B8:  	Call  SetNpcFlagBits    ( .NpcID:GourmetGuy_01 00000002 .True )
+	   D0:  	Call  SetNpcPos ( .NpcID:GourmetGuy_01  -210`  50`  90` )
+	   EC:  	Call  BindNpcInteract   ( .Npc:Self $Script_Interact_80243224 )				
+				Return
+		EndSwitch
+    0:  If  *GB_StoryProgress  >=  .Story:Ch4_GaveCakeToGourmetGuy % FFFFFFFE
+   10:  	Call  RemoveNpc ( .NpcID:GourmetGuy_02 )
+   20:  	Call  RemoveNpc ( .NpcID:GourmetGuy_01 )
+   30:  	Call  RemoveNpc ( .Npc:Self )
+   40:  Else
+   48:  	Call  SetNpcAnimation   ( .Npc:Self 00C1000D )
+   5C:  	Call  SetNpcAnimation   ( .NpcID:GourmetGuy_02 00C1000A )
+   70:  	Call  SetNpcFlagBits    ( .NpcID:GourmetGuy_02 00000002 .True )
+   88:  	Call  SetNpcPos ( .NpcID:GourmetGuy_02  -285`  50`  90` )
+   A4:  	Call  SetNpcAnimation   ( .NpcID:GourmetGuy_01 00C10009 )
+   B8:  	Call  SetNpcFlagBits    ( .NpcID:GourmetGuy_01 00000002 .True )
+   D0:  	Call  SetNpcPos ( .NpcID:GourmetGuy_01  -210`  50`  90` )
+   EC:  	Call  BindNpcInteract   ( .Npc:Self $Script_Interact_80243224 )
+  100:  EndIf
+  108:  Return
+  110:  End
 }
 
 %Speed up cutscene and save after Cookbook falls
@@ -31,6 +114,14 @@
    D0:  Call  $Function_802423C8 ( )
    DC:  Call  NpcFacePlayer ( .Npc:Self 00000001 )
    F0:  Call  SetNpcAnimation   ( .Npc:Self 00C10001 )
+		If  *GB_StoryProgress  > .Story:Ch4_BeganPeachMission
+			ExecWait  $GourmetGuyPostChapter4
+  1B0:  	Call  SetNpcAnimation       ( .Npc:Self 00C1000D )
+  1C4:  	Call  ResetCam  ( .Cam:Default *Fixed[8.0] )
+			Call  SetMusicTrack ( 0 .Song:ShyGuyToybox 0 8 )
+  1D8:  	Call  DisablePlayerInput    ( .False )
+			Return
+		EndIf
 		If  *GB_StoryProgress  < .Story:Ch4_GotTayceTsCake
 			Call  SpeakToPlayer ( .Npc:Self 00C10004 00C10001 00000000 000F008B ) % No Frying Pan skip
   1B0:  	Call  SetNpcAnimation       ( .Npc:Self 00C1000D )
@@ -41,6 +132,9 @@
 		EndIf
   104:  If  *GF_OMO01_Met_GourmetGuy  ==  .False
   114:  	Call  SpeakToPlayer ( .Npc:Self 00C10004 00C10001 00000000 000F0040 ) % Everybody calls me Gourmet Guy. I don't know why.  ...
+			Call  EndSpeech ( .Npc:Self 00C1000F 00C10010 00000000 )
+			Call  EndSpeech ( .Npc:Self 00C10004 00C10001 00000000 )
+			Call  EndSpeech ( .Npc:Self 00C1000F 00C10010 00000000 )
   134:  	Set   *GF_OMO01_Met_GourmetGuy  .True
   144:  Else
   14C:  	Call  SpeakToPlayer ( .Npc:Self 00C10004 00C10001 00000000 000F0041 ) % I'm too hungry to move. I'm famished! I must eat!  ...
@@ -364,6 +458,38 @@
  1620:  End
 }
 
+#new:Script $GourmetGuyPostChapter4
+{
+		If  *FartSalcoYap == .False
+			Call  SpeakToPlayer ( .Npc:Self 00C10004 00C10001 00000000 000F00A9 )
+			Call  EndSpeech ( .Npc:Self 00C1000F 00C10010 00000000 )
+			Call  EndSpeech ( .Npc:Self 00C10004 00C10001 00000000 )
+		EndIf
+		Wait  20`
+		Thread
+			Loop 2`
+				Call  GetNpcPos      ( .Npc:Self *Var0 *Var1 *Var2 )
+				Add   *Var0  1`
+				Call  SetNpcPos      ( .Npc:Self *Var0 *Var1 *Var2 )
+				Wait  2`
+				Call  GetNpcPos      ( .Npc:Self *Var0 *Var1 *Var2 )
+				Sub   *Var0  1`
+				Call  SetNpcPos      ( .Npc:Self *Var0 *Var1 *Var2 )
+				Wait  2`
+			EndLoop
+		EndThread
+		Call  PlaySound    ( 20F1 )
+		Wait  20`
+		Call  SpeakToPlayer ( .Npc:Self 00C1000F 00C10010 00000000 000F00AA )
+		If  *FartSalcoYap == .True
+			Call  SpeakToPlayer ( .Npc:Self 00C1000F 00C10010 00000000 000F00AB )
+		EndIf
+		Wait  20`
+		Set  *FartSalcoYap .True
+		Return
+		End
+}
+
 #new:Script  $GourmetGuyKillsMario
 {
 		Wait  1`
@@ -399,39 +525,69 @@
 }
 
 
-@	$Script_Main_EnterWalk
+@	$NpcGroupList_80245124
 {
-    0:  Set   *GB_WorldLocation  .Location:ShyGuysToybox
-   10:  Call  SetSpriteShading  ( .Shading:None )
-   20:  Call  SetCamPerspective ( .Cam:Default 00000003  25`  16`  4096` )
-   40:  Call  SetCamBGColor     ( .Cam:Default  0`  0`  0` )
-   5C:  Call  SetCamEnabled     ( .Cam:Default .True )
-   70:  Call  MakeNpcs  ( .True $NpcGroupList_80245124 )
-   84:  ExecWait  $Script_MakeEntities
-   90:  ExecWait  $Script_80242E68
-   9C:  Exec  $Script_80242480
-   A8:  Call  SetCamLeadPlayer  ( .Cam:Default .False )
-   BC:  Call  SetGroupEnabled   ( ~Model:popo 00000000 )
-   D0:  If  *GB_StoryProgress  >=  .Story:Ch4_GaveCakeToGourmetGuy % FFFFFFFE
-   E0:  	Call  RotateModel   ( ~Model:o331 00000069 00000000 00000001 00000000 )
-  100:  	Call  RotateModel   ( ~Model:o332 00000069 00000000 00000001 00000000 )
-  120:  	Call  RotateModel   ( ~Model:o333 00000069 00000000 00000001 00000000 )
-  140:  	Call  RotateModel   ( ~Model:o328 00000069 00000000 00000001 00000000 )
-  160:  	Call  RotateModel   ( ~Model:o329 00000069 00000000 00000001 00000000 )
-  180:  	Call  RotateModel   ( ~Model:o330 00000069 00000000 00000001 00000000 )
-  1A0:  	Call  ModifyColliderFlags   ( 00000000 ~Collider:tt1 7FFFFE00 )
-  1B8:  	Call  ModifyColliderFlags   ( 00000000 ~Collider:tt2 7FFFFE00 )
-  1D0:  EndIf
-		Call  MakeItemEntity ( .Item:StarPiece ~Vec3d:StarPiece .ItemSpawnMode:Fixed_NeverVanish *GF_OMO05_StarPiece )  %New hidden Star Piece to the left of Gourmet Guy
-  1D8:  Set   *Var0  $Script_80242568
-    0:  Call  GetLoadType   ( *Var1 )
-   10:  If  *Var1  ==  00000001
-   20:  	Exec  EnterSavePoint
-			Wait  1`
-   38:  	Return
-   40:  EndIf
-  1E8:  Exec  EnterWalk
-  1F4:  Wait  1`
-  200:  Return
-  208:  End
+	00000003 $NpcGroup_80244964 00000000
+	00000001 $NpcGroup_80244F34 102A0007
+	1 $NpcGroup_Funny 0
+	00000000 00000000 00000000
+}
+
+#new:NpcSettings $NpcSettings_80245D68
+{
+	00000000 00170016 00000000 00000000 00000000 80077F70 00000000 8007809C
+	00000000 00000000 000E0001
+}
+
+#new:NpcGroup $NpcGroup_Funny
+{
+	15` $NpcSettings_80245D68 ~Vec3f:FunnyGuy
+	00510F09 $Script_Init_FunnyGuy 00000000 00000000 0000010E
+	~NoDrops
+	~Movement:FunnyGuy
+	~AnimationTable:FunnyGuy
+	00000000 00000000 $ExtraAnimationList_Funny $FunnyGuyTattle
+}
+
+
+#new:String $FunnyGuyTattle
+{
+[Style Tattle]
+This Shy Guy looks interesting.[BR]
+[Pause 10]Something tells me he isn't from[BR]
+around here though, or that he's[BR]
+from another world.[BR]
+[Wait][Next]
+Even if my next wife was from[BR]
+another world, I would absolutely[BR]
+tap that if she was hot.[BR]
+[Wait][Next]
+And plus her personality is[BR]
+most likely a hundred times[BR]
+better than whatever people are[BR]
+like in this world.[BR]
+[Wait][End]
+}
+
+#new:Script $Script_Init_FunnyGuy
+{
+		If  *GB_StoryProgress  <  .Story:Ch5_ReturnedToToadTown
+			Call  RemoveNpc ( .Npc:Self )
+		EndIf
+		Call  BindNpcInteract   ( .Npc:Self $Script_Interact_FunnyGuy )
+   6C:  Return
+   74:  End
+}
+
+#new:Script $Script_Interact_FunnyGuy
+{		
+		Call  SpeakToPlayer     ( 15` 003B1917 003B1916 00000000 000F00AF )
+		Return
+		End
+}
+
+
+#new:ExtraAnimationList $ExtraAnimationList_Funny
+{
+	003B1916 003B1917 FFFFFFFF
 }

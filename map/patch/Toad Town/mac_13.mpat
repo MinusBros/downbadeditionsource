@@ -1,0 +1,447 @@
+
+
+#new:Header $Header
+{
+	[MainScript] $Script_Main
+	[Background] 00000000
+	[EntryList] $EntryList
+	[EntryCount] 1
+	[MapTattle]   $MapTattle
+}
+
+#new:EntryList $EntryList
+{
+	~Vec4f:Entry0
+}
+
+#define .Npc:Chomp 0`
+#define .Npc:Thwomp 1`
+#define .Npc:PlantGang 2`
+
+#import AutoSave.mpat
+
+#new:Script_Main $Script_Main
+{
+	Set   *GB_WorldLocation  .Location:ToadTown
+	Call  SetCamPerspective  ( .Cam:Default 00000003 00000019 00000010 00001000 )
+	Call  SetCamBGColor      ( .Cam:Default 00000000 00000000 00000000 )
+	Call  SetCamEnabled      ( .Cam:Default .True
+	Call  SetCamLeadPlayer   ( .Cam:Default .False )
+	Call  MakeNpcs  ( .False $NpcGroupList_Generated )
+	Exec  $Script_SetupMusic
+	Set *Var0 $Script_CreateExitTriggers
+	Exec  EnterWalk
+	Return
+	End
+}
+
+
+#new:Script $Script_Init_Chomp
+{
+		Call  BindNpcInteract   ( .Npc:Self $Script_Interact_Chomp )
+   68:  Return
+   70:  End
+}
+
+#new:Script  $Script_Interact_Chomp
+{
+		Call  SpeakToPlayer ( .Npc:Self 00690003 00690005 00000000 $ChompTalk1 )
+		Wait  10`
+		Call  SetMessageValue   ( *NewPowerBounceCountHighScore 00000005 )
+		Switch  *NewPowerBounceCountHighScore
+			Case  < 30`
+				Call  SpeakToPlayer ( .Npc:Self 00690003 00690005 00000000 $ChompTalk3 )
+				Call  SpeakToPlayer ( .Npc:Self 00690003 00690005 00000000 $ChompTalk2 )
+			Case  < 100`
+				Call  SpeakToPlayer ( .Npc:Self 00690003 00690005 00000000 $ChompTalk4 )
+				If  *MAC13_ChompReward == .False
+					Set  *MAC13_ChompReward .True
+					Set   *Var0  1BD
+					Set   *Var1  2
+					Call  ShowGotItem   ( *Var0 .True 00000000 )
+					If  *HaveSourceofPower == .False
+						Set  *HaveSourceofPower .True
+						Call  AddBadge  ( .Item:SourceOfPower *Var0 )
+					EndIf
+					Add *SourcesofPower 1`
+					If  *SourcesofPower > 1`
+						Call  SetMessageValue   ( *SourcesofPower 5 )
+						Call  ShowMessageAtScreenPos    ( 001F00EA  160`  40` )
+					EndIf					
+				EndIf
+				Call  SpeakToPlayer ( .Npc:Self 00690003 00690005 00000000 $ChompTalk5 )
+			Case  >= 100`
+		EndSwitch
+		Return
+		End
+}
+
+
+#new:Script $Script_Init_Thwomp
+{
+		Call  BindNpcInteract   ( .Npc:Self $Script_Interact_Thwomp )
+   68:  Return
+   70:  End
+}
+
+#new:Script  $Script_Interact_Thwomp
+{
+		Call  SetNpcFlagBits    ( .Npc:Self 00000100 .True )
+		Wait  10`
+		Call  PlaySoundAtNpc    ( .Npc:Self .Sound:LargeActorJump 00000000 )
+		Call  GetNpcPos ( .Npc:Self *Var0 *Var1 *Var2 )
+		Add  *Var1  80`
+		Call  NpcFlyTo  ( .Npc:Self *Var0 *Var1 *Var2  15`  0` .Easing:Linear )
+		Wait  3`
+		Call  NpcFlyTo  ( .Npc:Self *Var0 0` *Var2  5`  0` .Easing:Linear )
+		Call  PlaySoundAtNpc    ( .Npc:Self .Sound:MerlonStrike 00000000 )
+   DC:  Thread
+   E4:  	Call  ShakeCam  ( .Cam:Default 00000000  12` *Fixed[4.4] )
+  100:  EndThread		
+		Wait  5`
+		Call  SetNpcAnimation   ( .Npc:Self 0035060E )
+		Wait  10`
+		Call  SetNpcFlagBits    ( .Npc:Self 00000100 .False )
+		Switch *ThwompTalkCount
+			Case == 0`
+				Add  *ThwompTalkCount 1`
+				Call  SpeakToPlayer ( .Npc:Self 0035060E 0035060D 00000000 $ThwompTalk1 )
+			Case == 1`
+				Add  *ThwompTalkCount 1`
+				Call  SpeakToPlayer ( .Npc:Self 0035060E 0035060D 00000000 $ThwompTalk2 )
+			Case == 2`
+				Add  *ThwompTalkCount 1`
+				Call  SpeakToPlayer ( .Npc:Self 0035060E 0035060D 00000000 $ThwompTalk3 )
+			Case == 3`
+				Add  *ThwompTalkCount 1`
+				Call  SpeakToPlayer ( .Npc:Self 0035060E 0035060D 00000000 $ThwompTalk4 )
+			Case == 4`
+				Add  *ThwompTalkCount 1`
+				Call  SpeakToPlayer ( .Npc:Self 0035060E 0035060D 00000000 $ThwompTalk5 )
+			Case == 5`
+				Add  *ThwompTalkCount 1`
+				Call  SpeakToPlayer ( .Npc:Self 0035060E 0035060D 00000000 $ThwompTalk6 )
+			Case == 6`
+				Call  SpeakToPlayer ( .Npc:Self 0035060E 0035060D 00000000 $ThwompTalk7 )
+		EndSwitch
+		Call  SetNpcAnimation   ( .Npc:Self 0035060D )
+		Return
+		End
+}
+
+
+
+
+#new:Script $Script_Init_PlantGang
+{
+		Call  BindNpcInteract   ( .Npc:Self $Script_Interact_PlantGang )
+   68:  Return
+   70:  End
+}
+
+#new:Script  $Script_Interact_PlantGang
+{
+		Call  SpeakToPlayer ( .Npc:Self 00370002 00370001 00000000 $PlantTalk1 )
+		Return
+		End
+}
+
+
+#new:NpcGroupList $NpcGroupList_Generated
+{
+	3` $NpcGroup_NPCs 0
+	00000000 00000000 00000000
+}
+
+#new:NpcGroup $NpcGroup_NPCs
+{
+	.Npc:Chomp $NpcSettings_Chomp ~Vec3f:Chomp
+	00852D0D $Script_Init_Chomp 00000000 00000000 90`
+	~NoDrops
+	~Movement:Chomp
+	~AnimationTable:Chomp
+	00000000 00000000 00000000 $RedChompTattle
+	
+	.Npc:Thwomp $NpcSettings_Thwomp ~Vec3f:Thwomp
+	00852D0D $Script_Init_Thwomp 00000000 00000000 180`
+	~NoDrops
+	~Movement:Thwomp
+	~AnimationTable:Thwomp
+	00000000 00000000 00000000 $ThwompTattle
+	
+	.Npc:PlantGang $NpcSettings_PlantGang ~Vec3f:PlantGang
+	00852D0D $Script_Init_PlantGang 00000000 00000000 180`
+	~NoDrops
+	~Movement:PlantGang
+	~AnimationTable:PlantGang
+	00000000 00000000 00000000 $PlantTattle
+}
+
+#new:NpcSettings $NpcSettings_Chomp
+{
+	00000000 00230023 00000000 00000000 00000000 00000000 00000000 00000000
+	00000000 00000000 00630000
+}
+
+#new:NpcSettings $NpcSettings_Thwomp
+{
+	00000000 00480030 00000000 00000000 00000000 00000000 00000000 00000000
+	00000000 00000000 00630000
+}
+
+#new:NpcSettings $NpcSettings_PlantGang
+{
+	00000000 00240024 00000000 00000000 00000000 00000000 00000000 00000000
+	00000000 00000000 00630000
+}
+
+#new:Script $Script_SetupMusic
+{
+	Call  SetMusicTrack ( 00000000 .Song:StarshipTheme 00000001 00000008 )
+	Call  ClearAmbientSounds ( 250` )
+	Return
+	End
+}
+
+
+
+#new:Script $Script_Exit_Entry0
+{
+	SetGroup 0000001B
+	Call     UseExitHeading ( 60` ~Entry:Entry0 )
+	Exec     ExitWalk
+	Call  GotoMap   ( "mac_10" 4 )
+	Wait  100`
+	Return
+	End
+}
+
+#new:Script $Script_CreateExitTriggers
+{
+	Bind  $Script_Exit_Entry0 .Trigger:FloorAbove ~Collider:lz 00000001 00000000
+	Return
+	End
+}
+
+
+
+#new:String $ChompTalk1
+{
+[Style Left]
+[CustomVoice soundIDs=0x2061,0x2062][Volume percent=80]Bark bark![Pause 10] Bark bark, ninja.[BR]
+[Pause 10]Bark bark![Pause 10] Bark bark, ninja![BR]
+[Wait][Next]
+[DitherFade percent=88](So the Power Bounce is a specialty[BR]
+of yours, isn't it?[BR]
+[Pause 10]I'd love to see your PB on that.)[/fx]
+[Wait][End]
+}
+
+
+#new:String $ChompTalk2
+{
+[Style Left]
+[CustomVoice soundIDs=0x2061,0x2062][Volume percent=80]Arf arf! [Pause 10]Bark bark, ninja![BR]
+[Wait][Next]
+[DitherFade percent=88](If you can do 30 in a row, I'll[BR]
+give you something nice.[BR]
+I'm a good boy, I swear.)[/fx][BR]
+[Wait][End]
+}
+
+
+#new:String $ChompTalk3
+{
+[Style Left]
+[CustomVoice soundIDs=0x2061,0x2062][Volume percent=80]([DitherFade percent=88]Hmm, you've done [Var 5] bounces?[BR]
+[Pause 6]Not bad, but could be better.)[BR]
+[Wait][End]
+}
+
+#new:String $ChompTalk4
+{
+[Style Left]
+[CustomVoice soundIDs=0x2061,0x2062][Volume percent=80]([PrintRising][DitherFade percent=88]Wow! You've done [Var 5] bounces?[/fx][BR]
+[Pause 6]You've impressed this pupper.)[BR]
+[Wait][End]
+}
+
+#new:String $ChompTalk5
+{
+[Style Left]
+[CustomVoice soundIDs=0x2061,0x2062][Volume percent=80]Arf arf! [Pause 10]Bark bark, ninja![BR]
+[Wait][Next]
+([DitherFade percent=88]Think you can do 100?[BR]
+I don't have a reward this time, though.)[BR]
+[Wait][End]
+}
+
+#new:String $ChompTalk6
+{
+[Style Left]
+[CustomVoice soundIDs=0x2061,0x2062][Volume percent=80]([DitherFade percent=88]Wow you actually did 100.[BR]
+That's just bonkers.[BR]
+Or should I say... barkers.)[BR]
+[Wait][End]
+}
+
+
+#new:String $ThwompTalk1
+{
+[Style Right]
+[CustomVoice soundIDs=0x1E3,0x1E3][Volume percent=50][Shake]YO, FLIPPY![BR]
+YOU'RE A NATIONAL JUMPER[BR]
+AND JUNKIE AREN'T YA?[BR]
+[Wait][End]
+}
+
+#new:String $ThwompTalk2
+{
+[Style Right]
+[CustomVoice soundIDs=0x1E3,0x1E3][Volume percent=50][Shake]I CAN SHAKE DAT EURF![BR]
+WITH MY CUTE BUTT![BR]
+OH YEAH, BROTHER![BR]
+[Wait][End]
+}
+
+#new:String $ThwompTalk3
+{
+[Style Right]
+[CustomVoice soundIDs=0x1E3,0x1E3][Volume percent=50][Shake]YOU CAN JUMP HIGH, BUT MY[BR]
+ENERGY SUCCEEDS YOURS![BR]
+[Wait][End]
+}
+
+
+#new:String $ThwompTalk4
+{
+[Style Right]
+[CustomVoice soundIDs=0x1E3,0x1E3][Volume percent=50][Shake]THE STRONG, SILENT TYPE,[BR]
+AREN'T YA, FLIPPY?[BR]
+[Wait][End]
+}
+
+#new:String $ThwompTalk5
+{
+[Style Right]
+[CustomVoice soundIDs=0x1E3,0x1E3][Volume percent=50][Shake]I SURE DO![BR]
+I COULD POUND MY BIG STONY[BR]
+BUTT ALL DAY, BROTHER![BR]
+[Wait][End]
+}
+
+#new:String $ThwompTalk6
+{
+[Style Right]
+[CustomVoice soundIDs=0x1E3,0x1E3][Volume percent=50][Shake]RAISE A RUCKUS![BR]
+MY UNCLE'S NAME IS RUCKUS![BR]
+MAKE A BUNCH OF NOISE![BR]
+[Wait][End]
+}
+
+#new:String $ThwompTalk7
+{
+[Style Right]
+[CustomVoice soundIDs=0x1E3,0x1E3][Volume percent=50][Shake]DON'T YOU DIG THESE VIBES?[BR]
+[Wait][End]
+}
+
+#new:String $PlantTalk1
+{
+[Style Right]
+[CustomVoice soundIDs=0x3B1,0x3B1][Volume percent=60]Nyeh.[Pause 3] It's incredibly difficult to[BR]
+get my beauty sleep.[BR]
+[Pause 5]Some codger next door keeps talking[BR]
+about crystals [Pause 2]and outlines.[BR]
+[Wait][Next]
+[Rainbow]Crystals[/fx]?[BR]
+[Pause 10]One of my lady friends and her li'l[BR]
+Nipper babies have been down in the[BR]
+crystal caves once.[BR]
+[Wait][next]
+Might be that guy's fancy.[BR]
+I don't freakin' know.[BR]
+[Wait][End]
+}
+
+
+#new:String $RedChompTattle
+{
+	[Style Tattle]
+	[EnableCDownNext]
+This Red Chomp is really enamoured[BR]
+with the Power Bounce move.[BR]
+[Pause 10]Of course,[Pause 4] my headbonking abilities[BR]
+are far superior to that.[BR]
+[Wait][Next]
+I'd take this puppy home and keep[BR]
+him some place safe if he'd let me,[BR]
+[Pause 5]but I also get really annoyed at[BR]
+people with[PrintRising] noisy pets.[/fx][BR]
+[Wait][Next]
+If old Goombarius had a doggo,[BR]
+then the ladies would be over me[BR]
+for sure![BR] [Wait][End]
+}
+
+
+
+#new:String $ThwompTattle
+{
+	[Style Tattle]
+	[EnableCDownNext]
+This is a Thwomp.[BR]
+[Pause 10]Don't piss him off, Mario.[BR]
+Get on his bad side and he'll act[BR]
+like a tween in an FPS lobby.[BR]
+[Wait][Next]
+Ragebaiting is also one of my[BR]
+favourite past times, so do what[BR]
+you will with that info.[BR]
+[Wait][Next]
+I swear women get pissed just by[BR]
+looking at me.[BR]
+[Pause 10][Shake]What the heck did I do?[BR]
+[Pause 5]I didn't do nothing![BR]
+[Wait][Next]
+[/fx]No wonder this quest for girls[BR]
+is so challenging.[Wait][End]
+}
+
+
+
+#new:String $PlantTattle
+{
+	[Style Tattle]
+	[EnableCDownNext]
+This Plant Gang has really advanced[BR]
+hearing. So much so that he's able[BR]
+to listen to everything going on[BR]
+next door.[BR]
+[Wait][Next]
+Sounds like both a [SaveColor][Color:03]curse[RestoreColor] and a[BR]
+[Rainbow]blessing[/fx] to me.[BR]
+[Pause 12]You could eavesdrop a lot more[BR]
+easily for example.[BR]
+[Wait][Next]
+But then you can also hear your[BR]
+parents having sex.[BR]
+[Pause 5]I speak from experience.[BR]
+[pause 5]I don't wanna talk about it.[BR]
+[Wait][End]
+}
+
+#new:String $MapTattle
+{
+[Style Tattle][EnableCDownNext]
+[Color:4F]Woah, what's going on with my text?[BR]
+Mario, you're to blame for this.[BR]
+My words are getting covered in tar[BR]
+or something strange.[BR]
+[Wait][Next]
+If you can understand what I'm[BR]
+saying, you're a legend.[BR]
+Not as much as me though.[BR]
+You're second banana, idiot.[BR]
+[Wait][End]
+}

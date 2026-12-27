@@ -59,7 +59,7 @@ Yeah, I'm bawling rivers.[BR]
 
 #new:Script $Script_UseBluePipe1
 {
-	%Call     GotoMap	( "cav_12" 2 )
+	Call     GotoMap	( "cav_12" 2 )
 	Wait     00000064 
 	Return
 	End
@@ -67,7 +67,7 @@ Yeah, I'm bawling rivers.[BR]
 
 #new:Script $Script_UseBluePipe2
 {
-	%Call     GotoMap	( "tem_00" 2 )
+	Call     GotoMap	( "tem_00" 2 )
 	Wait     00000064 
 	Return
 	End
@@ -90,7 +90,12 @@ End
 
 #new:Script_Main $Script_Main
 {
-Set  *GB_WorldLocation .Location:ToadTownTunnels%2D %hope this doesn't crash the game when trying to display world map
+		Set   *Byte_Settings_BGM  1`
+		Set   *Byte_Settings_BGM2 1` 
+		Set   *Byte_Settings_BGM3 1`
+		Set   *Byte_Settings_BGM4 0`	%Enable Fragments of Sorrow
+		Set   *Byte_Settings_BGM5 1`	
+Set   *GB_WorldLocation  .Location:WindyMill
 Call	SetSpriteShading 	( .Shading:tik_01 )
 Call	SetCamPerspective	( .Cam:Default  3  25` 16` 4096` )	% default type, half vertical FOV, near clip, and far clip
 Call	SetCamBGColor   	( .Cam:Default  0  0  0 ) 			% color values are RGB bytes; (0,0,0) is black, (255`,255`,255`) is white, etc.
@@ -151,8 +156,43 @@ Switch *Var0
 		Set *Var[A] $Script_MakeExits
 		Exec $Script_EnterVerticalPipe		
 EndSwitch
+Exec $PartnerBlurb
 Return
 End
+}
+
+
+#new:Script  $PartnerBlurb
+{
+		If  *CAV00_PartnerBlurb == .True
+			Return
+		EndIf
+		Wait  40`
+		Set   *CAV00_PartnerBlurb .True
+  4CC:  Call  GetCurrentPartnerID   ( *Var6 )
+  4DC:  Switch  *Var6
+  4E8:  	Case  ==  .Partner:Goombario % 1
+				Call  SetPlayerFlagBits ( 000000C0 .True )
+				Call  SpeakToPlayer ( .Npc:Partner FFFFFFFF FFFFFFFF 00000005 $GoombariusBlurb )
+				Wait  80`
+				Call  SetPlayerFlagBits ( 000000C0 .False )
+  514:  	Case  ==  .Partner:Kooper % 2
+  520:  		Call  SpeakToPlayer ( .Npc:Partner FFFFFFFF FFFFFFFF 00000005 $KooperBlurb )
+  540:  	Case  ==  .Partner:Bombette % 3
+  54C:  		Call  SpeakToPlayer ( .Npc:Partner FFFFFFFF FFFFFFFF 00000005 $BombetteBlurb )
+  56C:  	Case  ==  .Partner:Parakarry % 4
+  578:  		Call  SpeakToPlayer ( .Npc:Partner FFFFFFFF FFFFFFFF 00000005 $ParakariusBlurb )
+  598:  	Case  ==  .Partner:Bow % 9
+  5A4:  		Call  SpeakToPlayer ( .Npc:Partner 00050004 00050001 00000005 $BowBlurb ) 
+  5C4:  	Case  ==  .Partner:Watt % 6
+  5D0:  		Call  SpeakToPlayer ( .Npc:Partner 00060004 00060001 00000005 $WattageBlurb )
+  5F0:  	Case  ==  .Partner:Sushie % 7
+  5FC:  		Call  SpeakToPlayer ( .Npc:Partner FFFFFFFF FFFFFFFF 00000005 $SushieBlurb )
+  61C:  	Case  ==  .Partner:Lakilester % 8
+  628:  		Call  SpeakToPlayer ( .Npc:Partner 00080009 00080001 00000005 $JonathanBlurb ) 
+  648:  EndSwitch
+		Return
+		End
 }
 
 #new:Script $Script_MakeExits
@@ -192,3 +232,84 @@ End
    4C:  Return
    54:  End
 }
+
+
+#string $GoombariusBlurb
+{
+[Style Tattle]
+[InputOff]We've arrived at [SaveColor][Color:1D]Mibójin Dókutsu[RestoreColor][BR]
+at last.[BR]
+[Pause 7]Kind of lousy to use a Toad decoy,[BR]
+considering they're usually weak.[BR]
+[Pause 70][Next]
+We should absolutely prioritize[BR]
+finding Wattage's mom, since that[BR]
+will lead us on the path to finding[BR]
+that bunghole Bower.[Pause 70][End]
+}
+
+#string $KooperBlurb
+{
+[Style Tattle]
+[InputOff]Where the heck are we?[BR]
+I dig the atmosphere.[BR]
+This gets a high Kooper rating.[Pause 50][End]
+}
+
+
+
+#string $BombetteBlurb
+{
+[Style Tattle]
+[InputOff]What a big cave.[BR]
+Wonder if we'll find any goodies[BR]
+down here, huh?[Pause 50][End]
+}
+
+#string $ParakariusBlurb
+{
+[Style Tattle]
+[InputOff][Shake]I can barely see a thing![/fx][BR]
+Do I need to get new[BR]
+goggles?[Pause 50][End]
+}
+
+#string $BowBlurb
+{
+[Style Tattle]
+[InputOff]Oooo! [Wave]Magnificent architecture.[/fx][BR]
+I must declare, a plentiful[BR]
+assemblage of my servants will[BR]
+fancy this burrow.[Pause 60][End]
+}
+
+#string $WattageBlurb
+{
+[Style Tattle]
+[InputOff][PrintRising]I remember![/fx][BR]
+I remember this cave now.[BR]
+We're definitely going to find[BR]
+Mama if we keep going.[Pause 60][End]
+}
+
+#string $SushieBlurb
+{
+[Style Tattle]
+[InputOff]These old fins of mine could use[BR]
+the exercise.[BR]
+I think this cavern will allow me[BR]
+to get a good sprint going.[Pause 60][End]
+}
+
+#string $JonathanBlurb
+{
+[Style Tattle]
+[InputOff]Dang, dude...[Pause 5] This place [PrintRising]is DANK![/fx][BR]
+[Pause 5]And uh...[Pause 5] I don't mean in the[BR]
+cool way.[BR]
+[Pause 10]Actually,[Pause 5] it's cool too.[Pause 50][End]
+}
+
+
+
+

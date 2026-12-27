@@ -189,7 +189,7 @@
 #new:Actor $CorruptedBrother {
 % stats
 [Index]         80b 
-[Level]         48`b  %Not much EXP 
+[Level]         52`b  %Not much EXP 
 [MaxHP]         169`b 
 [Coins]         1`b 
 [Flags]       00000000 
@@ -286,6 +286,7 @@
 }
 
 #define .ThinkingVariation F
+#define .SuperguardVariation E
 
 #new:Script $Script_Init_802197AC_00 
 {
@@ -294,8 +295,9 @@
    14:  Call  BindIdle  ( .Actor:Self $Script_Idle_802197F8_00 )
    28:  Call  BindHandleEvent   ( .Actor:Self $Script_HandleEvent_80219AD4_00 )
 		Call	 SetActorVar (.Actor:Self .ThinkingVariation 0 )
+		Call	 SetActorVar (.Actor:Self .SuperguardVariation 0 )
 		If    *Byte_Settings_Difficulty == 2` %Gamer difficulty
-			Call	$Function_SetLevel	( $CorruptedBrother 58` )
+			Call	$Function_SetLevel	( $CorruptedBrother 64` )
 		EndIf
    3C:  Return
    44:  End
@@ -386,6 +388,7 @@
 				Wait  2`
   294:  		Call  SetActorSpeed ( .Actor:Self *Fixed[12.0] )
   2A8:  		Set   *Var1  .AnimRun
+				Call	 AddActorVar ( .Actor:Self .SuperguardVariation 1` )
 				Exec  $MonitorPosCorrupted
   378:  	Case  ==  .Event:ShockDeath % 26
   384:  		SetConst  *Var0  00000001 
@@ -527,14 +530,56 @@
   80C:  			Call  GetActorPos   ( .Actor:Self *Var1 *Var2 *Var0 )
   828:  			Set   *Var0  00000000 
   8E0:  		EndThread
-  91C:  		Call  JumpToGoal    ( .Actor:Self  18` .False .True .False )
-  998:  		Wait  1`
+				Call  GetActorVar   ( .Actor:Self .SuperguardVariation *Var5 )
+				Switch  *Var5
+					Case == 0`
+						Call  JumpToGoal    ( .Actor:Self  18` .False .True .False )
+					Case == 1`
+						Call   RandInt     ( 1` *Var6 )
+						If  *Var6 == 0`
+							Call  JumpToGoal    ( .Actor:Self  18` .False .True .False )
+						Else
+							Wait  5`
+							Call  JumpToGoal    ( .Actor:Self  24` .False .True .False )
+						EndIf
+					Case ==  2`
+						Call   RandInt     ( 3` *Var6 )
+						Switch  *Var6
+							Case == 0`
+								Call  JumpToGoal    ( .Actor:Self  18` .False .True .False )
+							Case == 1`
+								Wait  5`
+								Call  JumpToGoal    ( .Actor:Self  24` .False .True .False )
+							Case == 2`
+								Call  JumpToGoal    ( .Actor:Self  12` .False .True .False )
+							Case == 3`
+								Wait  8`
+								Call  JumpToGoal    ( .Actor:Self  20` .False .True .False )
+						EndSwitch
+					Case >  2`
+						Call   RandInt     ( 4` *Var6 )
+						Switch  *Var6
+							Case == 0`
+								Call  JumpToGoal    ( .Actor:Self  18` .False .True .False )
+							Case == 1`
+								Wait  5`
+								Call  JumpToGoal    ( .Actor:Self  24` .False .True .False )
+							Case == 2`
+								Call  JumpToGoal    ( .Actor:Self  12` .False .True .False )
+							Case == 3`
+								Wait  8`
+								Call  JumpToGoal    ( .Actor:Self  20` .False .True .False )
+							Case == 4`
+								Call  JumpToGoal    ( .Actor:Self  27` .False .True .False )
+						EndSwitch
+				EndSwitch
+  998:  		Wait  2`
   9A4:  EndSwitch
 		Call  GetActorVar   ( .Actor:Self 00000001 *Var0 )
 		If  *Var0  ==  00000000 
 				Call  GetActorHP    ( .Actor:Self *Var0 )
 				If  *Var0  <=  00000080 
-  9AC:  			Call  EnemyDamageTarget ( .Actor:Self *Var0 ~Flags:DamageType:NoContact 00000000 00000000 0000000A 00000020 )
+  9AC:  			Call  EnemyDamageTarget ( .Actor:Self *Var0 ~Flags:DamageType:NoContact 00000000 00000000 0000000B 00000020 )
 					Wait  2`
   7E0:  		Call  SetGoalToTarget       ( .Actor:Self )
   7F0:  		Call  SetActorJumpGravity   ( .Actor:Self *Fixed[1.6] )
@@ -558,11 +603,11 @@
   430:  			Call  SetActorRotationOffset    ( .Actor:Self 00000000 FFFFFFF6 00000000 )
   44C:  		EndThread
   91C:  		Call  JumpToGoal    ( .Actor:Self  18` .False .True .False )
-  998:  		Wait  1`
-  9AC:  		Call  EnemyDamageTarget ( .Actor:Self *Var0 ~Flags:DamageType:0 00000000 00000000 0000000C 00000020 )
+  998:  		Wait  2`
+  9AC:  		Call  EnemyDamageTarget ( .Actor:Self *Var0 ~Flags:DamageType:0 00000000 00000000 0000000D 00000020 )
 				Call  SetAnimation  ( .Actor:Self 00000001 .AnimJumpMiddle )
 					Else
-						Call  EnemyDamageTarget ( .Actor:Self *Var0 ~Flags:DamageType:0 00000000 00000000 0000000A 00000020 )
+						Call  EnemyDamageTarget ( .Actor:Self *Var0 ~Flags:DamageType:0 00000000 00000000 0000000B 00000020 )
 				EndIf
 		EndIf
   9F8:  		Call  UseBattleCamPreset    ( 00000002 )
@@ -668,7 +713,9 @@
   9A4:  EndSwitch
 		Wait  5`
 		Call  SetGoalToTarget   ( .Actor:Self )
-  9AC:  Call  EnemyDamageTarget ( .Actor:Self *VarF ~Flags:DamageType:NoContact|Electric 00000000 00000000 24` 00000020 )
+  9AC:  Call  EnemyDamageTarget ( .Actor:Self *VarF ~Flags:DamageType:NoContact|Electric 00000000 00000000 25` 00000020 )
+		Set *DelayedHealAmount 0`
+		Call  $Function_CureStatus  ( )
 		Call  RemovePlayerBuffs ( ~Flags:PlayerBuff:All )
 		Call  RemovePlayerBuffs ( ~Flags:PlayerBuff:PartnerGlowing )
 		Call  SetAnimation  ( .Actor:Self 00000001 .AnimIdle )
@@ -741,7 +788,7 @@
           EndIf
       EndCaseGroup
       Default
-          Call  EnemyDamageTarget ( .Actor:Self *Var0 ~Flags:DamageType:NoContact|Electric 00000000 00000000 6` 00000020 )
+          Call  EnemyDamageTarget ( .Actor:Self *Var0 ~Flags:DamageType:NoContact|Electric 00000000 00000000 7` 00000020 )
     EndSwitch
     Call  SetPartFlagBits   ( .Actor:Self *Var8 00000001 .True )
     Wait  20`
@@ -861,4 +908,56 @@
   1D0:  Call  JumpToGoal    ( .Actor:Self  5` .False .True .False )
   1F0:  Return
   1F8:  End
+}
+
+
+
+#new:Function $Function_CureStatus %set debuff turns to 0, set attack boost and defense boost to 0 (note that the partner buff moves work separately to them)
+{
+	PUSH	RA, A0, A1, S0
+	LIO		A0, 800DC070
+	LW		A0, D8 (A0) %where player actor struct is
+	COPY 	S0, A0
+	%SB		R0, 210 (A0) %debuff id
+	%SB		R0, 211 (A0) %debuff turns
+   14:  LB			V0, 210 (S0)
+   18:  BEQ			V0, R0, .o30
+   1C:  NOP
+   20:  LH			A0, 436 (S0)
+   24:  SB			R0, 211 (S0)
+   28:  JAL			80047898
+   2C:  SB			R0, 210 (S0)
+   .o30									%this part clears the anim stuff and status 0D - was missing before
+    30:  LB			V0, 216 (S0)
+   34:  BEQ			V0, R0, .o0DClear
+   38:  NOP
+   3C:  LW			V0, 440 (S0)
+   40:  SB			R0, 217 (S0)
+   44:  SB			R0, 216 (S0)
+   48:  LW			V0, C (V0)
+   4C:  SW			R0, 3C (V0)
+	.o0DClear
+   30:  LB			V0, 212 (S0)
+   34:  BEQ			V0, R0, .o4C
+   38:  NOP
+   3C:  LH			A0, 436 (S0)
+   40:  SB			R0, 213 (S0)
+   44:  JAL			800479A0
+   48:  SB			R0, 212 (S0)
+        .o4C
+   4C:  LB			V0, 214 (S0)
+   50:  BEQ			V0, R0, .o60
+   54:  NOP
+   58:  SB			R0, 215 (S0)
+   5C:  SB			R0, 214 (S0)
+        .o60
+   60:  LB			V0, 218 (S0)
+   64:  BEQ			V0, R0, .o74
+   68:  NOP
+   6C:  SB			R0, 219 (S0)
+   70:  SB			R0, 218 (S0)
+        .o74
+	POP		RA, A0, A1, S0
+	JR		RA
+	ORI 	V0, R0, 2
 }

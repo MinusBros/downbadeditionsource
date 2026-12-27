@@ -32,10 +32,27 @@
   [134]  Call  SetActorSpeed     ( .Actor:Player *Fixed[16.0] )
 }
 
+%Making a new PB scoring system cuz the Death Count overwrote the old one
+#new:Script  $SetPowerBounceHighScore
+{
+					If  *NewPowerBounceCount >  *NewPowerBounceCountHighScore
+						Set  *NewPowerBounceCountHighScore *NewPowerBounceCount
+						Call  SetAnimation      ( .Actor:Player 00000000 0001002A )
+						Call  PlaySoundAtActor  ( .Actor:Player 34B )
+						Call  PlaySoundAtActor  ( .Actor:Player C )
+						Call  SetMessageValue   ( *NewPowerBounceCountHighScore 1` )
+						Call  $ShowCustomMessage	( 001F00F9 60` )
+						Wait  60`	
+					EndIf
+					Return
+					End
+}
+
 %Expand how high the pitch for Power Bounce can go
 
 @	$Script_802A2820
 {
+		Set  *NewPowerBounceCount 0`
     0:  Call  LoadActionCommand ( .ActionCommand:Jump )
    10:  Call  802A9000 ( )
    1C:  Call  8026919C  ( $???_802A2710 )
@@ -56,8 +73,10 @@
   118:  Switch  *Var0
   124:  	Case  >  .False
   130:  		Call  SetActorSounds    ( .Actor:Player .ActorSound:Hurt 0000015A 00000000 )
+				Add  *NewPowerBounceCount 1`
   14C:  		Call  PlayerDamageEnemy ( *Var0 ~Flags:DamageType:PowerBounce|Jump 00000000 00000000 *VarC 00000050 )
   170:  	Default
+				Add  *NewPowerBounceCount 1`
   178:  		Call  SetActorSounds    ( .Actor:Player .ActorSound:Hurt 0000015A 00000000 )
   194:  		Call  PlayerDamageEnemy ( *Var0 ~Flags:DamageType:PowerBounce|Jump 00000000 00000000 *VarC 00000030 )
   1B8:  EndSwitch
@@ -65,6 +84,7 @@
   1CC:  	CaseOR  ==  .HitResult:Hit % 0
   1D8:  	CaseOR  ==  .HitResult:QuakeImmune % 2
   1E4:  		ExecWait  $Script_802A1AC0
+				ExecWait $SetPowerBounceHighScore
   1F0:  		Return
   1F8:  	EndCaseGroup
   200:  	CaseOR  ==  00000001 % 1
@@ -140,8 +160,10 @@
 					If    *VarC <= 0`
 						Set  *VarC 1`
 					EndIf
+					Add  *NewPowerBounceCount 1`
   57C:  			Call  PlayerPowerBounceEnemy    ( *Var0 ~Flags:DamageType:PowerBounce|Jump 00000000 00000000 *VarC *VarD 00000040 )
   5A4:  		Else
+					Add  *NewPowerBounceCount 1`
   5AC:  			Call  SetActorSounds    ( .Actor:Player .ActorSound:Hurt 0000015A 00000000 )
   5C8:  			Call  PlayerPowerBounceEnemy    ( *Var0 ~Flags:DamageType:PowerBounce|Jump 00000000 00000000 *VarC *VarD 000000E0 )
   5F0:  		EndIf
@@ -151,6 +173,7 @@
 				If    *VarC <= 0`
 					Set  *VarC 1`
 				EndIf
+				Add  *NewPowerBounceCount 1`
   61C:  		Call  PlayerPowerBounceEnemy    ( *Var0 ~Flags:DamageType:PowerBounce|Jump 00000000 00000000 *VarC *VarD 00000020 )
   644:  EndSwitch
   64C:  Switch  *VarF
@@ -179,15 +202,18 @@
   724:  	CaseOR  ==  .HitResult:QuakeImmune % 2
   730:  		If  *Flag[00]  ==  .True
   740:  			ExecWait  $Script_802A16E8
-  74C:  			Return
+					ExecWait $SetPowerBounceHighScore
+					Return
   754:  		EndIf
   75C:  		ExecWait  $Script_802A1AC0
+				ExecWait $SetPowerBounceHighScore
   768:  		Return
   770:  	EndCaseGroup
   778:  	CaseOR  ==  00000001 % 1
   784:  	CaseOR  ==  00000003 % 3
   790:  		If  *Flag[00]  ==  .True
   7A0:  			ExecWait  $Script_802A16E8
+					ExecWait $SetPowerBounceHighScore
   7AC:  			Return
   7B4:  		EndIf
   7BC:  	EndCaseGroup
@@ -202,6 +228,7 @@
 
 @	$Script_802A3024
 {
+		Set  *NewPowerBounceCount 0`
     0:  Call  LoadActionCommand ( .ActionCommand:Jump )
    10:  Call  802A9000 ( )
    1C:  Call  8026919C  ( $???_802A2710 )
@@ -221,9 +248,11 @@
   108:  Call  DidActionSucceed  ( *Var0 )
   118:  Switch  *Var0
   124:  	Case  >  .False
+				Add  *NewPowerBounceCount 1`
   130:  		Call  SetActorSounds    ( .Actor:Player .ActorSound:Hurt 0000015B 00000000 )
   14C:  		Call  PlayerDamageEnemy ( *Var0 ~Flags:DamageType:PowerBounce|Jump 00000000 00000000 *VarC 00000050 )
   170:  	Default
+				Add  *NewPowerBounceCount 1`
   178:  		Call  SetActorSounds    ( .Actor:Player .ActorSound:Hurt 0000015B 00000000 )
   194:  		Call  PlayerDamageEnemy ( *Var0 ~Flags:DamageType:PowerBounce|Jump 00000000 00000000 *VarC 00000030 )
   1B8:  EndSwitch
@@ -231,6 +260,7 @@
   1CC:  	CaseOR  ==  .HitResult:Hit % 0
   1D8:  	CaseOR  ==  .HitResult:QuakeImmune % 2
   1E4:  		ExecWait  $Script_802A1AC0
+				ExecWait $SetPowerBounceHighScore
   1F0:  		Return
   1F8:  	EndCaseGroup
   200:  	CaseOR  ==  00000001 % 1
@@ -306,8 +336,10 @@
 					If    *VarC <= 0`
 						Set  *VarC 1`
 					EndIf
+					Add  *NewPowerBounceCount 1`
   590:  			Call  PlayerPowerBounceEnemy    ( *Var0 ~Flags:DamageType:PowerBounce|Jump 00000000 00000000 *VarC *VarD 00000040 )
   5B8:  		Else
+					Add  *NewPowerBounceCount 1`
   5C0:  			Call  SetActorSounds    ( .Actor:Player .ActorSound:Hurt 0000015B 00000000 )
   5DC:  			Call  PlayerPowerBounceEnemy    ( *Var0 ~Flags:DamageType:PowerBounce|Jump 00000000 00000000 *VarC *VarD 000000E0 )
   604:  		EndIf
@@ -316,6 +348,7 @@
 				If    *VarC <= 0`
 					Set  *VarC 1`
 				EndIf
+				Add  *NewPowerBounceCount 1`
   614:  		Call  SetActorSounds    ( .Actor:Player .ActorSound:Hurt 0000015B 00000000 )
   630:  		Call  PlayerPowerBounceEnemy    ( *Var0 ~Flags:DamageType:PowerBounce|Jump 00000000 00000000 *VarC *VarD 00000020 )
   658:  EndSwitch
@@ -345,15 +378,18 @@
   738:  	CaseOR  ==  .HitResult:QuakeImmune % 2
   744:  		If  *Flag[00]  ==  .True
   754:  			ExecWait  $Script_802A16E8
+					ExecWait $SetPowerBounceHighScore
   760:  			Return
   768:  		EndIf
   770:  		ExecWait  $Script_802A1AC0
+				ExecWait $SetPowerBounceHighScore
   77C:  		Return
   784:  	EndCaseGroup
   78C:  	CaseOR  ==  00000001 % 1
   798:  	CaseOR  ==  00000003 % 3
   7A4:  		If  *Flag[00]  ==  .True
   7B4:  			ExecWait  $Script_802A16E8
+					ExecWait $SetPowerBounceHighScore
   7C0:  			Return
   7C8:  		EndIf
   7D0:  	EndCaseGroup
@@ -368,6 +404,7 @@
 
 @	$Script_802A383C
 {
+		Set  *NewPowerBounceCount 0`
     0:  Call  LoadActionCommand ( .ActionCommand:Jump )
    10:  Call  802A9000 ( )
    1C:  Call  8026919C  ( $???_802A2710 )
@@ -388,15 +425,18 @@
   118:  Switch  *Var0
   124:  	Case  >  .False
   130:  		Call  SetActorSounds    ( .Actor:Player .ActorSound:Hurt 0000015C 00000000 )
+				Add  *NewPowerBounceCount 1`
   14C:  		Call  PlayerDamageEnemy ( *Var0 ~Flags:DamageType:PowerBounce|Jump 00000000 00000000 *VarC 00000050 )
   170:  	Default
   178:  		Call  SetActorSounds    ( .Actor:Player .ActorSound:Hurt 0000015C 00000000 )
+				Add  *NewPowerBounceCount 1`
   194:  		Call  PlayerDamageEnemy ( *Var0 ~Flags:DamageType:PowerBounce|Jump 00000000 00000000 *VarC 00000030 )
   1B8:  EndSwitch
   1C0:  Switch  *Var0
   1CC:  	CaseOR  ==  .HitResult:Hit % 0
   1D8:  	CaseOR  ==  .HitResult:QuakeImmune % 2
   1E4:  		ExecWait  $Script_802A1AC0
+				ExecWait $SetPowerBounceHighScore
   1F0:  		Return
   1F8:  	EndCaseGroup
   200:  	CaseOR  ==  00000001 % 1
@@ -468,8 +508,10 @@
 					If    *VarC <= 0`
 						Set  *VarC 1`
 					EndIf
-  550:  			Call  PlayerPowerBounceEnemy    ( *Var0 ~Flags:DamageType:PowerBounce|Jump 00000000 00000000 *VarC *VarD 00000040 )
+					Add  *NewPowerBounceCount 1`
+  550:  			Call  PlayerPowerBounceEnemy  ( *Var0 ~Flags:DamageType:PowerBounce|Jump 00000000 00000000 *VarC *VarD 00000040 )
   578:  		Else
+					Add  *NewPowerBounceCount 1`
   580:  			Call  SetActorSounds    ( .Actor:Player .ActorSound:Hurt 0000015C 00000000 )
   59C:  			Call  PlayerPowerBounceEnemy    ( *Var0 ~Flags:DamageType:PowerBounce|Jump 00000000 00000000 *VarC *VarD 000000E0 )
   5C4:  		EndIf
@@ -478,6 +520,7 @@
 				If    *VarC <= 0`
 					Set  *VarC 1`
 				EndIf
+				Add  *NewPowerBounceCount 1`
   5D4:  		Call  SetActorSounds    ( .Actor:Player .ActorSound:Hurt 0000015C 00000000 )
   5F0:  		Call  PlayerPowerBounceEnemy    ( *Var0 ~Flags:DamageType:PowerBounce|Jump 00000000 00000000 *VarC *VarD 00000020 )
   618:  EndSwitch
@@ -507,15 +550,18 @@
   6F8:  	CaseOR  ==  .HitResult:QuakeImmune % 2
   704:  		If  *Flag[00]  ==  .True
   714:  			ExecWait  $Script_802A16E8
+					ExecWait $SetPowerBounceHighScore
   720:  			Return
   728:  		EndIf
   730:  		ExecWait  $Script_802A1AC0
+				ExecWait $SetPowerBounceHighScore
   73C:  		Return
   744:  	EndCaseGroup
   74C:  	CaseOR  ==  00000001 % 1
   758:  	CaseOR  ==  00000003 % 3
   764:  		If  *Flag[00]  ==  .True
   774:  			ExecWait  $Script_802A16E8
+					ExecWait $SetPowerBounceHighScore
   780:  			Return
   788:  		EndIf
   790:  	EndCaseGroup

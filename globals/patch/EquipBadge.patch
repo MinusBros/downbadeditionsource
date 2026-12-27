@@ -1,0 +1,40 @@
+%Credit to Laura
+
+#export:Function $Function_EquipBadge {
+    PUSH RA, S0, S1
+    
+	% get argument: badgeID
+	COPY      S0, A0 % S0: Evt* script (function argument)
+	LW        S1, C (S0) % S1: Bytecode* args = script->ptrReadPos
+	
+	JAL       ~Func:get_variable 
+	LW        A1, 0 (S1) % arg A1: *args
+	
+	COPY      S1, V0 % S1: first arg badgeID
+    
+    % loop through gPlayerData->equippedBadges
+    LI t0, 8010F290 % gPlayerData
+    ADDIU S0, t0, 208 % equippedBadges
+    
+    ORI t2, R0, 40 % 64 i.e. length of equippedBadges
+    
+.loopStart
+    LH t1, 0(S0) % t1 = equippedBadges[i]
+    BEQ t1, R0, .addBadge
+    ADDIU t2, t2, FFFF % t2 -= 1
+    
+    BGEZ t2, .loopStart
+    ADDIU S0, S0, 2
+
+    % equippedBadges full
+    B .return
+    NOP
+    
+.addBadge
+    SH S1, 0(S0) % equippedBadges[i] = badgeID
+    
+.return
+    POP RA, S0, S1
+    JR RA
+    ORI V0, R0, 2
+}

@@ -47,7 +47,7 @@
 .Element:Magic     -1`
 .Element:Quake      1`
 .Element:Hammer     1`
-.Element:Throw      2`
+.Element:Throw     99`
 .Element:End
 }
 
@@ -322,22 +322,53 @@
 	Kill  $MonitorPos
 	Wait  2`
 	Call  802D5FA4  ( 00000007 )
-    % Randomize Broozer attack
+	ExecWait  $SetupBroozer
+    Call EnableIdleScript  ( .Actor:Self .True )
+    Call UseIdleAnimation  ( .Actor:Self .True )
+    Return
+    End
+}
+
+
+#new:Script  $SetupBroozer
+{
+	Call  GetActorHP    ( .Actor:Self *Var0 )
+    Call  GetEnemyMaxHP ( .Actor:Self *Var1 )
+	Mul   *Var0  00000064 
+    Div   *Var0  *Var1 
+	If  *Var0  <  00000032 
+		Goto BroozerAltAttack
+	EndIf
+   % Randomize Broozer attack
     Call RandInt ( 100` *Var0 )
     If *Var0 < 50`
         % The intent of this attack is that he basically runs over Mario, off screen and appears on the other side where goes back to his position
         ExecWait $Script_AttackPunch_Broozer
-		Exec  $MonitorPos
-        610:  Call  EnableIdleScript  ( .Actor:Self 00000001 )
-        624:  Call  UseIdleAnimation  ( .Actor:Self .True )
     Else
         % Punches barrel at you, if you block it, GREAT! If you fail, 2 damage and it knocks your partner out for two turns
         ExecWait $Script_AttackBarrel_Broozer
-		Exec  $MonitorPos
-        610:  Call  EnableIdleScript  ( .Actor:Self 00000001 )
-        624:  Call  UseIdleAnimation  ( .Actor:Self .True )
     EndIf
-
+	Goto  AfterBroozerAttack
+	Label BroozerAltAttack
+    Call RandInt ( 100` *Var0 )
+	Switch  *Var0
+		Case  < 20`
+			ExecWait $Script_AttackPunch_Broozer
+		Case  < 72`
+			ExecWait $Script_AttackPunchBig_Broozer
+		Case  > 72`
+			ExecWait $Script_AttackBarrel_Broozer
+	EndSwitch 
+	Goto  AfterBroozerAttack
+    If *Var0 < 50`
+        % The intent of this attack is that he basically runs over Mario, off screen and appears on the other side where goes back to his position
+        ExecWait $Script_AttackPunch_Broozer
+    Else
+        % Punches barrel at you, if you block it, GREAT! If you fail, 2 damage and it knocks your partner out for two turns
+        ExecWait $Script_AttackBarrel_Broozer
+    EndIf	
+	Label AfterBroozerAttack
+	Exec  $MonitorPos
     % Randomize Broozer safety
     Call RandInt ( 100` *Var0 )
     If *Var0 < 50`
@@ -347,10 +378,10 @@
         % Broozer is safe
         Call  SetActorVar  ( .Actor:Self .avar_counter .False )
     EndIf
-    Call EnableIdleScript  ( .Actor:Self .True )
-    Call UseIdleAnimation  ( .Actor:Self .True )
-    Return
-    End
+    Call  EnableIdleScript  ( .Actor:Self 00000001 )
+    Call  UseIdleAnimation  ( .Actor:Self .True )
+	Return
+	End
 }
 
 #new:Script $Script_AttackPunch_Broozer {
@@ -402,7 +433,7 @@
     EndSwitch
     % Damage Mario
     Wait  2`
-    Call  EnemyDamageTarget ( .Actor:Self *VarA ~Flags:DamageType:MultiBounce 00000000 00000000 13` 00000020 )
+    Call  EnemyDamageTarget ( .Actor:Self *VarA ~Flags:DamageType:0 00000000 00000000 7` 00000020 )
 
     % Broozer runs off screen
     Call  GetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
@@ -422,6 +453,77 @@
     Call  RunToGoal         ( .Actor:Self 0` .False )
     Call SetAnimation       ( .Actor:Self .part_broozer .anim_broozer_idle)
     Wait  5`
+
+    Return
+    End
+}
+
+
+
+
+#new:Script $Script_AttackPunchBig_Broozer {
+    Call  SetTargetActor        ( .Actor:Self .Actor:Player )
+    Call  UseBattleCamPreset    ( 0000003F )
+    Call  BattleCamTargetActor  ( .Actor:Self )
+
+    % Broozer run to Mario
+	Call  SetAnimationRate  ( .Actor:Self 00000001 *Fixed[0.64] )
+    Call  SetAnimation          ( .Actor:Self .part_broozer .anim_broozer_run )   
+    Call  SetGoalToTarget       ( .Actor:Self )
+    Call  AddGoalPos            ( .Actor:Self 40` 0` 0` )
+    Call  SetActorSpeed         ( .Actor:Self *Fixed[4.2] ) 
+    Call  RunToGoal             ( .Actor:Self 0` .False )
+	Call  SetAnimationRate  ( .Actor:Self 00000001 *Fixed[1.0] )
+    % Broozer punch
+    Call SetAnimation       ( .Actor:Self .part_broozer 00F8000F )
+	Wait  12`
+	Loop  2`
+		Call  PlaySound     ( 3EE )
+		Wait  6`
+	EndLoop
+	Wait  6`
+	Call SetAnimation       ( .Actor:Self .part_broozer 00F80010 )
+	Wait 8`
+
+    % Get successful hit
+    Call  EnemyTestTarget       ( .Actor:Self *VarA ~Flags:DamageType:0 00000000 00000001 00000010 )
+    Switch  *VarA 
+      CaseOR  ==  .HitResult:Miss
+      CaseOR  ==  .HitResult:Lucky
+        % Do Lucky hit
+		Wait  8`
+        If  *VarA  ==  .HitResult:Lucky
+            Call  EnemyTestTarget   ( .Actor:Self *VarA ~Flags:DamageType:TriggerLucky 00000000 00000000 00000000 )
+        EndIf
+
+        % Send Broozer to other side of the screen and run home
+        Call SetAnimation       ( .Actor:Self .part_broozer 00F80003)
+        Wait  28`
+        Call  SetAnimation      ( .Actor:Self .part_broozer .anim_broozer_run )
+        Call  SetGoalToHome     ( .Actor:Self )
+        Call  GetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
+        Call  SetActorSpeed     ( .Actor:Self *Fixed[9.0] ) 
+        Call  RunToGoal         ( .Actor:Self 0` .False )
+        Call  YieldTurn ( )
+        
+        Return
+      EndCaseGroup
+    EndSwitch
+    % Damage Mario
+    Wait  2`
+	Call     SetGoalToTarget 	( .Actor:Self )
+    Call  EnemyDamageTarget ( .Actor:Self *VarA ~Flags:DamageType:MultiBounce 00000000 00000000 13` 00000020 )
+	Wait  16`
+
+    % Send Broozer to other side of the screen and run home
+    Call  SetAnimation      ( .Actor:Self .part_broozer .anim_broozer_run )
+    Call  SetGoalToHome     ( .Actor:Self )
+    Call  GetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
+    Call  SetActorSpeed     ( .Actor:Self *Fixed[11.0] ) 
+    Call  RunToGoal         ( .Actor:Self 0` .False )
+    Call SetAnimation       ( .Actor:Self .part_broozer .anim_broozer_idle)
+    Wait  5`
+    Call  YieldTurn ( )
 
     Return
     End

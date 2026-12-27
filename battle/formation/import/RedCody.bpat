@@ -279,6 +279,7 @@
   420:  			Wait  1`
   42C:  		EndLoop
   434:  		Call  SetPartAlpha      ( .Actor:Self 00000001 000000FF )
+				Call  SetActorVar   ( .Actor:Self 00000001 00000000 )	%If they miss, they get angry and buff
   44C:  		Call  EnableIdleScript  ( .Actor:Self 00000001 )
   460:  		Call  UseIdleAnimation  ( .Actor:Self .True )
   474:  		Return
@@ -415,40 +416,42 @@
 
 
 %If idle long enough, change to thinking variation
+
 #new:Script  $MonitorPos
 {
+	Set  *GB_EnemyDefense 0`
 	Loop
-	If  *GlobalTurnCount > 0`
-		Call  GetBattleState    ( *Var7 )
-		Switch  *Var7
-			CaseOR == .BattleState:PlayerMenu
-			CaseOR == .BattleState:PartnerMenu
-			CaseOR == .BattleState:BeginPlayerTurn
-			CaseOR == .BattleState:BeginPartnerTurn
-				Wait  45`
-				Call  $Function_SongVariationOn ( )
-			EndCaseGroup
-			CaseOR == .BattleState:PlayerMove
-			CaseOR == .BattleState:PartnerMove
-			CaseOR == .BattleState:EnemyMove
-			CaseOR == .BattleState:SelectTarget
-			CaseOR == .BattleState:EndPlayerTurn
-			CaseOR == .BattleState:EndPartnerTurn
-			CaseOR == .BattleState:PrepareMenu
-				Call  $Function_SongVariationOff ( )
-			EndCaseGroup
-		EndSwitch
-	EndIf
-	Wait  4`
+		If  *GB_EnemyDefense  == 1`
+			BreakLoop
+		EndIf
+		Call  GetActorPos       ( .Actor:Player *Var7 *Var8 *Var9 )
+			If  *Var7 > -88`
+				BreakLoop
+			EndIf
+		Call  GetActorPos       ( .Actor:Partner *Var7 *Var8 *Var9 )
+			If  *Var7 > -45`
+				BreakLoop
+			EndIf
+		Add  *Var6  1`
+		If   *Var6  > 40`
+			Call  $Function_SongVariationOn ( )
+		EndIf
+		Wait  2`
 	EndLoop
+	Set  *GB_EnemyDefense 0`
+	Call  $Function_SongVariationOff ( )
+	Wait  2`
 	Return
 	End
 }
 
 #new:Script $Script_TakeTurn_802233E0_16 {
+		Set  *GB_EnemyDefense 1`
   21C:  ExecWait  $Script_RMagikoopa_WandStrike_16 
 		Call  ActorExists   ( .Actor:Enemy1 *Var0 )
 		If  *Var0  ==  .False
+			Set  *GB_EnemyDefense 0`
+			Exec $MonitorPos
 			Return
 		EndIf
 		%Only buff every two turns
@@ -457,6 +460,7 @@
 			Call     SetActorVar 	( .Actor:Self 00000001 1` )
 		Else
 			Call     SetActorVar 	( .Actor:Self 00000001 0` )
+			Set  *GB_EnemyDefense 0`
 			Return
 		EndIf
 			Call  GetActorVar   ( .Actor:Self 00000003 *Var1 )  %Play dialogue once
@@ -525,6 +529,7 @@
   6D4:  Call  WaitForBuffDone ( )
   6E0:  Call  UseBattleCamPreset    ( 00000002 )
   6F0:  Wait  10`
+		Set  *GB_EnemyDefense 0`
   708:  Call  EnableIdleScript      ( .Actor:Self 00000001 )
   71C:  Call  UseIdleAnimation      ( .Actor:Self .True )
   730:  Return

@@ -8,52 +8,94 @@
 #define .NpcID:SkyGuy_08            08
 #define .NpcID:SkyGuy_09            09
 
-@	$AISettings_8024394C
+
+@	$Script_Main_EnterWalk
 {
-    5.0 % move speed
-    90` % move time
-    0` % wait time
-  100.0 % alert radius
-   30.0
-    4`
-    8.0 % chase speed
-    6`
-    1`
-  160.0 % chase radius
-   50.0
-    1`
+    0:  Set   *GB_WorldLocation  .Location:ShyGuysToybox
+   10:  Call  SetSpriteShading  ( .Shading:None )
+   20:  Call  SetCamPerspective ( .Cam:Default 00000003  25`  16`  4096` )
+   40:  Call  SetCamBGColor     ( .Cam:Default  0`  0`  0` )
+   5C:  Call  SetCamEnabled     ( .Cam:Default .True )
+   70:  If  *GF_OMO07_SpawnedPeachChoice2  ==  .False
+   80:  	Call  MakeNpcs  ( .True $NpcGroupList_80245DCC )
+   94:  Else
+   9C:  	If  *GF_OMO07_Item_ThunderRage  ==  .False
+   AC:  		Switch  *GB_OMO_PeachChoice2
+   B8:  			Case  ==  00000000
+   C4:  				Call  MakeNpcs  ( .True $NpcGroupList_80245CB8 )
+   D8:  			Case  ==  00000001
+   E4:  				Call  MakeNpcs  ( .True $NpcGroupList_80245D18 )
+   F8:  			Case  ==  00000002
+  104:  				Call  MakeNpcs  ( .True $NpcGroupList_80245D78 )
+						If  *GF_OMO07_Item_ThunderRage == .False
+							Exec  $CheckThunderRage
+						EndIf
+  118:  				Call  MakeItemEntity    ( .Item:ThunderRage ~Vec3d:Item80243560 .ItemSpawnMode:Fixed_NeverVanish *GF_OMO07_Item_ThunderRage )
+  13C:  		EndSwitch
+  144:  	Else
+  14C:  		Call  MakeNpcs  ( .True $NpcGroupList_80245D78 )
+  160:  	EndIf
+  168:  EndIf
+  170:  ExecWait  $Script_MakeEntities
+  17C:  ExecWait  $Script_8024389C
+  188:  ExecWait  $Script_80243350
+  194:  Exec  $Script_80243E50
+    0:  Call  GetLoadType   ( *Var1 )
+   10:  If  *Var1  ==  00000001
+   20:  	Exec  EnterSavePoint
+			Exec $Script_8024341C
+   38:  	Return
+   40:  EndIf
+  1A0:  If  *GF_OMO07_SpawnedPeachChoice2  ==  .False
+  1B0:  	Exec  $Script_80246734
+  1BC:  	Wait  2`
+  1C8:  Else
+  1D0:  	Set   *Var0  $Script_8024341C
+  1E0:  	Exec  EnterWalk
+  1EC:  	Wait  1`
+  1F8:  EndIf
+		Thread
+		If   *GF_OMO07_Chest_FryingPan == .False
+			Wait 6`
+			Exec $AutoSave
+		EndIf
+		EndThread
+  200:  Return
+  208:  End
 }
 
 
-@	$AISettings_80243A2C
-{
-    4.5 % move speed
-    0` % move time
-    0` % wait time
-  120.0 % alert radius
-   30.0
-    3`
-    7.0 % chase speed
-    60`
-    3`
-  150.0 % chase radius
-   30.0
-    1`
-}
 
-
-
-@	$Script_NpcAI_80244140
-{
-   [BC]  		Call  SetNpcSpeed   ( .Npc:Self *Fixed[10.0] )
-   [E4]  		Call  SetNpcSpeed   ( .Npc:Self *Fixed[12.0] )
-  [114]  		Call  SetNpcSpeed   ( .Npc:Self *Fixed[10.0] )
-}
+%Ice Power has been moved from the Toy Box to a sidequest
 
 @	$Script_MakeEntities
 {
-   [70]  Call  AssignFlag    ( *OMO07_NewAttackFX )
+    0:  Call  MakeEntity    ( .Entity:Chest ~Vec4d:Entity802462C0 00000000 80000000 )
+   28:  Call  AssignFlag    ( *GF_OMO07_Chest_FryingPan )
+   38:  Call  AssignScript  ( $Script_80245F4C )
+   48:  Call  MakeEntity    ( .Entity:Chest ~Vec4d:Entity80246308 00000000 80000000 )
+   70:  Call  AssignFlag    ( *OMO07_NewAttackFX )
+   80:  Call  AssignScript  ( $Script_80245FA8 )
+  154:  If  *OMO07_DestroyableBlock  ==  .False
+  178:  	Bind  $Script_BlowUpBlock .Trigger:PointBomb $TriggerCoord 00000001 00000000
+  194:  Else
+  19C:  	Call  SetGroupEnabled       ( ~Model:newblock 00000000 )
+			Call  SetGroupEnabled       ( ~Model:newcrack 00000000 )
+  1B0:  	Call  ModifyColliderFlags   ( 00000000 ~Collider:newblock 7FFFFE00 )
+			Call  MakeItemEntity    ( .Item:StarPiece ~Vec3d:NewStarPiece .ItemSpawnMode:Fixed_NeverVanish *OMO07_NewStarPiece )
+  1C8:  EndIf
+   D8:  Call  MakeEntity    ( .Entity:YellowBlock ~Vec4d:Entity80246398 .Item:SkyJuice 80000000 )
+  100:  Call  AssignBlockFlag   ( *GF_OMO07_ItemBlock_Coin )
+  110:  Call  MakeEntity    ( .Entity:StarBoxLaucher ~Vec4d:Entity802463D0 80000000 )
+  134:  Call  AssignScript  ( $Script_8024623C )
+  144:  Call  MakeEntity    ( .Entity:StarBoxLaucher ~Vec4d:Entity80246404 80000000 )
+  168:  Call  AssignScript  ( $Script_80246268 )
+  178:  Call  MakeEntity    ( .Entity:StarBoxLaucher ~Vec4d:Entity80246438 80000000 )
+  19C:  Call  AssignScript  ( $Script_80246294 )
+  1AC:  Return
+  1B4:  End
 }
+
 %Instead of Defend Plus, we got a new Attack FX Badge
 
 @	$Script_80245FA8
@@ -66,6 +108,36 @@
    44:  End
 }
 
+
+
+#new:TriggerCoord $TriggerCoord
+{
+	~BombPos:BombPos % 255.000000 50.000000 -80.000000 0.000000
+}
+
+#new:Script $Script_BlowUpBlock
+{
+    0:  SetGroup  00000000
+    C:  SuspendAll  00000001
+   18:  Call  PlayEffect    ( 00000042 00000000 00000011 0000000B 00000001 0000000A 0000001E 00000000 00000000 00000000 00000000 00000000 00000000 00000000 )
+   5C:  Call  EnableModel   ( ~Model:newcrack .False )
+		Call  EnableModel   ( ~Model:newblock .False )
+		Call  MakeItemEntity    ( .Item:StarPiece ~Vec3d:NewStarPiece .ItemSpawnMode:Fixed_NeverVanish *OMO07_NewStarPiece )
+   70:  Loop  0000000A
+   7C:  	Call  SetGroupEnabled   ( ~Model:newblock 00000001 )
+			Call  SetGroupEnabled   ( ~Model:newcrack 00000001 )
+   90:  	Wait  1`
+   9C:  	Call  SetGroupEnabled   ( ~Model:newblock 00000000 )
+			Call  SetGroupEnabled   ( ~Model:newcrack 00000000 )
+   B0:  	Wait  1`
+   BC:  EndLoop
+   C4:  Call  ModifyColliderFlags   ( 00000000 ~Collider:newblock 7FFFFE00 )
+   DC:  Set   *OMO07_DestroyableBlock  .True
+   EC:  ResumeAll  00000001
+   F8:  Unbind
+  100:  Return
+  108:  End
+}
 
 #import AutoSave.mpat
 
@@ -103,57 +175,176 @@
 }
 
 
-@	$Script_Main_EnterWalk
+
+
+%Funny insta-kill. Oh and you don't get to keep the Thunder Rage in case you're wondering 
+#new:Script  $CheckThunderRage
 {
-    0:  Set   *GB_WorldLocation  .Location:ShyGuysToybox
-   10:  Call  SetSpriteShading  ( .Shading:None )
-   20:  Call  SetCamPerspective ( .Cam:Default 00000003  25`  16`  4096` )
-   40:  Call  SetCamBGColor     ( .Cam:Default  0`  0`  0` )
-   5C:  Call  SetCamEnabled     ( .Cam:Default .True )
-   70:  If  *GF_OMO07_SpawnedPeachChoice2  ==  .False
-   80:  	Call  MakeNpcs  ( .True $NpcGroupList_80245DCC )
-   94:  Else
-   9C:  	If  *GF_OMO07_Item_ThunderRage  ==  .False
-   AC:  		Switch  *GB_OMO_PeachChoice2
-   B8:  			Case  ==  00000000
-   C4:  				Call  MakeNpcs  ( .True $NpcGroupList_80245CB8 )
-   D8:  			Case  ==  00000001
-   E4:  				Call  MakeNpcs  ( .True $NpcGroupList_80245D18 )
-   F8:  			Case  ==  00000002
-  104:  				Call  MakeNpcs  ( .True $NpcGroupList_80245D78 )
-  118:  				Call  MakeItemEntity    ( .Item:ThunderRage ~Vec3d:Item80243560 .ItemSpawnMode:Fixed_NeverVanish *GF_OMO07_Item_ThunderRage )
-  13C:  		EndSwitch
-  144:  	Else
-  14C:  		Call  MakeNpcs  ( .True $NpcGroupList_80245D78 )
-  160:  	EndIf
-  168:  EndIf
-  170:  ExecWait  $Script_MakeEntities
-  17C:  ExecWait  $Script_8024389C
-  188:  ExecWait  $Script_80243350
-  194:  Exec  $Script_80243E50
-    0:  Call  GetLoadType   ( *Var1 )
-   10:  If  *Var1  ==  00000001
-   20:  	Exec  EnterSavePoint
-			Exec $Script_8024341C
-   38:  	Return
-   40:  EndIf
-  1A0:  If  *GF_OMO07_SpawnedPeachChoice2  ==  .False
-  1B0:  	Exec  $Script_80246734
-  1BC:  	Wait  2`
-  1C8:  Else
-  1D0:  	Set   *Var0  $Script_8024341C
-  1E0:  	Exec  EnterWalk
-  1EC:  	Wait  1`
-  1F8:  EndIf
-		Thread
-		If   *GF_OMO07_Chest_FryingPan == .False
-			Wait 6`
-			Exec $AutoSave
-		EndIf
-		EndThread
-  200:  Return
-  208:  End
+			Label  0
+			If  *GF_OMO07_Item_ThunderRage == .False
+				Wait  1`
+				Goto  0
+			EndIf
+			Wait  20`
+			
+						Call  WaitForPlayerInputEnabled ( )
+						Call  DisablePlayerInput    ( .True )
+						Call  FadeOutMusic      ( 00000000 000002DC )
+ 11D8:  				Call  PlaySoundAtPlayer ( 00002127 00000000 )
+ 11EC: 					 Call  GetPlayerPos      ( *Var0 *Var1 *Var2 )
+ 1204: 					 Add   *Var2  00000005
+ 1214:  				Call  PlayEffect        ( ~FX:Lightning:YellowMagic2 *Var0 *Var1 *Var2 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 )
+						Wait  5`
+						Call FindItem  ( .Item:ThunderRage *VarE ) 
+						Call  RemoveItemAt  ( *VarE )
+						Call  SetPlayerAnimation    ( 00080029 )
+						Wait  100`
+						Call  GotoMap   ( "gv_01" 00000000 )
+						Wait  80`	
+		Return
+		End
 }
+
+@	$AISettings_8024394C
+{
+    5.0 % move speed
+    90` % move time
+    0` % wait time
+  100.0 % alert radius
+   30.0
+    4`
+    8.0 % chase speed
+    6`
+    1`
+  160.0 % chase radius
+   50.0
+    1`
+}
+
+
+@	$AISettings_80243A2C
+{
+    4.5 % move speed
+    0` % move time
+    0` % wait time
+  120.0 % alert radius
+   30.0
+    3`
+    7.0 % chase speed
+    60`
+    3`
+  150.0 % chase radius
+   30.0
+    1`
+}
+
+
+@	$Script_NpcAI_80244140
+{
+    0:  Label  0
+    C:  Call  GetSelfVar    ( 00000000 *Var0 )
+   20:  Switch  *Var0
+   2C:  	Case  ==  00000000
+   38:  		Call  SetNpcPos ( .Npc:Self  0`  -1000`  0` )
+   54:  	Case  ==  00000001
+   60:  		Call  SetNpcFlagBits    ( .Npc:Self 00000002 .False )
+   78:  		Call  EnableNpcShadow   ( .Npc:Self .True )
+   8C:  		Call  SetSelfEnemyFlagBits  ( 00000001 00000000 )
+   A0:  		Call  SetNpcPos     ( .Npc:Self  800`  35`  75` )
+   BC:  		Call  SetNpcSpeed   ( .Npc:Self *Fixed[10.0] )
+   D0:  		Call  SetNpcAnimation   ( .Npc:Self 003B0C03 )
+   E4:  		Call  SetNpcSpeed   ( .Npc:Self *Fixed[10.0] )
+   F8:  		Call  NpcMoveTo     ( .Npc:Self  665`  75`  0` )
+  114:  		Call  SetNpcSpeed   ( .Npc:Self *Fixed[10.0] )
+  128:  		Call  NpcMoveTo     ( .Npc:Self  615`  -107`  0` )
+	  188:  	Call  SetNpcJumpscale   ( .Npc:Self *Fixed[1.9] )
+	  19C:  	Call  PlaySoundAtNpc    ( .Npc:Self 32C 00000000 )
+	  1B4:  	Call  NpcJump0  ( .Npc:Self 575` 0` -107`  10` )
+				Call  SetNpcSpeed   ( .Npc:Self *Fixed[10.0] )
+  144:  		Call  NpcMoveTo     ( .Npc:Self  100`  -107`  0` )
+  160:  		Call  NpcMoveTo     ( .Npc:Self  -10`  -107`  0` )
+  17C:  		Call  SetSelfVar    ( 00000000 00000002 )
+  190:  		Call  SetSelfVar    ( 00000001 00000000 )
+  1A4:  	Case  ==  00000002
+  1B0:  		Call  GetPlayerPos  ( *Var0 *Var1 *Var2 )
+  1C8:  		If  *Var0  <  00000082
+  1D8:  			Wait  40`
+  1E4:  			Call  SetSelfVar    ( 00000000 00000003 )
+  1F8:  		EndIf
+  200:  		Call  GetSelfVar    ( 00000001 *Var0 )
+  214:  		Add   *Var0  00000001
+  224:  		Call  SetSelfVar    ( 00000001 *Var0 )
+  238:  		If  *Var0  >  000000B4
+  248:  			Wait  40`
+  254:  			Call  SetSelfVar    ( 00000000 00000003 )
+  268:  			Call  SetSelfVar    ( 00000001 00000000 )
+  27C:  		EndIf
+  284:  	Case  ==  00000003
+  290:  		Call  PlaySoundAt   ( 000001D9 00000000 00000019 00000000 FFFFFFC9 )
+  2B0:  		Thread
+  2B8:  			Set   *AreaFlag[00F]  .True
+  2C8:  			Set   *Var2  *MapVar[0]
+  2D8:  			Add   *Var2  000000B4
+  2E8:  			Call  MakeLerp  ( *MapVar[0] *Var2 0000001E .Easing:CosInOut )
+  304:  			Label  A
+  310:  			Call  UpdateLerp ( )
+  31C:  			Call  RotateModel   ( ~Model:k *Var0 00000000 00000001 00000000 )
+  33C:  			Call  UpdateColliderTransform   ( ~Collider:tt1 )
+  34C:  			Wait  1`
+  358:  			If  *Var1  ==  00000001
+  368:  				Goto  A
+  374:  			EndIf
+  37C:  			Set   *MapVar[0]  *Var2
+  38C:  			Mod   *MapVar[0]  00000168
+  39C:  			Set   *AreaFlag[00F]  .False
+  3AC:  			Call  SetNpcFlagBits    ( .Npc:Self 00000040 .False )
+  3C4:  		EndThread
+  3CC:  		Wait  10`
+  3D8:  		Call  NpcMoveTo     ( .Npc:Self  -10`  50`  0` )
+  3F4:  		Call  GetSelfVar    ( 00000000 *Var0 )
+  408:  		If  *Var0  ==  00000003
+  418:  			Call  SetSelfVar    ( 00000000 00000004 )
+  42C:  		EndIf
+  434:  	Case  ==  00000004
+  440:  		Wait  1`
+  44C:  		Call  BindNpcAI ( .Npc:Self $Script_NpcAI_8024397C )
+  460:  		Wait  10`
+  46C:  	Case  ==  0000000A
+  478:  		Call  DisablePlayerInput    ( .True )
+  488:  		Loop  0000001E
+  494:  			Call  GetSelfNpcID  ( *Var0 )
+  4A4:  			Call  $Function_80242EA8    ( *Var0 00000000 )
+  4B8:  			Wait  1`
+  4C4:  		EndLoop
+  4CC:  		Call  SetNpcPos ( .Npc:Self  0`  -1000`  0` )
+  4E8:  		Call  DisablePlayerInput    ( .False )
+  4F8:  		Call  SetSelfVar    ( 00000000 00000000 )
+  50C:  	Case  ==  0000000B
+  518:  		Call  GetSelfNpcID  ( *Var0 )
+  528:  		Call  $Function_80242EA8    ( *Var0 00000000 )
+  53C:  		Call  SetNpcPos     ( .Npc:Self  0`  -1000`  0` )
+  558:  		Call  SetSelfVar    ( 00000000 00000000 )
+  56C:  EndSwitch
+  574:  Wait  1`
+  580:  Goto  0
+  58C:  Return
+  594:  End
+}
+
+%Finally fixed this loading zone
+@	$Script_ExitWalk_802433C0
+{
+    0:  SetGroup  0000001B
+    C:  Call  UseExitHeading    ( 0000003C ~Entry:Entry0 )
+   20:  Exec  ExitWalk
+   2C:  Call  GotoMap   ( "omo_18" 00000001 )
+   40:  Wait  100`
+   4C:  Return
+   54:  End
+}
+
+
+
 
 %Now Bombshell Koopa
 @	 $NpcGroup_802452EC
@@ -163,6 +354,47 @@
 	~NoDrops
 	~Movement:NPC_Fuzzy_05
 	~AnimationTable:NPC_Fuzzy_05 % .Sprite:Fuzzy
+	00000000 00000000 00000000 00000000 % no tattle string
+}
+
+
+@	$NpcGroup_80244B2C
+{
+	.NpcID:ShyGuy_01 $NpcSettings_802439BC ~Vec3f:NPC_ShyGuy_01 % 0 -1000 0
+	00200F04 $Script_Init_802447FC 00000000 00000000 0000010E
+	~NoDrops
+	~Movement:NPC_ShyGuy_01
+	~AnimationTable:NPC_ShyGuy_01 % .Sprite:ShyGuy
+	00000000 00000000 00000000 00000000 % no tattle string
+}
+
+@ $NpcGroup_80244D1C
+{
+	.NpcID:ShyGuy_02 $NpcSettings_802439BC ~Vec3f:NPC_ShyGuy_02 % 0 -1000 0
+	00200F04 $Script_Init_802447FC 00000000 00000000 0000010E
+	~NoDrops
+	~Movement:NPC_ShyGuy_02
+	~AnimationTable:NPC_ShyGuy_02 % .Sprite:ShyGuy
+	00000000 00000000 00000000 00000000 % no tattle string
+}
+
+@ $NpcGroup_80244F0C
+{
+	.NpcID:ShyGuy_03 $NpcSettings_802439BC ~Vec3f:NPC_ShyGuy_03 % 0 -1000 0
+	00200F04 $Script_Init_802447FC 00000000 00000000 0000010E
+	~NoDrops
+	~Movement:NPC_ShyGuy_03
+	~AnimationTable:NPC_ShyGuy_03 % .Sprite:ShyGuy
+	00000000 00000000 00000000 00000000 % no tattle string
+}
+
+@ $NpcGroup_802450FC
+{
+	.NpcID:ShyGuy_04 $NpcSettings_802439BC ~Vec3f:NPC_ShyGuy_04 % 0 -1000 0
+	00200F04 $Script_Init_802447FC 00000000 00000000 0000010E
+	~NoDrops
+	~Movement:NPC_ShyGuy_04
+	~AnimationTable:NPC_ShyGuy_04 % .Sprite:ShyGuy
 	00000000 00000000 00000000 00000000 % no tattle string
 }
 

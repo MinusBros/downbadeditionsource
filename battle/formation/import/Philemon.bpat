@@ -1,0 +1,376 @@
+%Philemon from Persona? What's he doing here?
+%That's right, he's a superboss and he wants to test Mario and Goombarius
+
+%I ran out of space for new sprites, so he goes over the Star Rod (D3)
+
+#new:Actor $Philemon {
+% stats
+[Index]         0b 
+[Level]        140`b 
+[MaxHP]        198`b 
+[Coins]          0`b 
+[Flags]       00000000 
+[StatusTable] $StatusTable_Philemon
+% ai
+[PartsCount]    1`s 
+[PartsTable]  $PartsTable_Philemon 
+[Script]      $Script_Init_Philemon 
+% move effectiveness
+[Escape]        0`b 
+[Item]          0`b 
+[AirLift]       0`b 
+[Hurricane]     0`b % Bow's "Spook" as well
+[UpAndAway]     0`b 
+[PowerBounce]  50`b 
+[SpinSmash]     0`b % weight (0-4)
+% ui positions
+[Size]         28`b  24`b % width height
+[HealthBar]     0`b   0`b % dx dy
+[StatusTurn]  -10`b  20`b % dx dy
+[StatusIcon]   10`b  20`b % dx dy
+}
+
+
+#new:DefenseTable $DefenseTable_Philemon {
+.Element:Normal 0
+.Element:End
+}
+
+
+%Only weak to Stop
+#new:StatusTable $StatusTable_Philemon{
+.Status:Normal      0`
+.Status:Default     0`
+.Status:Sleep       0`
+.Status:Poison      0`
+.Status:Frozen      0`
+.Status:Dizzy       0`
+.Status:Fear        0`
+.Status:Static     50`
+.Status:Paralyze    0`
+.Status:Shrink      0`
+.Status:Stop       75`
+.Status:DefaultTurnMod    0`
+.Status:SleepTurnMod      0`
+.Status:PoisonTurnMod     0`
+.Status:FrozenTurnMod     0`
+.Status:DizzyTurnMod      0`
+.Status:FearTurnMod       0`
+.Status:StaticTurnMod     0`
+.Status:ParalyzeTurnMod   0`
+.Status:ShrinkTurnMod     0`
+.Status:StopTurnMod      -1`
+.Status:End
+}
+
+#new:PartsTable $PartsTable_Philemon {
+00800000 01000000 001800FF $IdleAnimations_Philemon $DefenseTable_Philemon 00000000 00000000 FFF60000 00000000 
+}
+
+#new:IdleAnimations $IdleAnimations_Philemon {
+.Status:Normal    00D30201
+.Status:Stop      00D30205
+.Status:Static    00D30205
+.Status:End
+}
+
+#define  1`  .PhilemonTurnCount
+#define  2`  .PhilemonDamagedThisTurn
+
+#new:Script $Script_Init_Philemon {
+    0:  Call  BindTakeTurn      ( .Actor:Self $Script_TakeTurn_Philemon )
+   14:  Call  BindIdle  ( .Actor:Self $Script_Idle_Philemon )
+   28:  Call  BindHandleEvent   ( .Actor:Self $Script_HandleEvent_Philemon )
+		Call  SetActorVar   ( .Actor:Self .PhilemonTurnCount 1` )
+		Call  SetActorVar   ( .Actor:Self .PhilemonDamagedThisTurn 0` )
+   3C:  Return
+   44:  End
+}
+
+
+%/
+Philemon has 6 moves in P2EP
+
+Eternal White, which we'll subtitute Holy damage for Love damage. It also heals him depending on how much damage he deals.
+To make him not heal back a lot, we'll restrict him to only use this move every 3 turns.
+
+Guard Punish, which does Almighty damage. In DBE, it has no element and the plan is to have it do extra damage to Mario
+if he does not damage Philemon that turn.
+
+Photon Cannon, which is also be non-elemental. It hits both Mario and the partner for high damage.
+
+Spectra Force does a random element, so we can have it do the same in DBE. Pick from Fire, Water, Ice, Lightning, Blast, Quake, Magic, or Love.
+Of course, Maho Shield and Magic Block will reduce the damage of this move.
+
+Lastly we have Transient Ripple, which removes buffs, regen and shields. This will act like Bower's shockwave attack.
+To make buffs not completely useless, Philemon will only use this move every 4th turn.
+
+There is also Armageddon R, which may or not be used as a Life Shroom check. Not sure if I will implement this attack due to its absurd nature.
+It does 99 damage to Mario and is unavaoidable.
+/%
+
+
+#new:Script $Script_TakeTurn_Philemon 
+{
+    0:  Call  UseIdleAnimation  ( .Actor:Self .False )
+   14:  Call  EnableIdleScript  ( .Actor:Self 00000000 )
+   28:  Call  SetTargetActor    ( .Actor:Self .Actor:Player )
+   3C:  Call  UseBattleCamPreset    ( 0000003F )
+   4C:  Call  BattleCamTargetActor  ( .Actor:Self )
+		Call  GetActorVar   ( .Actor:Self .PhilemonTurnCount *Var1 )
+		Switch  *Var1
+			Case == 1`
+				Call  SetActorVar   ( .Actor:Self .PhilemonTurnCount 2` )
+				Call  RandInt   ( 1` *Var0 )
+				If   *Var0 == 0`
+					ExecWait  $GuardPunish
+				Else
+					ExecWait  $SpectraForce
+				EndIf
+			Case == 2`
+				Call  SetActorVar   ( .Actor:Self .PhilemonTurnCount 3` )
+				Call  RandInt   ( 1` *Var0 )
+				If   *Var0 == 0`
+					ExecWait  $GuardPunish
+				Else
+					ExecWait  $PhotonCannon
+				EndIf
+			Case == 3`
+				Call  SetActorVar   ( .Actor:Self .PhilemonTurnCount 4` )
+				Call  RandInt   ( 2` *Var0 )
+				If   *Var0 == 0`
+					ExecWait  $SpectraForce
+				Else
+					ExecWait  $EternalWhite
+				EndIf				
+			Case == 4`
+				Call  SetActorVar   ( .Actor:Self .PhilemonTurnCount 5` )
+				ExecWait  $TransientRipple
+			Case == 5`
+				Call  SetActorVar   ( .Actor:Self .PhilemonTurnCount 6` )
+				Call  RandInt   ( 1` *Var0 )
+				If   *Var0 == 0`
+					ExecWait  $SpectraForce
+				Else
+					ExecWait  $PhotonCannon
+				EndIf
+			Case == 6`
+				Call  SetActorVar   ( .Actor:Self .PhilemonTurnCount 5` )
+				Call  RandInt   ( 2` *Var0 )
+				If   *Var0 == 0`
+					ExecWait  $GuardPunish
+				Else
+					ExecWait  $EternalWhite
+				EndIf
+			Case == 7`
+				Call  SetActorVar   ( .Actor:Self .PhilemonTurnCount 8` )
+				Call  RandInt   ( 1` *Var0 )
+				If   *Var0 == 0`
+					ExecWait  $GuardPunish
+				Else
+					ExecWait  $PhotonCannon
+				EndIf
+			Case == 8`
+				Call  SetActorVar   ( .Actor:Self .PhilemonTurnCount 9` )
+				ExecWait  $TransientRipple
+				Call  RandInt   ( 2` *Var0 )
+				Switch  *Var0
+					Case == 0`
+						ExecWait  $PhotonCannon
+					Case == 1`
+						ExecWait  $GuardPunish
+					Case == 2`
+						ExecWait  $SpectraForce
+				EndSwitch
+			Case == 9`
+				Call  SetActorVar   ( .Actor:Self .PhilemonTurnCount 10` )
+				Call  RandInt   ( 2` *Var0 )
+				If   *Var0 == 0`
+					ExecWait  $PhotonCannon
+				Else
+					ExecWait  $EternalWhite
+				EndIf
+			Case == 10`
+				Call  SetActorVar   ( .Actor:Self .PhilemonTurnCount 11` )
+				Call  RandInt   ( 1` *Var0 )
+				If   *Var0 == 0`
+					ExecWait  $GuardPunish
+				Else
+					ExecWait  $SpectraForce
+				EndIf
+			Case == 11`
+				Call  SetActorVar   ( .Actor:Self .PhilemonTurnCount 12` )
+				Call  RandInt   ( 1` *Var0 )
+				If   *Var0 == 0`
+					ExecWait  $PhotonCannon
+				Else
+					ExecWait  $SpectraForce
+				EndIf
+			Case == 12`
+				Call  SetActorVar   ( .Actor:Self .PhilemonTurnCount 5` )
+				ExecWait  $TransientRipple
+				ExecWait  $EternalWhite
+		EndSwitch
+		Call  SetActorVar   ( .Actor:Self .PhilemonDamagedThisTurn 0` )
+  C90:  Call  EnableIdleScript  ( .Actor:Self 00000001 )
+  CA4:  Call  UseIdleAnimation  ( .Actor:Self .True )
+   54:  End
+}
+
+
+#new:Script  $EternalWhite  
+{
+		Return
+		End
+}
+
+
+#new:Script  $GuardPunish
+{
+		
+		Call  GetActorVar   ( .Actor:Self .PhilemonDamagedThisTurn *Var4 )
+		If   *Var4 == 0`
+		Else
+		EndIf
+		Return
+		End
+}
+
+
+#new:Script  $PhotonCannon  
+{
+		Return
+		End
+}
+
+
+#new:Script  $SpectraForce
+{
+		Return
+		End
+}
+
+
+#new:Script  $TransientRipple
+{
+		Return
+		End
+}
+
+
+#new:Script  $ArmageddonR
+{
+		Return
+		End
+}
+
+
+#new:Script $Script_Idle_Philemon {
+  100:  Return
+  108:  End
+}
+
+
+#new:Script $Script_HandleEvent_Philemon {
+    0:  Call  UseIdleAnimation  ( .Actor:Self .False )
+   14:  Call  GetLastEvent      ( .Actor:Self *Var0 )
+   28:  Switch  *Var0 
+   34:  	CaseOR  ==  .Event:HitCombo % 9
+   40:  	CaseOR  ==  .Event:Hit % A
+				Call  SetActorVar   ( .Actor:Self .PhilemonDamagedThisTurn 1` )
+   4C:  		SetConst  *Var0  00000001 
+   5C:  		SetConst  *Var1  00D30201 
+   6C:  		ExecWait  DoNormalHit 
+   78:  	EndCaseGroup
+   80:  	Case  ==  .Event:BurnHit % E
+				Call  SetActorVar   ( .Actor:Self .PhilemonDamagedThisTurn 1` )
+   8C:  		SetConst  *Var0  00000001 
+   9C:  		SetConst  *Var1  00D30201 
+   AC:  		SetConst  *Var2  00D30201
+   BC:  		ExecWait  DoBurnHit 
+   C8:  	Case  ==  .Event:BurnDeath % 24
+   D4:  		SetConst  *Var0  00000001 
+   E4:  		SetConst  *Var1  00D30201 
+   F4:  		SetConst  *Var2  00D30201
+  104:  		ExecWait  DoBurnHit 
+  110:  		SetConst  *Var0  00000001 
+  120:  		SetConst  *Var1  00D30201
+  130:  		ExecWait  DoDeath 
+  13C:  		Return
+  144:  	Case  ==  .Event:SpinSmashHit % B
+				Call  SetActorVar   ( .Actor:Self .PhilemonDamagedThisTurn 1` )
+  150:  		SetConst  *Var0  00000001 
+  160:  		SetConst  *Var1  00D30201 
+  170:  		ExecWait  DoSpinSmashHit 
+  17C:  	Case  ==  .Event:SpinSmashDeath % 21
+  188:  		SetConst  *Var0  00000001 
+  198:  		SetConst  *Var1  00D30201 
+  1A8:  		ExecWait  DoSpinSmashHit 
+  1B4:  		SetConst  *Var0  00000001 
+  1C4:  		SetConst  *Var1  00D30201 
+  1D4:  		ExecWait  DoDeath 
+  1E0:  		Return
+  1E8:  	Case  ==  .Event:ShockHit % 2F
+				Call  SetActorVar   ( .Actor:Self .PhilemonDamagedThisTurn 1` )
+  1F4:  		SetConst  *Var0  00000001 
+  204:  		SetConst  *Var1  00D30201 
+  214:  		ExecWait  DoShockHit 
+  220:  		SetConst  *Var0  00000001 
+  230:  		SetConst  *Var1  00D30201 
+  26C:  	Case  ==  .Event:ShockDeath % 26
+  278:  		SetConst  *Var0  00000001 
+  288:  		SetConst  *Var1  00D30201 
+  298:  		ExecWait  DoShockHit 
+  2A4:  		SetConst  *Var0  00000001 
+  2B4:  		SetConst  *Var1  00D30201 
+  2C4:  		ExecWait  DoDeath 
+  2D0:  		Return
+  2D8:  	CaseOR  ==  00000017 % 17
+  2E4:  	CaseOR  ==  .Event:Immune % 19
+  2F0:  	CaseOR  ==  .Event:AirLiftFailed % 1F
+  2FC:  		SetConst  *Var0  00000001 
+  30C:  		SetConst  *Var1  00D30205 
+  31C:  		ExecWait  DoImmune 
+  328:  	EndCaseGroup
+  330:  	Case  ==  .Event:Death % 20
+  33C:  		SetConst  *Var0  00000001 
+  34C:  		SetConst  *Var1  00D30201 
+  35C:  		ExecWait  DoNormalHit 
+  368:  		Wait  10`
+  374:  		SetConst  *Var0  00000001 
+  384:  		SetConst  *Var1  00D30201 
+  394:  		ExecWait  DoDeath 
+  3A0:  		Return
+  3A8:  	Case  ==  .Event:RecoverStatus % 31
+				Call  SetActorVar   ( .Actor:Self .PhilemonDamagedThisTurn 1` )
+  3B4:  		SetConst  *Var0  00000001 
+  3C4:  		SetConst  *Var1  00D30205 
+  3D4:  		ExecWait  DoRecover 
+  3E0:  	Case  ==  .Event:ScareAway % 39
+  3EC:  		SetConst  *Var0  00000001 
+  3FC:  		SetConst  *Var1  00D30201 
+  40C:  		SetConst  *Var2  00D30201
+  41C:  		ExecWait  DoScareAway 
+  428:  		Return
+  430:  	Case  ==  .Event:BeginAirLift % 3A
+  43C:  		SetConst  *Var0  00000001 
+  44C:  		SetConst  *Var1  00D30201 
+  45C:  		ExecWait  DoAirLift 
+  468:  	Case  ==  .Event:BlowAway % 16
+  474:  		SetConst  *Var0  00000001 
+  484:  		SetConst  *Var1  00D30201 
+  494:  		ExecWait  DoBlowAway 
+  4A0:  		Return
+			Case  ==  .Event:UpAndAway % 3D
+  2FC:  		SetConst  *Var0  00000001 
+  30C:  		SetConst  *Var1  00D30205 
+  31C:  		ExecWait  DoImmune 				
+				ExecWait  $ArmageddonR
+  4A8:  	Default
+  4B0:  EndSwitch
+  4B8:  Call  UseIdleAnimation  ( .Actor:Self .True )
+  4CC:  Return
+  4D4:  End
+}
+
+

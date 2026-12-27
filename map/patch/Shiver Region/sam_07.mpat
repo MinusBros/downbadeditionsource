@@ -6,6 +6,7 @@
 #define .NpcID:PutridPiranha_05     05
 #define .NpcID:Gulpit_06            06
 #define .NpcID:Gulpit_07            07
+#define .Npc:Penguin  10`
 
 @	$Script_Main
 {
@@ -44,6 +45,7 @@
 	00000002 $NpcGroup_80243580 1D090003
 	00000002 $NpcGroup_80243960 1D070003
 	00000002 $NpcGroup_NewGulpit 1D040003
+	1	$NpcGroup_Penguin 0`
 	00000000 00000000 00000000
 }
 
@@ -66,6 +68,75 @@
 	00000000 00000000 $ExtraAnimationList_80242EEC 00000000 % no tattle string
 }
 
+
+#new:NpcSettings $NpcSettings_802436A4
+{
+	00000000 00180018 00000000 00000000 0 00000000 00000000 00000000
+	00000000 00000000 00630000
+}
+
+#new:NpcGroup  $NpcGroup_Penguin
+{
+	% $NpcGroup_80248468[9B0]
+	.Npc:Penguin $NpcSettings_802436A4 ~Vec3f:Penguin % -150 0 400
+	00400C09 $Script_Init_80248188 00000000 00000000 00000000
+	~NoDrops
+	~Movement:Penguin
+	~AnimationTable:Penguin
+	00000000 00000000 00000000 001A00E7 % This penguin who likes gossip. He wanders around t ...
+}
+
+
+#new:Script $Script_Init_80248188
+{
+    0:  Call  GetLoadType   ( *Var1 )
+   10:  If  *Var1  ==  00000001
+			Call  BindNpcInteract   ( .Npc:Self $Script_Interact_PenguinMountain )
+			Call  SetNpcPos ( .Npc:Penguin  -1444`  -120`  -117` )
+   38:  	Return
+   40:  EndIf
+		Call     GetEntryID  	( *Var[0] )
+		If  *Var0 ==  ~Entry:Entry0
+			Call  GetCurrentPartnerID   ( *Var0 )
+			If  *Var0  ==  .Partner:Sushie
+				Call  SetNpcPos ( .Npc:Penguin  -1323`  -120`  -63` )
+				Call  BindNpcIdle       ( .Npc:Self $Script_Idle_NoFish )
+				Return
+			EndIf
+		EndIf
+		Call  SetNpcPos ( .Npc:Penguin  -1444`  -120`  -117` )
+		Call  BindNpcInteract   ( .Npc:Self $Script_Interact_PenguinMountain )
+   14:  Return
+   1C:  End
+}
+
+#new:Script $Script_Interact_PenguinMountain
+{
+		Call  SpeakToPlayer ( .Npc:Penguin 009A0204 009A0201 00000000 00120235 )
+		Wait  5`
+		 Call  SetPlayerAnimation    ( 00010029 )
+		Wait  30`
+		 Call  SetPlayerAnimation    ( 00010002 )
+		Call  SpeakToPlayer ( .Npc:Penguin 009A0204 009A0201 00000000 00120236 )
+		Return
+		End
+}
+
+#new:Script $Script_Idle_NoFish
+{
+    0:  Label  0
+		Call     GetPlayerPos 	( *Var[0] *Var[1] *Var[2] )
+		Wait  1`
+		If   *Var0  <  -1395`
+			Goto  0
+		EndIf
+		Call  DisablePlayerInput    ( .True )
+		Call  SpeakToPlayer ( .Npc:Penguin 009A0204 009A0201 00000000 00120234 )
+		Call  GotoMap   ( "sam_04" 2 )
+   80:  Wait  100`
+   98:  Return
+   A0:  End
+}
 
 @	$AISettings_80242D4C
 {

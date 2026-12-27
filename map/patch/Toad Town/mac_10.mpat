@@ -5,7 +5,7 @@
 	[MainScript] $Script_Main
 	[Background] 80200000
 	[EntryList] $EntryList
-	[EntryCount] 3
+	[EntryCount] 8
 	[MapTattle]   0019019B
 }
 
@@ -14,6 +14,11 @@
 ~Vec4f:Entry0
 ~Vec4f:Entry1
 ~Vec4f:Entry2
+~Vec4f:Entry3
+~Vec4f:Entry4
+~Vec4f:Entry5
+~Vec4f:Entry6
+~Vec4f:Entry7
 }
 
 
@@ -27,7 +32,6 @@
 	Call  SetCamLeadPlayer   ( .Cam:Default .False )
 	Exec  $Script_MakeEntities
 	Exec  $Script_SetupMusic
-	Exec  $Script_SetupTexturePan
 	Exec  $Script_EnterMap
 	Bind  $InteractCulexDoor .Trigger:WallPressA ~Collider:culexdoor 00000001 00000000
 	Return
@@ -49,6 +53,22 @@
 	Call  MakeEntity    ( .Entity:SavePoint ~Vec4d:SaveBlock 80000000 )
 	Call  MakeEntity    ( .Entity:ScriptSpring ~Vec4d:Spring 80000000 )
 	Call  AssignScript    ( $Script_Exit0 )
+		Switch *ThwompTalkCount
+			Case == 0`
+				Call  MakeItemEntity    ( .Item:StarPiece -113` 149` -85` .ItemSpawnMode:Fixed_NeverVanish *MAC10_StarPiece )
+			Case == 1`
+				Call  MakeItemEntity    ( .Item:StarPiece -113` 149` -80` .ItemSpawnMode:Fixed_NeverVanish *MAC10_StarPiece )	
+			Case == 2`
+				Call  MakeItemEntity    ( .Item:StarPiece -113` 149` -76` .ItemSpawnMode:Fixed_NeverVanish *MAC10_StarPiece )
+			Case == 3`
+				Call  MakeItemEntity    ( .Item:StarPiece -113` 149` -72` .ItemSpawnMode:Fixed_NeverVanish *MAC10_StarPiece )
+			Case == 4`
+				Call  MakeItemEntity    ( .Item:StarPiece -113` 149` -70` .ItemSpawnMode:Fixed_NeverVanish *MAC10_StarPiece )
+			Case == 5`
+				Call  MakeItemEntity    ( .Item:StarPiece -113` 149` -66` .ItemSpawnMode:Fixed_NeverVanish *MAC10_StarPiece )
+			Case == 6`
+				Call  MakeItemEntity    ( .Item:StarPiece -113` 5` 28`    .ItemSpawnMode:Fixed_NeverVanish *MAC10_StarPiece )
+		EndSwitch
 	Return
 	End
 }
@@ -78,11 +98,15 @@
 		Case == ~Entry:Entry1
 		   4C:  Set   *Var2  ~Model:jinxdoor
 		   5C:  Set   *Var3  .DoorSwing:In % FFFFFFFF
-   A0:  		ExecWait  EnterSingleDoor
+				ExecWait  EnterSingleDoor
 		Case == ~Entry:Entry2 
 		   4C:  Set   *Var2  ~Model:exitdoor
 		   5C:  Set   *Var3  .DoorSwing:In % FFFFFFFF
-   A0:  		ExecWait  EnterSingleDoor
+				ExecWait  EnterSingleDoor
+		Case == ~Entry:Entry4
+		   4C:  Set   *Var2  ~Model:door2
+		   5C:  Set   *Var3  .DoorSwing:In % FFFFFFFF
+				ExecWait  EnterSingleDoor
 	EndSwitch
 	Return
 	End
@@ -132,6 +156,7 @@
 {
 	Bind  $Script_ExitDoor_Jinx .Trigger:WallPressA ~Collider:jinxdoor 00000001 00000000
 	Bind  $Script_ExitDoor_Exit .Trigger:WallPressA ~Collider:exitdoor 00000001 00000000
+	Bind  $Script_ExitDoor_Door2 .Trigger:WallPressA ~Collider:door2    00000001 00000000
 	Return
 	End
 }
@@ -172,276 +197,93 @@
 }
 
 
-
-#new:Script $Script_TexturePan_Update
+#new:Script $Script_ExitDoor_Door1
 {
-    SetGroup  00000000
-    If  *Var[5]  ==  00000001
-        If  *Var[6]  ==  00000001
-            If  *Var[7]  ==  00000001
-                If  *Var[8]  ==  00000001
-                    Call  $Function_TexturePan_Simple ( )
-                    Return
-                EndIf
-            EndIf
-        EndIf
-    EndIf
-    Call  $Function_TexturePan_Complex ( )
-    Return
-    End
+    0:  SetGroup  0000001B
+    C:  Call  DisablePlayerInput    ( .True )
+   1C:  Call  UseDoorSounds ( .DoorSounds:Basic )
+   2C:  Set   *Var0  ~Entry:Entry3
+   3C:  Set   *Var1  ~Collider:door1
+   4C:  Set   *Var2  ~Model:door1
+   5C:  Set   *Var3  .DoorSwing:Out % FFFFFFFF
+   6C:  Exec  ExitSingleDoor
+   78:  Wait  17`
+   84:  Call  GotoMap   ( "mac_14" 0 )
+   98:  Wait  100`
+   A4:  Return
+   AC:  End
+}
+
+#new:Script $Script_ExitDoor_Door2
+{
+    0:  SetGroup  0000001B
+    C:  Call  DisablePlayerInput    ( .True )
+   1C:  Call  UseDoorSounds ( .DoorSounds:Basic )
+   2C:  Set   *Var0  ~Entry:Entry4
+   3C:  Set   *Var1  ~Collider:door2
+   4C:  Set   *Var2  ~Model:door2
+   5C:  Set   *Var3  .DoorSwing:Out % FFFFFFFF
+   6C:  Exec  ExitSingleDoor
+   78:  Wait  17`
+   84:  Call  GotoMap   ( "mac_13" 0 )
+   98:  Wait  100`
+   A4:  Return
+   AC:  End
 }
 
 
-#new:Script $Script_SetupTexturePan
+#new:Script $Script_ExitDoor_Culex
 {
-	Thread
-		Set  *Var[0] 1
-		Set  *Var[1] 0
-		Set  *Var[2] 0
-		Set  *Var[3] 0
-		Set  *Var[4] 78
-		Set  *Var[5] 0
-		Set  *Var[6] 1
-		Set  *Var[7] 0
-		Set  *Var[8] 0
-		Set  *Var[9] 0
-		Set  *Var[A] 0
-		Set  *Var[B] 0
-		Set  *Var[C] 0
-		Exec $Script_TexturePan_Update
-	EndThread
-	Return
-	End
+    0:  SetGroup  0000001B
+    C:  Call  DisablePlayerInput    ( .True )
+   1C:  Call  UseDoorSounds ( .DoorSounds:Basic )
+   2C:  Set   *Var0  ~Entry:Entry5
+   3C:  Set   *Var1  ~Collider:culexdoor
+   4C:  Set   *Var2  ~Model:culexdoor
+   5C:  Set   *Var3  .DoorSwing:Out % FFFFFFFF
+   6C:  Exec  ExitSingleDoor
+   78:  Wait  17`
+   84:  Call  GotoMap   ( "mac_15" 0 )
+   98:  Wait  100`
+   A4:  Return
+   AC:  End
 }
 
-#new:Function $Function_TexturePan_Simple
+
+
+#new:Script $Script_ExitDoor_Door4
 {
-    ADDIU       SP, SP, FFE8
-    SW          S0, 10 (SP)
-    COPY        S0, A0
-    SW          RA, 14 (SP)
-    LW          V1, A8 (S0)
-    LW          V0, 88 (S0)
-    ADDU        V1, V1, V0
-    BGEZ        V1, .o30
-    SW          V1, A8 (S0)
-    LUI         V0, 2
-    BEQ         R0, R0, .o40
-    ADDU        V0, V1, V0
-    .o30
-    LUI         A0, 2
-    SLT         V0, A0, V1
-    BEQ         V0, R0, .o44
-    SUBU        V0, V1, A0
-    .o40
-    SW          V0, A8 (S0)
-    .o44
-    LW          V1, AC (S0)
-    LW          V0, 8C (S0)
-    ADDU        V1, V1, V0
-    BGEZ        V1, .o64
-    SW          V1, AC (S0)
-    LUI         V0, 2
-    BEQ         R0, R0, .o74
-    ADDU        V0, V1, V0
-    .o64
-    LUI         A0, 2
-    SLT         V0, A0, V1
-    BEQ         V0, R0, .o78
-    SUBU        V0, V1, A0
-    .o74
-    SW          V0, AC (S0)
-    .o78
-    LW          V1, B0 (S0)
-    LW          V0, 90 (S0)
-    ADDU        V1, V1, V0
-    BGEZ        V1, .o98
-    SW          V1, B0 (S0)
-    LUI         V0, 2
-    BEQ         R0, R0, .oA8
-    ADDU        V0, V1, V0
-    .o98
-    LUI         A0, 2
-    SLT         V0, A0, V1
-    BEQ         V0, R0, .oAC
-    SUBU        V0, V1, A0
-    .oA8
-    SW          V0, B0 (S0)
-    .oAC
-    LW          V1, B4 (S0)
-    LW          V0, 94 (S0)
-    ADDU        V1, V1, V0
-    BGEZ        V1, .oCC
-    SW          V1, B4 (S0)
-    LUI         V0, 2
-    BEQ         R0, R0, .oDC
-    ADDU        V0, V1, V0
-    .oCC
-    LUI         A0, 2
-    SLT         V0, A0, V1
-    BEQ         V0, R0, .oE0
-    SUBU        V0, V1, A0
-    .oDC
-    SW          V0, B4 (S0)
-    .oE0
-    LW          A0, 84 (S0)
-    JAL         8011BC1C
-    LW          A1, A8 (S0)
-    LW          A0, 84 (S0)
-    JAL         8011BC34
-    LW          A1, AC (S0)
-    LW          A0, 84 (S0)
-    JAL         8011BC4C
-    LW          A1, B0 (S0)
-    LW          A0, 84 (S0)
-    JAL         8011BC64
-    LW          A1, B4 (S0)
-    LW          RA, 14 (SP)
-    LW          S0, 10 (SP)
-    CLEAR       V0
-    JR          RA
-    ADDIU       SP, SP, 18
+    0:  SetGroup  0000001B
+    C:  Call  DisablePlayerInput    ( .True )
+   1C:  Call  UseDoorSounds ( .DoorSounds:Basic )
+   2C:  Set   *Var0  ~Entry:Entry6
+   3C:  Set   *Var1  ~Collider:door4
+   4C:  Set   *Var2  ~Model:door4
+   5C:  Set   *Var3  .DoorSwing:Out % FFFFFFFF
+   6C:  Exec  ExitSingleDoor
+   78:  Wait  17`
+   84:  Call  GotoMap   ( "mac_16" 0 )
+   98:  Wait  100`
+   A4:  Return
+   AC:  End
 }
 
-#new:Function $Function_TexturePan_Complex
+
+#new:Script $Script_ExitDoor_Door5
 {
-    ADDIU       SP, SP, FFE8
-    SW          S0, 10 (SP)
-    COPY        S0, A0
-    BEQ         A1, R0, .o24
-    SW          RA, 14 (SP)
-    SW          R0, 70 (S0)
-    SW          R0, 74 (S0)
-    SW          R0, 78 (S0)
-    SW          R0, 7C (S0)
-    .o24
-    LW          V0, 70 (S0)
-    BNE         V0, R0, .o64
-    NOP
-    LW          V1, A8 (S0)
-    LW          V0, 88 (S0)
-    ADDU        V1, V1, V0
-    BGEZ        V1, .o50
-    SW          V1, A8 (S0)
-    LUI         V0, 2
-    BEQ         R0, R0, .o60
-    ADDU        V0, V1, V0
-    .o50
-    LUI         A0, 2
-    SLT         V0, A0, V1
-    BEQ         V0, R0, .o64
-    SUBU        V0, V1, A0
-    .o60
-    SW          V0, A8 (S0)
-    .o64
-    LW          V0, 74 (S0)
-    BNE         V0, R0, .oA4
-    NOP
-    LW          V1, AC (S0)
-    LW          V0, 8C (S0)
-    ADDU        V1, V1, V0
-    BGEZ        V1, .o90
-    SW          V1, AC (S0)
-    LUI         V0, 2
-    BEQ         R0, R0, .oA0
-    ADDU        V0, V1, V0
-    .o90
-    LUI         A0, 2
-    SLT         V0, A0, V1
-    BEQ         V0, R0, .oA4
-    SUBU        V0, V1, A0
-    .oA0
-    SW          V0, AC (S0)
-    .oA4
-    LW          V0, 78 (S0)
-    BNE         V0, R0, .oE4
-    NOP
-    LW          V1, B0 (S0)
-    LW          V0, 90 (S0)
-    ADDU        V1, V1, V0
-    BGEZ        V1, .oD0
-    SW          V1, B0 (S0)
-    LUI         V0, 2
-    BEQ         R0, R0, .oE0
-    ADDU        V0, V1, V0
-    .oD0
-    LUI         A0, 2
-    SLT         V0, A0, V1
-    BEQ         V0, R0, .oE4
-    SUBU        V0, V1, A0
-    .oE0
-    SW          V0, B0 (S0)
-    .oE4
-    LW          V0, 7C (S0)
-    BNE         V0, R0, .o124
-    NOP
-    LW          V1, B4 (S0)
-    LW          V0, 94 (S0)
-    ADDU        V1, V1, V0
-    BGEZ        V1, .o110
-    SW          V1, B4 (S0)
-    LUI         V0, 2
-    BEQ         R0, R0, .o120
-    ADDU        V0, V1, V0
-    .o110
-    LUI         A0, 2
-    SLT         V0, A0, V1
-    BEQ         V0, R0, .o124
-    SUBU        V0, V1, A0
-    .o120
-    SW          V0, B4 (S0)
-    .o124
-    LW          A0, 84 (S0)
-    JAL         8011BC1C
-    LW          A1, A8 (S0)
-    LW          A0, 84 (S0)
-    JAL         8011BC34
-    LW          A1, AC (S0)
-    LW          A0, 84 (S0)
-    JAL         8011BC4C
-    LW          A1, B0 (S0)
-    LW          A0, 84 (S0)
-    JAL         8011BC64
-    LW          A1, B4 (S0)
-    LW          V0, 70 (S0)
-    LW          V1, 78 (S0)
-    LW          A0, 98 (S0)
-    ADDIU       V0, V0, 1
-    SW          V0, 70 (S0)
-    LW          V0, 74 (S0)
-    ADDIU       V1, V1, 1
-    SW          V1, 78 (S0)
-    LW          V1, 70 (S0)
-    ADDIU       V0, V0, 1
-    SW          V0, 74 (S0)
-    LW          V0, 7C (S0)
-    SLT         V1, V1, A0
-    ADDIU       V0, V0, 1
-    BNE         V1, R0, .o198
-    SW          V0, 7C (S0)
-    SW          R0, 70 (S0)
-    .o198
-    LW          V0, 74 (S0)
-    LW          V1, 9C (S0)
-    SLT         V0, V0, V1
-    BEQL        V0, R0, .o1AC
-    SW          R0, 74 (S0)
-    .o1AC
-    LW          V0, 78 (S0)
-    LW          V1, A0 (S0)
-    SLT         V0, V0, V1
-    BEQL        V0, R0, .o1C0
-    SW          R0, 78 (S0)
-    .o1C0
-    LW          V0, 7C (S0)
-    LW          V1, A4 (S0)
-    SLT         V0, V0, V1
-    BEQL        V0, R0, .o1D4
-    SW          R0, 7C (S0)
-    .o1D4
-    LW          RA, 14 (SP)
-    LW          S0, 10 (SP)
-    CLEAR       V0
-    JR          RA
-    ADDIU       SP, SP, 18
+    0:  SetGroup  0000001B
+    C:  Call  DisablePlayerInput    ( .True )
+   1C:  Call  UseDoorSounds ( .DoorSounds:Basic )
+   2C:  Set   *Var0  ~Entry:Entry7
+   3C:  Set   *Var1  ~Collider:door5
+   4C:  Set   *Var2  ~Model:door5
+   5C:  Set   *Var3  .DoorSwing:Out % FFFFFFFF
+   6C:  Exec  ExitSingleDoor
+   78:  Wait  17`
+   84:  Call  GotoMap   ( "mac_17" 0 )
+   98:  Wait  100`
+   A4:  Return
+   AC:  End
 }
+
+

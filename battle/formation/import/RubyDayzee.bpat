@@ -4,7 +4,7 @@
 % stats
 [Index]        33b 
 [Level]       125`b 
-[MaxHP]       115`b 
+[MaxHP]       105`b 
 [Coins]        10`b 
 [Flags]       00000000 
 [StatusTable] $StatusTable_8022144C_18 
@@ -29,11 +29,11 @@
 
 #new:DefenseTable $DefenseTable_80221440_18 {
 	.Element:Normal  4`
-	.Element:Fire    1`
+	.Element:Fire    8`
 	.Element:Water  99`
-	.Element:Ice     3`
-	.Element:Shock   2`
-	.Element:Blast   2`
+	.Element:Ice    99`
+	.Element:Shock   3`
+	.Element:Blast   3`
 	.Element:Hammer  3`
 	.Element:Cosmic 99`
 	.Element:Magic  99`
@@ -71,15 +71,15 @@
 }
 
 #new:IdleAnimations $IdleAnimations_80221544_18 {
-.Status:Normal    00480101
-.Status:Stone     00480100
-.Status:Sleep     0048010C
-.Status:Poison    00480101
-.Status:Stop      00480100
-.Status:Static    00480101
-.Status:Paralyze  00480100
-.Status:Dizzy     0048010B
-.Status:Fear      0048010B
+.Status:Normal    00480B01
+.Status:Stone     00480B00
+.Status:Sleep     00480B0C
+.Status:Poison    00480B01
+.Status:Stop      00480B00
+.Status:Static    00480B01
+.Status:Paralyze  00480B00
+.Status:Dizzy     00480B0B
+.Status:Fear      00480B0B
 .Status:End
 }
 
@@ -114,7 +114,7 @@
    B0:  			Call  BattleCamTargetActor  ( .Actor:Self )
    C0:  			Call  MoveBattleCamOver (  20` )
    71:				Wait  5`
-   72:  			Call  SetAnimation  ( .Actor:Self 00000001 0048010D )
+   72:  			Call  SetAnimation  ( .Actor:Self 00000001 00480B0D )
    73:				Call  PlaySoundAtActor      ( .Actor:Self 0000205A )
    89:  			Wait  30`
   639:  			Call  UseBattleCamPreset    ( 00000002 )
@@ -133,7 +133,7 @@
     C:  Call  GetActorPos   ( .Actor:Self *Var0 *Var1 *Var2 )
    28:  Add   *Var1  0000000F 
    38:  Sub   *Var2  00000002 
-   48:  Call  PlayEffect    ( ~FX:Sparkles:TreeShake *Var0 *Var1 *Var2 0000001E 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 )
+		Call  PlayEffect        ( ~FX:EmitterVolume:Embers *Var0 *Var1 *Var2 00000032 00000032 *Fixed[1.0] 00000028 00000037 *Fixed[1.0] *Fixed[1.0] 00000000 00000000 )
    8C:  Wait  15`
    98:  Goto  0
    A4:  Return
@@ -142,7 +142,7 @@
 
 #new:Script $Script_80221690_18 {
     0:  SetConst  *Var0  00000001 
-   10:  SetConst  *Var1  00480103 
+   10:  SetConst  *Var1  00480B03 
    20:  ExecWait  DoReturnHome 
    2C:  Return
    34:  End
@@ -155,80 +155,72 @@
    34:  	CaseOR  ==  .Event:HitCombo % 9
    40:  	CaseOR  ==  .Event:Hit % A
    4C:  		SetConst  *Var0  00000001 
-   5C:  		SetConst  *Var1  00480108 
+   5C:  		SetConst  *Var1  00480B08 
    6C:  		ExecWait  DoNormalHit 
    78:  	EndCaseGroup
    80:  	Case  ==  .Event:BurnHit % E
-   8C:  		SetConst  *Var0  00000001 
-   9C:  		SetConst  *Var1  00480109 
-   AC:  		SetConst  *Var2  0048010A 
-   BC:  		ExecWait  DoBurnHit 
+				Call  GetLastDamage ( .Actor:Self *VarC )
+				Call	HealActor	( .Actor:Self *VarC 00000001 )
    C8:  	Case  ==  .Event:BurnDeath % 24
-   D4:  		SetConst  *Var0  00000001 
-   E4:  		SetConst  *Var1  00480109 
-   F4:  		SetConst  *Var2  0048010A 
-  104:  		ExecWait  DoBurnHit 
-  110:  		SetConst  *Var0  00000001 
-  120:  		SetConst  *Var1  0048010A 
-  130:  		ExecWait  DoDeath 
-  13C:  		Return
+				Call  GetLastDamage ( .Actor:Self *VarC )
+				Call	HealActor	( .Actor:Self *VarC 00000001 )
   144:  	Case  ==  .Event:SpinSmashHit % B
   150:  		SetConst  *Var0  00000001 
-  160:  		SetConst  *Var1  00480108 
+  160:  		SetConst  *Var1  00480B08 
   170:  		ExecWait  DoSpinSmashHit 
   17C:  	Case  ==  .Event:SpinSmashDeath % 21
   188:  		SetConst  *Var0  00000001 
-  198:  		SetConst  *Var1  00480108 
+  198:  		SetConst  *Var1  00480B08 
   1A8:  		ExecWait  DoSpinSmashHit 
   1B4:  		SetConst  *Var0  00000001 
-  1C4:  		SetConst  *Var1  00480108 
+  1C4:  		SetConst  *Var1  00480B08 
   1D4:  		ExecWait  DoDeath 
   1E0:  		Return
   1E8:  	Case  ==  .Event:ShockHit % 2F
   1F4:  		SetConst  *Var0  00000001 
-  204:  		SetConst  *Var1  00480108 
+  204:  		SetConst  *Var1  00480B08 
   214:  		ExecWait  DoShockHit 
   220:  		SetConst  *Var0  00000001 
-  230:  		SetConst  *Var1  00480108 
+  230:  		SetConst  *Var1  00480B08 
   240:  		ExecWait  DoJumpBack 
   24C:  		ExecWait  $Script_80221690_18 
   258:  	Case  ==  .Event:ShockDeath % 26
   264:  		SetConst  *Var0  00000001 
-  274:  		SetConst  *Var1  00480108 
+  274:  		SetConst  *Var1  00480B08 
   284:  		ExecWait  DoShockHit 
   290:  		SetConst  *Var0  00000001 
-  2A0:  		SetConst  *Var1  00480108 
+  2A0:  		SetConst  *Var1  00480B08 
   2B0:  		ExecWait  DoDeath 
   2BC:  		Return
   2C4:  	CaseOR  ==  00000017 % 17
   2D0:  	CaseOR  ==  .Event:Immune % 19
   2DC:  	CaseOR  ==  .Event:AirLiftFailed % 1F
   2E8:  		SetConst  *Var0  00000001 
-  2F8:  		SetConst  *Var1  00480101 
+  2F8:  		SetConst  *Var1  00480B01 
   308:  		ExecWait  DoImmune 
   314:  	EndCaseGroup
   31C:  	Case  ==  .Event:Death % 20
   328:  		SetConst  *Var0  00000001 
-  338:  		SetConst  *Var1  00480108 
+  338:  		SetConst  *Var1  00480B08 
   348:  		ExecWait  DoNormalHit 
   354:  		Wait  10`
   360:  		SetConst  *Var0  00000001 
-  370:  		SetConst  *Var1  00480108 
+  370:  		SetConst  *Var1  00480B08 
   380:  		ExecWait  DoDeath 
   38C:  		Return
   394:  	Case  ==  .Event:RecoverStatus % 31
   3A0:  		SetConst  *Var0  00000001 
-  3B0:  		SetConst  *Var1  00480101 
+  3B0:  		SetConst  *Var1  00480B01 
   3C0:  		ExecWait  DoRecover 
   3CC:  	Case  ==  .Event:ScareAway % 39
   3D8:  		SetConst  *Var0  00000001 
-  3E8:  		SetConst  *Var1  00480104 
-  3F8:  		SetConst  *Var2  00480108 
+  3E8:  		SetConst  *Var1  00480B04 
+  3F8:  		SetConst  *Var2  00480B08 
   408:  		ExecWait  DoScareAway 
   414:  		Return
   41C:  	Case  ==  .Event:BeginAirLift % 3A
   428:  		SetConst  *Var0  00000001 
-  438:  		SetConst  *Var1  00480104 
+  438:  		SetConst  *Var1  00480B04 
   448:  		ExecWait  DoAirLift 
   454:  	Case  ==  .Event:BlowAway % 16
   460:  		Call  GetStatusFlags    ( .Actor:Self *Var0 )
@@ -240,7 +232,7 @@
   4D4:  			EndIf
   4DC:  		EndIf
   4E4:  		SetConst  *Var0  00000001 
-  4F4:  		SetConst  *Var1  00480108 
+  4F4:  		SetConst  *Var1  00480B08 
   504:  		ExecWait  DoBlowAway 
   510:  		Return
   518:  	Default
@@ -265,10 +257,10 @@
    D0:  	Set   *Flag[00]  .False 
    E0:  	Label  0
    EC:  	If  *Flag[00]  ==  .False 
-   FC:  		Call  SetAnimation  ( .Actor:Self 00000001 0048010E )
+   FC:  		Call  SetAnimation  ( .Actor:Self 00000001 00480B0E )
   114:  		Set   *Flag[00]  .True 
   124:  	Else
-  12C:  		Call  SetAnimation  ( .Actor:Self 00000001 0048010F )
+  12C:  		Call  SetAnimation  ( .Actor:Self 00000001 00480B0F )
   144:  		Set   *Flag[00]  .False 
   154:  	EndIf
   15C:  	Wait  1`
@@ -281,10 +273,10 @@
   1F4:  		Goto  0
   200:  	EndIf
   208:  	If  *Flag[00]  ==  .False 
-  218:  		Call  SetAnimation  ( .Actor:Self 00000001 0048010E )
+  218:  		Call  SetAnimation  ( .Actor:Self 00000001 00480B0E )
   230:  		Set   *Flag[00]  .True 
   240:  	Else
-  248:  		Call  SetAnimation  ( .Actor:Self 00000001 0048010F )
+  248:  		Call  SetAnimation  ( .Actor:Self 00000001 00480B0F )
   260:  		Set   *Flag[00]  .False 
   270:  	EndIf
   278:  	Wait  1`
@@ -292,12 +284,12 @@
   298:  	Call  SetGoalPos    ( .Actor:Self  -35`  0`  10` )
   2B4:  	Call  JumpToGoal    ( .Actor:Self  15` .False .True .False )
   2D4:  EndIf
-  2DC:  Call  SetAnimation  ( .Actor:Self 00000001 00480101 )
+  2DC:  Call  SetAnimation  ( .Actor:Self 00000001 00480B01 )
   2F4:  Wait  10`
   300:  Thread
-  308:  	Call  SetAnimation  ( .Actor:Self 00000001 00480106 )
+  308:  	Call  SetAnimation  ( .Actor:Self 00000001 00480B06 )
   320:  	Wait  40`
-  32C:  	Call  SetAnimation  ( .Actor:Self 00000001 00480107 )
+  32C:  	Call  SetAnimation  ( .Actor:Self 00000001 00480B07 )
   344:  EndThread
   34C:  Wait  20`
   358:  Call  PlaySoundAtActor  ( .Actor:Self .Sound:DayzeeSong )
@@ -311,7 +303,7 @@
   3E8:  	Call  PlayEffect    ( ~FX:MusicNote:Left *Var3 *Var1 *Var2 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 )
   42C:  	Wait  10`
   438:  EndLoop
-  440:  Call  SetAnimation      ( .Actor:Self 00000001 00480101 )
+  440:  Call  SetAnimation      ( .Actor:Self 00000001 00480B01 )
   458:  Wait  10`
   464:  Call  EnemyTestTarget   ( .Actor:Self *Var0 ~Flags:DamageType:0 00000000 00000001 00000010 )
   488:  Switch  *Var0 
@@ -353,34 +345,105 @@
 }
 
 #new:Script $Script_Amazy_RunAway_18 {
-    0:  Call  UseIdleAnimation  ( .Actor:Self .False )
-   14:  Call  UseBattleCamPreset    ( 00000013 )
-   24:  Call  SetBattleCamZoom  (  300` )
-   34:  Call  SetBattleCamOffsetZ   (  30` )
+   0:  Call  UseIdleAnimation  ( .Actor:Self .False )
    44:  Call  GetActorPos       ( .Actor:Self *Var0 *Var1 *Var2 )
-   60:  Sub   *Var0  00000014 
-   70:  Call  SetBattleCamTarget    ( *Var0 *Var1 *Var2 )
-   88:  Call  MoveBattleCamOver (  30` )
-   98:  Call  SetActorYaw       ( .Actor:Self  180` )
-   AC:  Call  SetAnimation      ( .Actor:Self 00000001 00480103 )
-   C4:  Wait  10`
+   3C:  Call  UseBattleCamPreset    ( 0000003F )
+   4C:  Call  BattleCamTargetActor  ( .Actor:Self )
+   AC:  Call  SetAnimation      ( .Actor:Self 00000001 00480B03 )
+   C4:  Wait  5`
    D0:  Call  GetActorPos       ( .Actor:Self *Var0 *Var1 *Var2 )
-   EC:  Call  SetActorSpeed     ( .Actor:Self *Fixed[1.0] )
-  100:  Sub   *Var0  00000014 
+   EC:  Call  SetActorSpeed     ( .Actor:Self *Fixed[2.0] )
+  100:  Sub   *Var0  00000014
   110:  Call  SetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
   12C:  Call  RunToGoal ( .Actor:Self  0` .False )
-  144:  Wait  20`
-  150:  Call  UseBattleCamPreset    ( 00000002 )
+		Call  RandInt   ( 00000001 *Var0 )
+		If  *Var0  ==  00000000
+			Wait  20`
+		Else
+			Wait  10`
+		EndIf
   160:  Call  EnableActorBlur   ( .Actor:Self 00000001 )
-  174:  Call  SetAnimation      ( .Actor:Self 00000001 00480104 )
-  18C:  Call  SetActorSpeed     ( .Actor:Self *Fixed[12.0] )
-  1A0:  Add   *Var0  000000C8 
-  1B0:  Call  SetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
-  1CC:  Call  RunToGoal ( .Actor:Self  0` .False )
+  174:  Call  SetAnimation      ( .Actor:Self 00000001 00480B04 )
+  18C:  Call  SetActorSpeed     ( .Actor:Self *Fixed[15.0] )
   1E4:  Call  EnableActorBlur   ( .Actor:Self 00000000 )
-  1F8:  Call  SetBattleFlagBits ( 00040000 .True )
-  20C:  Call  UseIdleAnimation  ( .Actor:Self .True )
-  220:  Call  RemoveActor       ( .Actor:Self )
+   28:  Call  SetTargetActor    ( .Actor:Self .Actor:Player )
+   3C:  Call  UseBattleCamPreset    ( 0000003F )
+   4C:  Call  BattleCamTargetActor  ( .Actor:Self )
+   5C:  Call  MoveBattleCamOver (  20` )
+   6C:  Call  8024ECF8  ( FFFFFFFF 00000001 00000000 )
+   84:  Call  SetAnimation      ( .Actor:Self 00000001 00480B05 )
+   B0:  Call  SetGoalToTarget   ( .Actor:Self )
+   C0:  Call  GetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
+  4B0:  Call  SetActorSounds    ( .Actor:Self .ActorSound:Walk 000020BA 000003B4 )
+  4CC:  Call  SetActorSounds    ( .Actor:Self .ActorSound:WalkIncrement 0000000A 00000000 )
+		Call  RandInt   ( 00000001 *Var0 )
+		If  *Var0  ==  00000000
+			Call	SetActorRotationOffset	( .Actor:Self 00000000 0000000A 00000000 )
+			Set		*Var[0]  0 
+			Loop	10` 
+				Add		*Var[0]  36` 
+				Call	SetActorRotation	( .Actor:Self 00000000 *Var0 00000000 )
+				Wait	1`
+			EndLoop
+			Wait  1`
+			Call  PlaySoundAtActor  ( .Actor:Self 000002DC )
+			Call	SetActorRotationOffset	( .Actor:Self 00000000 00000000 00000000 )		
+			Wait  1`
+			Call  SetActorSpeed     ( .Actor:Self *Fixed[19.0] )
+		Else
+			Call  SetActorSpeed     ( .Actor:Self *Fixed[9.0] )
+		EndIf
+  514:  Call  SetGoalToTarget   ( .Actor:Self )
+  524:  Call  GetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
+  540:  Add   *Var0  0000000A 
+  550:  Set   *Var1  00000000 
+  560:  Call  SetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
+  57C:  Call  RunToGoal ( .Actor:Self  0` .False )
+  594:  Call  SetAnimation      ( .Actor:Self 00000001 00480B0F )
+  5AC:  Wait  2`
+  5B8:  Call  SetGoalToTarget   ( .Actor:Self )
+  5C8:  Call  EnemyDamageTarget ( .Actor:Self *Var0 ~Flags:DamageType:NoContact|Cosmic|Magic 00000000 00000000 00000018 00000020 )
+  5F0:  Call  ResetAllActorSounds   ( .Actor:Self )
+  600:  Call  UseBattleCamPreset    ( 00000002 )
+  610:  Call  MoveBattleCamOver (  15` )
+  620:  Call  GetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
+			Add   *Var0  000000A6 
+			Set   *Var1  00000000 
+  65C:  Call  SetActorJumpGravity   ( .Actor:Self *Fixed[3.2] )
+  670:  Call  SetGoalPos        ( .Actor:Self *Var0 *Var1 *Var2 )
+  68C:  Call  JumpToGoal        ( .Actor:Self  10` .False .True .False )
+  6AC:  Call  SetAnimation      ( .Actor:Self 00000001 00480B03 )
+  6C4:  Wait  2`
+  6D0:  Call  SetActorSpeed     ( .Actor:Self *Fixed[20.0] )
+  60C:  Switch  *VarF
+  618:  	CaseOR  ==  .HitResult:Hit % 0
+  624:  	CaseOR  ==  .HitResult:QuakeImmune % 2
+  630:  		Call  UseBattleCamPreset    ( 00000002 )
+  640:  		Call  MoveBattleCamOver     (  10` )
+  650:  		Wait  2`
+  674:  	EndCaseGroup
+  67C:  EndSwitch
+  4F8:          Call  GetLastDamage ( .Actor:Player *Var3 )
+				Div *Var3  4`
+  9D8:  		If  *Var3  !=  00000000 
+  9E8:  			Call  PlaySoundAtActor  ( .Actor:Self 0000206D )
+  9FC:  			Call  PlaySoundAtActor  ( .Actor:Self 00000214 )
+  A10:  			Call  GetActorPos       ( .Actor:Self *Var0 *Var1 *Var2 )
+  A2C:  			Add   *Var1  0000000A 
+  A3C:  			Call  $Function_802188B0_05 ( *Var0 *Var1 *Var2 *Var3 )
+  A58:  			Thread
+  A60:  				Wait  15`
+  A6C:  				Call  PlaySoundAtActor      ( .Actor:Self 0000025C )
+  A80:  				Call  $Function_80218964_05 ( *Var0 *Var1 *Var2 *Var3 )
+  A9C:  			EndThread
+  AA4:  			Add   *Var0  00000014 
+  AB4:  			Add   *Var1  00000014 
+  AC4:  			Call  PlayEffect    ( ~FX:Recover:HP *Var0 *Var1 *Var2 *Var3 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 )
+  B08:  			Call  GetActorHP    ( .Actor:Self *Var0 )
+  B1C:  			Add   *Var0  *Var3 
+  B2C:  			Call  SetEnemyHP    ( .Actor:Self *Var0 )
+				EndIf
+  684:  Call  UseIdleAnimation  ( .Actor:Self .True )
   230:  Return
   238:  End
 }

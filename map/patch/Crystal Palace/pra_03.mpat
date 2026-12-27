@@ -1,5 +1,7 @@
 #define .Npc:Luigi  20
 
+#import AutoSave.mpat
+
 @	$Script_Main
 {
     0:  Set   *GB_WorldLocation  .Location:CrystalPalace
@@ -21,11 +23,73 @@
    D8:  Else
    E0:  	Call  EnableModel   ( ~Model:o998 .False )
    F4:  EndIf
+		If  *GF_PRA04_BoardedFloor == .True
+			If  *GF_PRA11_Chest_RedKey == .False
+				Thread
+					Set  *PRA03_TempSaveFlag .True
+					Wait  25`
+					Exec  $AutoSave
+				EndThread
+			EndIf
+		EndIf
    FC:  Exec  $Script_EnterDoubleDoor_802404B0
   108:  Wait  1`
   114:  Return
   11C:  End
 }
+
+%If the conditions are right, make a signpost telling you how to skip the hole that freezes on Bizhawk and potentially some other emulators
+
+@	$Script_MakeEntities
+{
+    0:  Thread
+    8:  	Call  $Function_80240138 ( )
+   14:  EndThread
+   1C:  Call  MakeEntity    ( .Entity:ScriptSpring ~Vec4d:Entity80240950 80000000 )
+   40:  Call  AssignScript  ( $Script_802407A0 )
+		If   *IWannaBeTheGuy == .False
+			Call  MakeEntity    ( .Entity:SavePoint ~Vec4d:Entity80240984 80000000 )
+		EndIf
+		If  *GF_PRA04_BoardedFloor == .True
+			If  *GF_PRA11_Chest_RedKey == .False
+				If  *PRA03_TempSaveFlag == .True
+					Call  MakeEntity    ( .Entity:Signpost ~Vec4d:Sign 80000000 )
+					Call  AssignScript    ( $Script_ReadSign_Sign )
+					Bind  $BizhawkSkip .Trigger:PointBomb $TriggerCoord 00000001 00000000
+				EndIf
+			EndIf
+		EndIf
+   74:  Return
+   7C:  End
+}
+
+#new:TriggerCoord $TriggerCoord
+{
+	~BombPos:BombPos % 0.000000 0.000000 -124.000000 0.000000
+}
+
+
+
+
+#new:Script $Script_ReadSign_Sign
+{
+	Call  DisablePlayerInput        ( .True )
+	Call  ShowMessageAtScreenPos    ( $Sign 000000A0 00000028 )
+	Call  DisablePlayerInput        ( .False )
+	Return
+	End
+}
+
+#new:String $Sign
+{
+[Style Sign]
+[DelayOff]If for whatever reason this hole is[BR]
+making your game act up, bomb the[BR]
+spot directly in front of this sign[BR]
+to skip it.[BR]
+[Wait][END]
+}
+
 
 @	$Script_80240220
 {
@@ -48,6 +112,66 @@
    24:  End
 }
 
+
+
+@	$Script_ExitSingleDoor_80240260
+{
+		Set  *PRA03_TempSaveFlag .False
+    0:  SetGroup  0000001B
+    C:  Call  DisablePlayerInput    ( .True )
+   1C:  Set   *Var0  ~Entry:Entry0
+   2C:  Set   *Var1  ~Collider:deilittnnw
+   3C:  Set   *Var2  ~Model:o774
+   4C:  Set   *Var3  .DoorSwing:Out % FFFFFFFF
+   5C:  Exec  ExitSingleDoor
+   68:  Wait  7`
+   74:  Call  GotoMap   ( $ASCII_802409C0 00000001 ) % pra_02
+   88:  Wait  100`
+   94:  Return
+   9C:  End
+}
+
+@ $Script_ExitDoubleDoor_80240304
+{
+		Set  *PRA03_TempSaveFlag .False
+    0:  SetGroup  0000001B
+    C:  Call  DisablePlayerInput    ( .True )
+   1C:  Set   *Var0  ~Entry:Entry1
+   2C:  Set   *Var1  ~Collider:deilittne
+   3C:  Set   *Var2  ~Model:o880
+   4C:  Set   *Var3  ~Model:o878
+   5C:  Exec  ExitDoubleDoor
+   68:  Wait  7`
+   74:  Call  GotoMap   ( $ASCII_802409C8 00000000 ) % pra_38
+   88:  Wait  100`
+   94:  Return
+   9C:  End
+}
+
+@ $Script_ExitDoubleDoor_802403A8
+{
+    0:  SetGroup  0000001B
+    C:  Call  DisablePlayerInput    ( .True )
+   1C:  Set   *Var0  ~Entry:Entry2
+   2C:  Set   *Var1  ~Collider:deilittnne
+   3C:  Set   *Var2  ~Model:o989
+   4C:  Set   *Var3  ~Model:o988
+   5C:  Exec  ExitDoubleDoor
+   68:  Wait  7`
+   74:  Call  GotoMap   ( $ASCII_802409D0 00000000 ) % pra_09
+   88:  Wait  100`
+   94:  Return
+   9C:  End
+}
+
+#new:Script  $BizhawkSkip
+{
+		Set  *PRA09_BizhawkMethod .True
+   74:  Call  GotoMap   ( $ASCII_802409D0 00000000 ) % pra_09
+   88:  Wait  100`
+   94:  Return
+   9C:  End
+}
 
 #new:NpcGroupList $NpcGroupList_LuigiPRA03
 {

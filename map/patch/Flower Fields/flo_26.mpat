@@ -34,10 +34,6 @@
 
 #new:Function $Function_GetTattle 
 {
-	%ADDIU     SP, SP, FFE8
-	%LIO       V0, $MapTattleA
-	%JR        RA
-	%ADDIU     SP, SP, 18
 	PUSH 	  A0, A1
 	LIO		  A0, 800DBD70 
 	LB		  A0, 0 (A0)   
@@ -538,19 +534,20 @@ End
 				Call     SetMusicTrack 	( 00000000 .Song:DBE_Prologue 00000000 00000008 )
    3C:  	CaseOR  ==  00000001 
    48:  	CaseOR  ==  00000002 
-				If  *GB_StoryProgress  <  00000035 
-					Call     SetMusicTrack 	( 00000000 .Song:FlowerFieldsCloudy 00000000 00000008 )
-				Else
-					Call     SetMusicTrack 	( 00000000 .Song:FlowerFieldsSunny 00000000 00000008 )
-				EndIf
+				Switch  *GB_StoryProgress
+					Case  <  .Story:Ch6_GotCrystalBerry 
+						Call  SetMusicTrack ( 00000000 .Song:FlowerFieldsCloudy 00000001 00000008 )
+					Case  <  .Story:Ch6_DestroyedPuffPuffMachine
+						Call  SetMusicTrack ( 00000000 .Song:FlowerFieldsCloudy 00000000 00000008 )
+					Default
+						Call  SetMusicTrack ( 00000000 .Song:FlowerFieldsSunny 00000000 00000008 )
+				EndSwitch
    70:  	EndCaseGroup
    78:  EndSwitch
 		Label 1
 		Wait     00000001 
 		Call     GetPlayerPos 	( *Var[1] *Var[2] *Var[3] )
 		If  *Var[3]  >  00000000 
-			Call     FadeOutMusic 	( 00000000 00000341 )
-			Wait     00000019 
 			Call     SetMusicTrack 	( 00000000 .Song:DBE_Prologue 00000000 00000008 )
 			Wait     0000001E 
 			Goto     00000002
@@ -560,13 +557,14 @@ End
 		Wait     00000001 
 		Call     GetPlayerPos 	( *Var[1] *Var[2] *Var[3] )
 		If  *Var[3]  <  00000000  
-			Call     FadeOutMusic 	( 00000000 00000341 )
-			Wait     00000019 
-			If  *GB_StoryProgress  <  00000035 
-				Call     SetMusicTrack 	( 00000000 .Song:FlowerFieldsCloudy 00000000 00000008 )
-			Else
-				Call     SetMusicTrack 	( 00000000 .Song:FlowerFieldsSunny 00000000 00000008 )
-			EndIf
+			Switch  *GB_StoryProgress
+					Case  <  .Story:Ch6_GotCrystalBerry 
+						Call  SetMusicTrack ( 00000000 .Song:FlowerFieldsCloudy 00000001 00000008 )
+					Case  <  .Story:Ch6_DestroyedPuffPuffMachine
+						Call  SetMusicTrack ( 00000000 .Song:FlowerFieldsCloudy 00000000 00000008 )
+				Default
+					Call  SetMusicTrack ( 00000000 .Song:FlowerFieldsSunny 00000000 00000008 )
+			EndSwitch
 			Wait     0000001E 
 			Goto     00000001
 		EndIf

@@ -113,7 +113,7 @@
 % stats
 [Index]         Db
 [Level]         50`b %endgame/pit enemies, but they are much less threatening when alone
-[MaxHP]         25`b 
+[MaxHP]         20`b 
 [Coins]         5`b 
 [Flags]       00000000 
 [StatusTable] $StatusTable_Bobuke 
@@ -536,23 +536,22 @@
 
 #new:Script $Script_TackleAttack_B
 {
-    0:  Call     SetTargetActor ( .Actor:Self .Actor:Player )
-   14:  Call     SetGoalToTarget 	( .Actor:Self )
    24:  Call     UseBattleCamPreset 	( 0000003F )
    34:  Call     BattleCamTargetActor ( .Actor:Self )
    44:  Call     8024ECF8 ( FFFFFFFF 00000001 00000000 )
-   5C:  Call     SetTargetActor ( .Actor:Self .Actor:Player )
-   70:  Call     SetAnimation 	( .Actor:Self 00000001 002C1106 )
-   88:  Call     SetGoalToTarget 	( .Actor:Self )
-   98:  Call     AddGoalPos 	( .Actor:Self 00000032 00000000 00000000 )
-   B4:  Call     SetActorSpeed 	( .Actor:Self *Fixed[13.0] )
+		Loop  2`
+	  1D4:  Call     SetGoalToTarget 	( .Actor:Self )
+			Call     GetActorPos 	( .Actor:Self *Var[0] *Var[1] *Var[2] )
+	  1E4:  Call     SetGoalPos  	( .Actor:Self *Var[0] *Var[1] *Var[2] )
+	  638:  Call     SetActorJumpGravity 	( .Actor:Self *Fixed[1.0] ) %was *Fixed[0.8]
+			Call     PlaySoundAtActor 	( .Actor:Self .Sound:Jump )
+	  64C:  Call     JumpToGoal  	( .Actor:Self 10` 00000000 00000001 00000000 )	
+		EndLoop
+    0:  Call     SetTargetActor ( .Actor:Self .Actor:Player )
+   14:  Call     SetGoalToTarget 	( .Actor:Self )  
+   98:  Call     AddGoalPos 	( .Actor:Self 10` 00000000 00000000 )
+   B4:  Call     SetActorSpeed 	( .Actor:Self *Fixed[22.0] )
    C8:  Call     RunToGoal   	( .Actor:Self 00000000 .False )
-   E0:  Call     SetAnimation 	( .Actor:Self 00000001 002C1102 )
-   F8:  Call     SetActorDispOffset ( FFFFFF81 00000000 FFFFFFFF 00000000 )
-  114:  Wait     00000001 
-  120:  Call     SetActorDispOffset ( FFFFFF81 00000000 FFFFFFFE 00000000 )
-  13C:  Wait     00000005 
-  148:  Call     SetActorDispOffset ( FFFFFF81 00000000 00000000 00000000 )
   164:  Call     SetAnimation 	( .Actor:Self 00000001 002C1106 )
   17C:  Call     EnemyTestTarget ( .Actor:Self *Var[0] 10000000 00000000 00000001 00000010 )	%non-contact because for some reason shock immunity is not zaptap immunity
   1A0:  Switch  *Var[0] 
@@ -612,9 +611,6 @@
   618:  		Return																						 
   620:  EndSwitch
   628:  Call     SetGoalToTarget 	( .Actor:Self )
-  638:  Call     SetActorJumpGravity 	( .Actor:Self *Fixed[0.5] ) %was *Fixed[0.8]
-		%Call     PlaySoundAtActor 	( .Actor:Self .Sound:Jump ) %there's probably a more correct sound for this
-  64C:  Call     JumpToGoal  	( .Actor:Self 00000014 00000000 00000001 00000000 )
   66C:  Wait     00000002 
   678:  Call     EnemyDamageTarget 	( .Actor:Self *Var[0] 10000000 00000000 00000000 10` 00000020 )
   6A0:  Call     SetAnimation 	( .Actor:Self 00000001 002C1102 )
@@ -634,11 +630,11 @@
   7C4:  		Add  *Var[0]  00000014 
   7D4:  		Call     SetGoalPos 	( .Actor:Self *Var[0] *Var[1] *Var[2] )
   7F0:  		Call     JumpToGoal  	( .Actor:Self 00000006 00000000 00000001 00000000 )
-  810:  		Wait     00000004 
+  810:  		Wait     00000003 
   81C:  		Call     YieldTurn   	( )
   828:  		Call     SetAnimation 	( .Actor:Self 00000001 002C1106 )
   840:  		Call     SetGoalToHome 	( .Actor:Self )
-  850:  		Call     SetActorSpeed 	( .Actor:Self *Fixed[17.0] )
+  850:  		Call     SetActorSpeed 	( .Actor:Self *Fixed[24.0] )
   864:  		Call     RunToGoal   	( .Actor:Self 00000000 .False )
   87C:  		Call     SetAnimation 	( .Actor:Self 00000001 002C1102 )
   894:  	EndCaseGroup
@@ -649,12 +645,18 @@
 
 #new:Script $Script_BlastAttack_B
 {
-    0:  Call     SetTargetActor ( .Actor:Self .Actor:Player )
-   14:  Call     SetGoalToTarget 	( .Actor:Self )
    24:  Call     UseBattleCamPreset 	( 0000003F )
    34:  Call     BattleCamTargetActor ( .Actor:Self )
    44:  Call     8024ECF8 ( FFFFFFFF 00000001 00000000 )
    5C:  Call     80253974 ( FFFFFF81 00000000 80000001 )
+  1D4:  Call     SetGoalToTarget 	( .Actor:Self )
+		Call     GetActorPos 	( .Actor:Self *Var[0] *Var[1] *Var[2] )
+  1E4:  Call     SetGoalPos  	( .Actor:Self *Var[0] *Var[1] *Var[2] )
+  638:  Call     SetActorJumpGravity 	( .Actor:Self *Fixed[1.0] ) %was *Fixed[0.8]
+		Call     PlaySoundAtActor 	( .Actor:Self .Sound:Jump )
+  64C:  Call     JumpToGoal  	( .Actor:Self 10` 00000000 00000001 00000000 )	
+    0:  Call     SetTargetActor ( .Actor:Self .Actor:Player )
+   14:  Call     SetGoalToTarget 	( .Actor:Self )  
    74:  Call     EnemyTestTarget ( .Actor:Self *Var[0] 00000000 00000000 00000001 00000010 )
    98:  Switch  *Var[0] 
    A4:  	Case  ==  00000006
@@ -665,24 +667,18 @@
    E0:  		Call     SetAnimation 	( .Actor:Self 00000001 002C1107 )
    F8:  		Call     SetGoalToTarget 	( .Actor:Self )
   108:  		Call     AddGoalPos 	( .Actor:Self 00000050 00000000 00000000 )
-  124:  		Call     SetActorSpeed 	( .Actor:Self *Fixed[11.0] )
+  124:  		Call     SetActorSpeed 	( .Actor:Self *Fixed[30.0] )
+				Call  SetGoalPos        ( .Actor:Self -200` 00000000 *Var2 )
   138:  		Call     RunToGoal   	( .Actor:Self 00000000 .False )
   150:  		Call     SetActorRotationOffset 	( .Actor:Self FFFFFFFF 0000000E 00000000 )
   16C:  		Call     SetActorRotation 	( .Actor:Self 00000000 00000000 0000005A )
   188:  		Call     SetAnimation 	( .Actor:Self 00000001 002C1107 )
-  1A0:  		Call     SetActorJumpGravity 	( .Actor:Self *Fixed[3.0] )
-  1B4:  		Call     GetActorPos 	( .Actor:Self *Var[0] *Var[1] *Var[2] )
-  1D0:  		Sub  *Var[0]  0000001E 
-  1E0:  		Call     SetGoalPos 	( .Actor:Self *Var[0] *Var[1] *Var[2] )
-  1FC:  		Call     JumpToGoal  	( .Actor:Self 00000005 00000000 00000001 00000000 )
   21C:  		Call     UseBattleCamPreset 	( 00000002 )
   22C:  		ExecWait $Script_Explode_B 
   238:  		Call     SetAnimation 	( .Actor:Self 00000001 002C1111 )
-  250:  		Wait     0000000A 
   25C:  		If  *Var[A]  ==  00000005 
   26C:  			Call     EnemyTestTarget ( .Actor:Self *Var[0] 80000000 00000000 00000000 00000000 )
   290:  		EndIf
-  298:  		Wait     0000000A 
   2A4:  		Call     SetActorRotationOffset 	( .Actor:Self 00000000 00000000 00000000 )
   2C0:  		Call     SetActorRotation 	( .Actor:Self 00000000 00000000 00000000 )
   2DC:  		SetConst  *Var[0]  00000001 
@@ -697,10 +693,9 @@
   344:  Call     SetAnimation 	( .Actor:Self 00000001 002C1107 )
   35C:  Call     SetGoalToTarget 	( .Actor:Self )
   36C:  Call     AddGoalPos 	( .Actor:Self 0000000A 00000000 00000000 )
-  388:  Call     SetActorSpeed 	( .Actor:Self *Fixed[11.0] )
+  388:  Call     SetActorSpeed 	( .Actor:Self *Fixed[25.0] )
   39C:  Call     RunToGoal   	( .Actor:Self 00000000 .False )
   3B4:  Call     SetAnimation 	( .Actor:Self 00000001 002C1114 )
-  3CC:  Wait     0000000F 
   3D8:  Set  *Var[A]  00000001 
   3E8:  ExecWait $Script_Explode_B 
   3F4:  Call     SetAnimation 	( .Actor:Self 00000001 002C1111 )
@@ -722,7 +717,7 @@
    14:  Call     EnableIdleScript 	( .Actor:Self 00000000 )
    28:  Call     GetActorVar 	( .Actor:Self 00000008 *Var[0] )
 		Call	 GetActorVar	( .Actor:Self 00000009 *Var[1] ) %turncount
-		Add		 *Var[1]  00000001
+		Add		 *Var[1]  3`
 		Call	 SetActorVar    ( .Actor:Self 00000009 *Var[1] )
 		Call RandInt( 0000000A *Var[2] ) %probability goes from 0/10 -> 1/10 -> 2/10 ... -> 10/10
 		If ( *Var[2] < *Var[1] )

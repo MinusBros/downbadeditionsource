@@ -21,7 +21,7 @@
 [PowerBounce]   3`b 
 [SpinSmash]     0`b % weight (0-4)
 % ui positions
-[Size]         60`b  52`b % width height
+[Size]         120`b  142`b % width height
 [HealthBar]     0`b   0`b % dx dy
 [StatusTurn]  -22`b  32`b % dx dy
 [StatusIcon]    1`b  44`b % dx dy
@@ -65,7 +65,7 @@
 }
 
 #new:PartsTable $PartsTable_Culex{
-00800000 01000000 F13200FF $IdleAnimations_Culex $DefenseTable_Culex 00000008 00000000 03F20000 00000000 
+00800000 01000000 006C00FF $IdleAnimations_Culex $DefenseTable_Culex 00000008 00000000 03F20000 00000000 
 }
 
 #new:Script $Script_Init_Culex{
@@ -127,6 +127,23 @@
   16C:  End
 }
 
+
+#new:Script  $FinalClaw
+{
+		Call    $ReadAddress ( 8010F290 0 *VarE 3 .False )
+		Switch  *Byte_Settings_Difficulty
+			Case == 0` %Casual
+				Div  *VarE 3`
+				Mul  *VarE 4`   %Set back to Max HP
+			Case == 2` %Gamer
+				Div  *VarE 3`
+				Mul  *VarE 2`	%Set back to Max HP
+		EndSwitch
+		Sub  *VarE 1`
+		Call  EnemyDamageTarget     ( .Actor:Self *Var0 ~Flags:DamageType:NoContact 00000000 00000000 *VarE 00000020 )
+		Return
+		End
+}
 
 
 #new:Script $Script_HandleEvent_Culex {
@@ -242,6 +259,7 @@
 
 #new:Script  $DeathCulex
 {
+	Wait  10`
 	ChildThread
   378:  Loop
   384:  	Call  SetActorDispOffset    ( .Actor:Self 00000001 00000000 00000000 )
@@ -251,6 +269,7 @@
   3D4:  EndLoop
     EndChildThread
 	Call  SetAnimation      ( .Actor:Self 00000001 00EE0004 )
+	Call  PlaySoundAtActor  ( .Actor:Self 40 ) 
 	Call  PlaySoundAtActor  ( .Actor:Self 201A )
   1E8:  	Thread
   1F0:  		Call     ShakeCam    	( 00000001 00000000 00000005 *Fixed[1.5] )
@@ -264,7 +283,9 @@
 		Call  PlaySoundAtActor  ( .Actor:Self 35C )
 	EndThread
 	Call  PlaySoundAtActor  ( .Actor:Self 33 )
-	Wait  136`
+	Wait  40`
+	Call  PlaySoundAtActor  ( .Actor:Self 35C )
+	Wait  95`
 	Call  StopSound	( 33 )
 	Wait  1`
 	Call  SetActorFlagBits  ( .Actor:Self 00660000 .True ) 
